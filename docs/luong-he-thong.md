@@ -1,6 +1,6 @@
-# Giữ Hộ: luồng toàn hệ thống
+# DealMate: luồng toàn hệ thống
 
-> Vẽ từ `escrow-spec.md` (bản chốt 29/11, cập nhật lần 2: trả hàng và mã định danh). Spec lệch với file này thì spec đúng. GitHub và VS Code đọc được sơ đồ Mermaid trực tiếp.
+> Vẽ từ `escrow-spec.md` (bản chốt 29/11, cập nhật lần 3: vận chuyển mô phỏng, cổng nhả tiền, giảm giá cần bên mua đồng ý, kiểm tình trạng hàng trả). Spec lệch với file này thì spec đúng. Mẫu giao diện bấm thử được: `docs/mockups/van-chuyen-mo-phong.html`. GitHub và VS Code đọc được sơ đồ Mermaid trực tiếp.
 
 Mục lục:
 1. Kiến trúc tổng thể
@@ -23,7 +23,9 @@ flowchart LR
   subgraph B["Trình duyệt (một phiên, cookie sid)"]
     UI["Giao diện Next.js<br/>thanh 5 bước, công tắc vai,<br/>đồng hồ phiên, nút tua +24h"]
     RS["Thu nhỏ ảnh<br/>cạnh dài ≤ 1.600 px"]
+    SIM["Bảng vận chuyển MÔ PHỎNG<br/>vai thứ tư, chỉ có nút"]
   end
+  HANG["GHN / GHTK<br/>(bản thật, chưa làm)"]
 
   subgraph S["Server Next.js trên Vercel"]
     API["Route API /api/*<br/>kiểm vai, kiểm giới hạn"]
@@ -36,11 +38,14 @@ flowchart LR
     PRE["Kịch bản mẫu P1-P3<br/>kết quả lưu sẵn"]
   end
 
-  DB[("Postgres trên Neon<br/>sessions, deals, evidence,<br/>answers, events, ledger, rate_ip")]
+  DB[("Postgres trên Neon<br/>sessions, deals, evidence, answers,<br/>events, ledger, shipments, rate_ip")]
   OAI["OpenAI<br/>gpt-5.4-mini<br/>dự phòng gpt-5.5"]
 
   UI -->|JSON / multipart| API
   RS --> API
+  SIM -->|"POST /api/carrier/webhook<br/>source = simulated"| CAR
+  HANG -.->|"webhook trạng thái đơn<br/>(cùng điểm nhận)"| CAR
+  CAR["carrier.ts<br/>applyCarrierEvent<br/>chống lặp, đổi mã trạng thái"] --> M
   API --> SET --> M
   API --> M
   M --> L
@@ -52,7 +57,7 @@ flowchart LR
   API --> DB
 ```
 
-**Nguyên tắc chạy xuyên suốt:** AI chỉ đọc và viết. Code mới là bên so sánh, chuyển trạng thái và chuyển tiền. Không sự kiện nào có `actor` là AI.
+**Nguyên tắc chạy xuyên suốt:** AI chỉ đọc và viết. Code mới là bên so sánh, chuyển trạng thái và chuyển tiền. Không sự kiện nào có `actor` là AI. Trạng thái vận đơn chỉ vào hệ thống qua một cửa (`/api/carrier/webhook`); bản demo bấm nút mô phỏng, bản thật để webhook của hãng gọi vào đúng cửa đó.
 
 ---
 
@@ -90,14 +95,20 @@ flowchart TD
 
   S3 --> S4a
 
-  subgraph STEP4["Bước 4. Giao hàng và kiểm hàng"]
-    S4a["BÊN BÁN: viết mã 4 số lên giấy, chụp cùng gói hàng<br/>+ chụp mã định danh (IMEI/serial) của máy gửi đi"]
-    S4a -->|"AI đọc mã và IMEI: thiếu/sai chỉ cảnh báo<br/>hệ thống ghi shippedIds"| S4b["BÊN MUA: Đã nhận hàng<br/>đếm ngược 24 giờ"]
+  subgraph STEP4["Bước 4. Giao và kiểm hàng"]
+    S4a["BÊN BÁN: viết mã 4 số lên giấy, chụp cùng gói hàng<br/>+ chụp mã định danh (IMEI/serial) của máy gửi đi<br/>bấm Gửi hàng: tạo vận đơn VD-xxxxx"]
+    S4a -->|"AI đọc mã và IMEI: thiếu/sai chỉ cảnh báo<br/>hệ thống ghi shippedIds"| V1["VẬN CHUYỂN (MÔ PHỎNG):<br/>Đã lấy hàng → Đang giao → Giao thành công<br/>hoặc Giao nhanh"]
+    V1 -->|"Thất lạc / hư hỏng"| ARB1["Người xử lý, tiền vẫn giữ"]
+    V1 -->|"Đang đi quá 3 ngày, bên mua bấm<br/>Chưa nhận được hàng"| ARB1
+    V1 -->|"Giao thành công<br/>(hoặc bên mua bấm Tôi đã nhận hàng)"| S4b["BÊN MUA: đếm ngược 24 giờ kiểm hàng"]
     S4b --> S4c["Tải 1-4 ảnh Cài đặt: Pin, Giới thiệu<br/>+ ảnh mở hộp có tờ giấy mã"]
     S4c -.->|"IMEI khác lúc gửi"| WARN["Cảnh báo, ghi hồ sơ"]
     S4c --> S4d["Bảng kết quả từng tiêu chí<br/>Đạt / Không đạt / Chưa xác định"]
-    S4d -->|"Chưa xác định"| S4e["Chụp lại (tối đa 2 lần)<br/>hoặc tự chọn Đạt / Không đạt"] --> S4d
+    S4d -->|"Chưa xác định"| S4e["Chụp lại (tối đa 2 lần)<br/>hoặc tự chọn Đạt / Không đạt (Không đạt phải ghi lý do)"] --> S4d
+    S4d -.->|"Hết 24 giờ mà chưa bấm xác nhận"| GATE{"Cổng nhả tiền:<br/>còn mục chưa đạt / chưa rõ<br/>hoặc mã lệch?"}
   end
+  GATE -->|"Không"| REL
+  GATE -->|"Có"| ARB1
 
   S4d -->|"Mọi dòng đã có kết quả, bấm Xác nhận kết quả"| S5
 
@@ -105,7 +116,7 @@ flowchart TD
     S5{"Có dòng Không đạt?"}
     S5 -->|"Không"| REL(["RELEASED<br/>nhả tiền cho bên bán"])
     S5 -->|"Có, bấm Vẫn nhận hàng"| REL
-    S5 -->|"Có, bấm Mở tranh chấp"| DIS["DISPUTED<br/>xem mục 6: hoàn tiền phải trả hàng trước"]
+    S5 -->|"Có, bấm Mở tranh chấp"| DIS["DISPUTED<br/>xem mục 6: giảm giá cần bên mua đồng ý,<br/>hoàn tiền phải trả hàng trước"]
   end
 ```
 
@@ -124,28 +135,38 @@ stateDiagram-v2
   AWAITING_FUNDS --> LOCKED: FUND (mua), số dư ≥ giá<br/>LOCK giá
   AWAITING_FUNDS --> CANCELLED: DECLINE / CANCEL
 
-  LOCKED --> SHIPPED: SHIP_EVIDENCE (bán)
-  LOCKED --> REFUNDED: CANCEL_LATE (mua), quá shipDeadline<br/>REFUND
+  LOCKED --> SHIPPED: SHIP_EVIDENCE (bán), tạo vận đơn
+  LOCKED --> REFUNDED: CANCEL_LATE, quá shipDeadline<br/>REFUND
+  SHIPPED --> REFUNDED: CANCEL_LATE (chưa được lấy)<br/>/ CARRIER hoàn về người gửi
+  SHIPPED --> IN_TRANSIT: CARRIER picked
 
-  SHIPPED --> INSPECTION: RECEIVE (mua)
-  SHIPPED --> INSPECTION: TICK, quá deliveryDeadline
+  IN_TRANSIT --> INSPECTION: CARRIER delivered<br/>/ RECEIVE (mua)
+  IN_TRANSIT --> ARBITER: NOT_RECEIVED (sau 3 ngày)<br/>/ CARRIER lost, damaged
+  IN_TRANSIT --> REFUNDED: CARRIER hoàn về người gửi
 
-  INSPECTION --> RELEASED: INSPECT_RESULT đạt hết hoặc buyerAccepts<br/>RELEASE
-  INSPECTION --> RELEASED: TICK, quá inspectionDeadline<br/>RELEASE
+  INSPECTION --> RELEASED: INSPECT_RESULT đạt hết hoặc buyerAccepts<br/>/ TICK qua cổng
+  INSPECTION --> ARBITER: TICK không qua cổng
   INSPECTION --> DISPUTED: INSPECT_RESULT có lệch, mở tranh chấp
 
   DISPUTED --> RETURNING: SELLER_REFUND / TICK quá disputeDeadline
-  DISPUTED --> PARTIAL_RELEASE: SELLER_DISCOUNT, 0 < amount < giá<br/>SPLIT
+  DISPUTED --> DISCOUNT_OFFERED: SELLER_DISCOUNT, 0 < amount < giá
   DISPUTED --> ARBITER: SELLER_CONTEST
 
-  RETURNING --> RETURN_SHIPPED: RETURN_SHIP (mua)
-  RETURNING --> RELEASED: TICK, quá returnDeadline<br/>RELEASE
-  RETURN_SHIPPED --> REFUNDED: RETURN_RECEIVED khớp mã / TICK<br/>REFUND
-  RETURN_SHIPPED --> ARBITER: RETURN_RECEIVED lệch mã
+  DISCOUNT_OFFERED --> PARTIAL_RELEASE: BUYER_DISCOUNT đồng ý / TICK<br/>SPLIT
+  DISCOUNT_OFFERED --> ARBITER: BUYER_DISCOUNT từ chối
 
-  ARBITER --> RELEASED: decide release
-  ARBITER --> RETURNING: decide refund, chưa nhận hàng trả
-  ARBITER --> REFUNDED: decide refund, đã nhận hàng trả
+  RETURNING --> RETURN_SHIPPED: RETURN_SHIP (mua), tạo vận đơn trả
+  RETURNING --> RELEASED: TICK quá returnDeadline
+  RETURN_SHIPPED --> RELEASED: TICK quá returnDeadline (chưa được lấy)
+  RETURN_SHIPPED --> RETURN_IN_TRANSIT: CARRIER return picked
+  RETURN_IN_TRANSIT --> RETURN_DELIVERED: CARRIER return delivered
+  RETURN_IN_TRANSIT --> ARBITER: CARRIER return lost, damaged
+  RETURN_DELIVERED --> REFUNDED: RETURN_RECEIVED đúng mã, đúng tình trạng<br/>/ TICK
+  RETURN_DELIVERED --> ARBITER: RETURN_RECEIVED sai mã hoặc hư hỏng
+
+  ARBITER --> RELEASED: decide release + lý do
+  ARBITER --> RETURNING: decide refund, hàng ở bên mua
+  ARBITER --> REFUNDED: decide refund, hàng không ở bên mua
   ARBITER --> PARTIAL_RELEASE: decide split
 
   RELEASED --> [*]
@@ -154,18 +175,21 @@ stateDiagram-v2
   CANCELLED --> [*]
 ```
 
-Sự kiện ngoài bảng thì báo `IllegalTransition`. Sai vai báo `Forbidden` (403). Phiên bản bảng cũ báo `StaleTerms` (409). Không đủ tiền báo `InsufficientFunds` (422). Chưa tới hạn báo `NotYet`.
+Sự kiện ngoài bảng thì báo `IllegalTransition`. Sai vai báo `Forbidden` (403). Phiên bản bảng cũ báo `StaleTerms` (409). Không đủ tiền báo `InsufficientFunds` (422). Chưa tới hạn báo `NotYet`. Thiếu ghi chú hoặc lý do bắt buộc báo `MissingNote`.
 
 **Các thời hạn:**
 
 | Hạn | Bắt đầu khi | Độ dài | Hết hạn thì |
 |---|---|---|---|
-| `shipDeadline` | khóa tiền | lấy từ chat, không có thì 3 ngày | bên mua **được bấm** hủy và hoàn tiền (không tự chạy) |
-| `deliveryDeadline` | bên bán gửi hàng | 3 ngày | tự chuyển sang kiểm hàng |
-| `inspectionDeadline` | bên mua bấm đã nhận, hoặc từ mốc `deliveryDeadline` | 24 giờ | tự nhả tiền cho bên bán |
+| `shipDeadline` | khóa tiền | lấy từ chat, không có thì 3 ngày | hàng chưa được lấy: bên mua **được bấm** hủy và hoàn tiền (không tự chạy) |
+| `deliveryDeadline` | vận chuyển lấy hàng | 3 ngày | bên mua **được bấm** "Chưa nhận được hàng" (không tự chạy) |
+| `inspectionDeadline` | giao thành công, hoặc bên mua bấm đã nhận | 24 giờ | qua cổng: nhả tiền; không qua cổng: người xử lý |
 | `disputeDeadline` | mở tranh chấp | 24 giờ | tự chuyển sang trả hàng (`RETURNING`) |
-| `returnDeadline` | vào `RETURNING` | 3 ngày | bên mua không gửi trả: tự nhả tiền cho bên bán |
-| `returnReceiveDeadline` | bên mua bấm đã gửi trả | 3 ngày | bên bán không xác nhận: tự hoàn tiền cho bên mua |
+| `offerDeadline` | bên bán đề nghị giảm giá | 24 giờ | coi như bên mua đồng ý, chia tiền |
+| `returnDeadline` | vào `RETURNING` | 3 ngày | hàng trả chưa được lấy: tự nhả tiền cho bên bán |
+| `returnReceiveDeadline` | hàng trả giao thành công | 3 ngày | bên bán không xác nhận: tự hoàn tiền cho bên mua |
+
+**Không có hẹn giờ** ở `LOCKED`, `SHIPPED`, `IN_TRANSIT`, `RETURN_IN_TRANSIT`, `ARBITER`. Thời gian không thay cho bằng chứng giao hàng.
 
 ---
 
@@ -217,6 +241,7 @@ AI trả các trường `san_pham`, `gia_vnd`, `coc_vnd`, `han_ban_giao`, `tieu_
 sequenceDiagram
   autonumber
   actor S as Bên bán
+  actor C as Vận chuyển (mô phỏng)
   actor B as Bên mua
   participant API as API
   participant AI as lib/ai readImage
@@ -229,14 +254,21 @@ sequenceDiagram
   API->>AI: đọc 2 ảnh
   AI-->>API: ma_xac_thuc, imei_4_cuoi, serial_cuoi
   API->>API: so mã với secret_code, thiếu/sai thì chỉ cảnh báo
-  API->>DB: lưu shippedIds (không đọc được thì cảnh báo)
+  API->>DB: lưu shippedIds (không đọc được thì cảnh báo), tạo vận đơn VD-xxxxx
   API->>M: SHIP_EVIDENCE
-  M->>DB: SHIPPED, deliveryDeadline = now + 3 ngày
+  M->>DB: SHIPPED (chờ lấy hàng)
 
-  Note over B,API: Chặng 2: nhận và kiểm
-  B->>API: POST /receive
-  API->>M: RECEIVE
+  Note over C,API: Chặng vận chuyển: bản thật là webhook GHN/GHTK
+  C->>API: POST /api/carrier/webhook {waybill, picked}
+  API->>M: CARRIER out picked
+  M->>DB: IN_TRANSIT, deliveryDeadline = now + 3 ngày (chỉ để mở nút Chưa nhận được hàng)
+  C->>API: POST /api/carrier/webhook {waybill, delivering}
+  Note right of API: chỉ ghi mốc, nguồn: mô phỏng
+  C->>API: POST /api/carrier/webhook {waybill, delivered}
+  API->>M: CARRIER out delivered
   M->>DB: INSPECTION, inspectionDeadline = now + 24h
+
+  Note over B,API: Chặng 2: kiểm hàng
   B->>API: POST /evidence (1-4 ảnh + ảnh mở hộp)
   API->>AI: đọc từng ảnh
   AI-->>API: ReadValue: model, dung_luong_gb, pin_pct,<br/>imei_4_cuoi[], serial_cuoi, chu_ky_sac, mo_ta, do_tin_cay
@@ -244,14 +276,14 @@ sequenceDiagram
   API->>T: sameItem(shippedIds, ảnh bên mua): lệch thì cảnh báo
   API->>T: so từng tiêu chí mức 1
   T-->>API: Đạt / Không đạt / Chưa xác định<br/>(null hoặc do_tin_cay < 0,8 → Chưa xác định)
-  API->>DB: lưu băm ảnh + ReadValue, không lưu ảnh gốc
-  API-->>B: bảng kết quả
+  API->>DB: lưu băm ảnh + ReadValue, không lưu ảnh gốc<br/>cập nhật inspect_flags (hasOpenIssue, idMismatch)
+  API-->>B: bảng kết quả + cổng nhả tiền (4 dòng ✓/✗)
 
   loop đến khi mọi dòng có kết quả
     alt mức 1 chưa xác định
       B->>API: POST /evidence/retake (tối đa 2 lần) hoặc POST /answer
     else mức 2, 3
-      B->>API: POST /answer {pass|fail}
+      B->>API: POST /answer {pass|fail, note} (fail bắt buộc note)
     end
     Note right of API: mức 1 code đã chấm thì /answer trả 409
   end
@@ -282,37 +314,42 @@ Mức 2 (màu, khung, màn hình, phụ kiện) và mức 3 (bảo hành, khác�
 
 ## 6. Tranh chấp, trả hàng và người xử lý
 
-Hoàn tiền sau khi đã giao hàng **luôn đi qua bước trả hàng**. Tiền vẫn nằm ở "Đang giữ hộ" cho đến khi bên bán xác nhận đã nhận lại đúng món đã gửi.
+Hoàn tiền sau khi đã giao hàng **luôn đi qua bước trả hàng**, và trả hàng cũng đi qua vận chuyển. Tiền vẫn nằm ở "Đang giữ hộ" cho đến khi bên bán xác nhận đã nhận lại đúng món, đúng tình trạng. Giảm giá chỉ có hiệu lực khi bên mua đồng ý.
 
 ```mermaid
 flowchart TD
   D["DISPUTED<br/>bên bán có 24 giờ"] --> C{"Bên bán chọn"}
   C -->|"Nhận lại hàng và hoàn tiền"| RT
-  C -->|"Giảm giá: nhập số tiền trả lại<br/>0 < amount < giá"| P(["PARTIAL_RELEASE<br/>bên mua giữ hàng<br/>bán nhận giá − amount, mua nhận amount"])
+  C -->|"Đề nghị giảm giá<br/>0 < amount < giá"| OF["DISCOUNT_OFFERED<br/>bên mua có 24 giờ"]
   C -->|"Không đồng ý, nhờ người xử lý"| A["ARBITER"]
   D -->|"Hết 24 giờ, bên bán im lặng"| RT
 
-  RT["RETURNING<br/>bên mua có 3 ngày gửi trả"] -->|"Bên mua: Đã gửi trả hàng"| RS["RETURN_SHIPPED<br/>bên bán có 3 ngày xác nhận"]
-  RT -->|"Hết 3 ngày, bên mua không trả"| REL(["RELEASED<br/>tiền về bên bán"])
+  OF -->|"Bên mua: Đồng ý, giữ hàng<br/>hoặc im lặng 24 giờ"| P(["PARTIAL_RELEASE<br/>bán nhận giá − amount, mua nhận amount"])
+  OF -->|"Bên mua: Từ chối"| A
 
-  RS --> IMG["Bên bán chụp mã định danh<br/>của hàng nhận lại"]
-  IMG --> CMP{"Code so với shippedIds"}
-  CMP -->|"Khớp"| R(["REFUNDED<br/>tiền về bên mua"])
-  CMP -->|"Lệch: hàng bị tráo"| A
-  CMP -->|"Không đọc được / hàng không có mã"| ASK{"Bên bán tự chọn"}
-  ASK -->|"Đúng hàng tôi đã gửi"| R
-  ASK -->|"Không đúng (bắt buộc ghi chú)"| A
-  RS -->|"Hết 3 ngày, bên bán im lặng"| R
+  RT["RETURNING<br/>bên mua có 3 ngày để hàng trả được lấy"] -->|"Bên mua: Tạo vận đơn trả"| RS["RETURN_SHIPPED<br/>chờ lấy hàng trả"]
+  RT -->|"Hết 3 ngày"| REL(["RELEASED<br/>tiền về bên bán"])
+  RS -->|"Hết 3 ngày, chưa được lấy"| REL
+  RS -->|"VẬN CHUYỂN: Đã lấy hàng trả"| RIT["RETURN_IN_TRANSIT<br/>không có hẹn giờ"]
+  RIT -->|"Thất lạc / hư hỏng"| A
+  RIT -->|"VẬN CHUYỂN: Giao trả thành công"| RD["RETURN_DELIVERED<br/>bên bán có 3 ngày"]
+
+  RD --> IMG["Bên bán chụp mã định danh<br/>của hàng nhận lại"]
+  IMG --> CMP{"1. Code so với shippedIds<br/>(không đọc được: bên bán tự chọn)"}
+  CMP --> CND{"2. Tình trạng hàng<br/>đúng như lúc gửi?"}
+  CND -->|"Đúng mã và đúng tình trạng"| R(["REFUNDED<br/>tiền về bên mua"])
+  CND -->|"Sai mã hoặc có hư hỏng<br/>(bắt buộc ghi chú)"| A
+  RD -->|"Hết 3 ngày, bên bán im lặng"| R
 
   A --> SUM["AI tóm tắt hồ sơ ≤ 120 từ<br/>trung lập, không đề xuất ai thắng"]
-  SUM --> J{"Người xử lý chọn"}
-  J -->|"Hoàn tiền, hàng chưa trả"| RT
-  J -->|"Hoàn tiền, hàng đã trả"| R
+  SUM --> J{"Người xử lý chọn<br/>(bắt buộc ghi lý do)"}
+  J -->|"Hoàn tiền, hàng đang ở bên mua"| RT
+  J -->|"Hoàn tiền, hàng ở bên bán<br/>hoặc ở vận chuyển"| R
   J -->|"Nhả tiền"| REL
   J -->|"Chia"| P
 ```
 
-Hồ sơ cho người xử lý gồm: bảng tiêu chí, các dòng lệch, giá trị đọc được, mã định danh ở từng chặng (gửi, kiểm, trả), các cảnh báo, ghi chú hai bên, dòng thời gian. Hồ sơ không có ảnh và đã che thông tin cá nhân.
+Hồ sơ cho người xử lý gồm: bảng tiêu chí, các dòng lệch, giá trị đọc được, mã định danh ở từng chặng (gửi, kiểm, trả), các cảnh báo, ghi chú hai bên, dòng thời gian (gồm mốc vận đơn và nguồn). Hồ sơ không có ảnh và đã che thông tin cá nhân.
 
 ---
 
@@ -324,26 +361,29 @@ Serverless không có tiến trình chạy nền, nên hết hạn được xét
 flowchart TD
   IN["Mọi route chạm tới deal (kể cả GET)<br/>hoặc POST /api/session/advance"] --> N["now = Date.now() + clock_offset_ms"]
   N --> Q{"Trạng thái hiện tại có hạn<br/>và now ≥ hạn?"}
-  Q -->|"Không"| OUT["Xử lý request như bình thường"]
-  Q -->|"SHIPPED, quá deliveryDeadline"| T1["TICK → INSPECTION<br/>inspectionDeadline = deliveryDeadline + 24h"]
-  Q -->|"INSPECTION, quá inspectionDeadline"| T2["TICK → RELEASED<br/>RELEASE, khóa tick:id:INSPECTION"]
+  Q -->|"Không, hoặc trạng thái không có hẹn giờ<br/>(SHIPPED, IN_TRANSIT, RETURN_IN_TRANSIT, ARBITER)"| OUT["Xử lý request như bình thường"]
+  Q -->|"INSPECTION, quá inspectionDeadline"| G{"Cổng nhả tiền"}
+  G -->|"Qua"| T2["TICK → RELEASED<br/>RELEASE, khóa tick:id:INSPECTION"]
+  G -->|"Không qua"| T2b["TICK → ARBITER"]
   Q -->|"DISPUTED, quá disputeDeadline"| T3["TICK → RETURNING<br/>returnDeadline = disputeDeadline + 3 ngày"]
-  Q -->|"RETURNING, quá returnDeadline"| T4["TICK → RELEASED<br/>RELEASE, khóa tick:id:RETURNING"]
-  Q -->|"RETURN_SHIPPED, quá returnReceiveDeadline"| T5["TICK → REFUNDED<br/>REFUND, khóa tick:id:RETURN_SHIPPED"]
-  T1 --> Q
+  Q -->|"DISCOUNT_OFFERED, quá offerDeadline"| T6["TICK → PARTIAL_RELEASE<br/>SPLIT"]
+  Q -->|"RETURNING hoặc RETURN_SHIPPED,<br/>quá returnDeadline"| T4["TICK → RELEASED<br/>RELEASE"]
+  Q -->|"RETURN_DELIVERED, quá returnReceiveDeadline"| T5["TICK → REFUNDED<br/>REFUND"]
   T2 --> Q
+  T2b --> Q
   T3 --> Q
   T4 --> Q
   T5 --> Q
+  T6 --> Q
 ```
 
-Hạn mới tính từ **mốc hạn cũ**, không tính từ `now`. Vì vậy tua 96 giờ khi đang ở `SHIPPED` sẽ chạy thẳng `SHIPPED → INSPECTION → RELEASED` trong một lần; tua 96 giờ khi đang ở `DISPUTED` chạy `DISPUTED → RETURNING → RELEASED`. `LOCKED` quá `shipDeadline` không tự chạy, vì bên mua có thể muốn chờ thêm.
+Hạn mới tính từ **mốc hạn cũ**, không tính từ `now`. Tua 96 giờ khi đang ở `DISPUTED` chạy `DISPUTED → RETURNING → RELEASED`. Tua bao lâu khi hàng đang trên đường (`IN_TRANSIT`, `RETURN_IN_TRANSIT`) cũng không đổi gì: lối ra là tín hiệu của vận chuyển, hoặc nút của bên mua.
 
 ---
 
 ## 8. Tiền trong Ví Demo
 
-Mỗi deal có ba tài khoản. Số dư tính từ sổ cái chỉ thêm. Mỗi hiệu ứng tiền có khóa chống lặp `idem_key UNIQUE`, nên chạy lại cũng không trừ tiền hai lần. Trong lúc chờ trả hàng không có bút toán nào.
+Mỗi deal có ba tài khoản. Số dư tính từ sổ cái chỉ thêm. Mỗi hiệu ứng tiền có khóa chống lặp `idem_key UNIQUE`, nên chạy lại cũng không trừ tiền hai lần. Sự kiện vận chuyển, tranh chấp, đề nghị giảm giá và các bước trả hàng không có bút toán nào.
 
 ```mermaid
 flowchart LR
@@ -363,7 +403,8 @@ flowchart LR
 | Nhả tiền (P1) | 35.000.000 | 0 | 15.000.000 |
 | Chờ trả hàng (P2) | 35.000.000 | 15.000.000 | 0 |
 | Hoàn tiền sau khi bên bán nhận lại hàng (P2) | 50.000.000 | 0 | 0 |
-| Giảm giá 2 triệu | 37.000.000 | 0 | 13.000.000 |
+| Bên bán đề nghị giảm 2 triệu, bên mua chưa trả lời | 35.000.000 | 15.000.000 | 0 |
+| Bên mua đồng ý giảm 2 triệu | 37.000.000 | 0 | 13.000.000 |
 
 Hai bất biến luôn đúng, có test tính chất kiểm: tổng ba ô luôn bằng 50.000.000đ, và không ô nào âm.
 
@@ -376,10 +417,10 @@ Kịch bản mẫu luôn dùng kết quả lưu sẵn, không gọi AI, kể c�
 ```mermaid
 flowchart LR
   subgraph P1["P1 Giao đúng hàng"]
-    a1["iPhone 15 Pro 256GB, 15tr<br/>pin ≥ 90, IMEI 8842"] --> a2["Ảnh: pin 92%, IMEI 8842"] --> a3["Mức 1 đạt hết"] --> a4(["RELEASED"])
+    a1["iPhone 15 Pro 256GB, 15tr<br/>pin ≥ 90, IMEI 8842"] --> a0["Vận chuyển mô phỏng<br/>Giao nhanh"] --> a2["Ảnh: pin 92%, IMEI 8842"] --> a3["Mức 1 đạt hết"] --> a4(["RELEASED"])
   end
   subgraph P2["P2 Giao sai pin / IMEI"]
-    b1["Như P1<br/>bên bán gửi nhầm máy IMEI 8824"] --> b2["Ảnh: pin 81%, IMEI 8824"] --> b3["Lệch pin + IMEI<br/>Mở tranh chấp"] --> b4["Bên bán đồng ý hoàn<br/>hoặc tua 25 giờ"] --> b6["RETURNING<br/>bên mua gửi trả"] --> b7["Bên bán nhận lại<br/>IMEI 8824 khớp lúc gửi"] --> b5(["REFUNDED"])
+    b1["Như P1<br/>bên bán gửi nhầm máy IMEI 8824"] --> b2["Ảnh: pin 81%, IMEI 8824"] --> b3["Lệch pin + IMEI<br/>Mở tranh chấp"] --> b4["Bên bán đồng ý hoàn<br/>hoặc tua 25 giờ"] --> b6["RETURNING<br/>bên mua tạo vận đơn trả"] --> b8["Vận chuyển mô phỏng<br/>Giao nhanh chiều trả"] --> b7["Bên bán nhận lại<br/>IMEI 8824 khớp lúc gửi,<br/>tình trạng đúng"] --> b5(["REFUNDED"])
   end
   subgraph P3["P3 Bên bán từ chối ký quỹ"]
     c1["Chat E10: giục chuyển khoản trước"] --> c2["Banner vàng"] --> c3["Bên bán bấm Từ chối"] --> c4(["CANCELLED<br/>số dư không đổi"])

@@ -1,4 +1,4 @@
-# Bài thử AI cho Giữ Hộ (EscrowAgent)
+# Bài thử AI cho DealMate (EscrowAgent)
 
 Mục đích: kiểm tra giả định rủi ro nhất (AI trích đúng cam kết từ chat, đọc đúng giá trị trên ảnh) trước khi code. Toàn bộ dữ liệu là **mô phỏng**, không có dữ liệu cá nhân thật.
 

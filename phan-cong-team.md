@@ -1,6 +1,8 @@
-# Phân công team: Giữ Hộ (EscrowAgent)
+# Phân công team: DealMate (EscrowAgent)
 
-> Bản 29/11/2026. Chia việc theo **những gì BTC yêu cầu nộp**. Chi tiết kỹ thuật từng task (T0–T15) ở [escrow-plan.md](escrow-plan.md); hành vi sản phẩm ở [escrow-spec.md](escrow-spec.md). Repo: https://github.com/tuankiet18-dev/EscrowAgent (để riêng tư).
+> Bản 29/11/2026, cập nhật 30/11 (tên DealMate; vận chuyển mô phỏng; QA 25 test của Yến). Chia việc theo **những gì BTC yêu cầu nộp**. Chi tiết kỹ thuật từng task (T0–T15) ở [escrow-plan.md](escrow-plan.md); hành vi sản phẩm ở [escrow-spec.md](escrow-spec.md). Repo: https://github.com/tuankiet18-dev/EscrowAgent (để riêng tư).
+
+> **Phân công code chi tiết cho Trí và Kiệt (file, thứ tự, bàn giao):** [phan-cong-code.md](phan-cong-code.md).
 
 ## 1. BTC yêu cầu nộp gì
 
@@ -19,9 +21,9 @@
 
 | Người | Vai | Phụ trách trong `escrow-plan.md` | Sở hữu |
 |---|---|---|---|
-| **Trí** (IT) | AI và logic tiền | T1 khóa và so sánh, T2 máy trạng thái, T3 sổ cái, T4 lớp gọi model, T5 trích xuất, T8 đọc ảnh, T10 tranh chấp và hết hạn | `lib/domain/`, `lib/ai/`, `scripts/eval-*`, prompt và model, số liệu đo cho slide |
-| **Kiệt** (IT) | **Trưởng nhóm, người nộp bài.** Hạ tầng, API, giao diện | T0 dựng và deploy, T6 API và phiên, T7 giao diện bước 1–3, T9 giao diện bước 4–5, T11 chế độ giám khảo và kịch bản mẫu, T14 đóng gói zip | `app/`, `lib/session.ts`, `lib/presets/`, Vercel, Neon, biến môi trường và key trên server, README, N1, N2, N6, quyết định cắt tính năng |
-| **Yến** (Biz) | Dữ liệu, người dùng, câu chuyện | T12 dữ liệu và phỏng vấn, T14 slide, video, hướng dẫn | `tests/fixtures/chats.json` và `expected.json`, `docs/interview-notes.md`, `docs/user-test-60s.md`, N3, N4, N5 |
+| **Trí** (IT) | AI và logic tiền | S0 (cùng Kiệt), T2 máy trạng thái (đầu tiên), T3 sổ cái, T1 khóa và so sánh, T4 lớp gọi model, T5 trích xuất, T8 đọc ảnh, T10 tranh chấp và hết hạn | `lib/domain/`, `lib/ai/`, `scripts/eval-*`, prompt và model, số liệu đo cho slide |
+| **Kiệt** (IT) | **Trưởng nhóm, người nộp bài.** Hạ tầng, API, giao diện | S0 (cùng Trí), T0 dựng và deploy, T6 API, `act` và phiên, T7 giao diện bước 1–3, **T10b vận chuyển mô phỏng**, T9 giao diện bước 4–5, T11 chế độ giám khảo và kịch bản mẫu, T14 đóng gói zip | `app/`, `lib/session.ts`, `lib/presets/`, Vercel, Neon, biến môi trường và key trên server, README, N1, N2, N6, quyết định cắt tính năng |
+| **Yến** (Biz) | Dữ liệu, người dùng, câu chuyện | T12 dữ liệu và phỏng vấn, **QA 25 test nghiệp vụ**, T14 slide, video, hướng dẫn | `tests/fixtures/chats.json` và `expected.json`, `docs/interview-notes.md`, `docs/user-test-60s.md`, N3, N4, N5 |
 | Cả hai IT | Kiểm tra cuối | T13 chất lượng và bảo mật, T15 ngày nộp | |
 
 **Chỗ hai IT gặp nhau:** Kiệt gọi các hàm của Trí qua giao diện hàm đã ghi trong plan (`transition`, `applyEffect`, `extractTerms`, `readEvidence`, `compareTerm`). Trong lúc chờ, Kiệt dùng **bản giả** trả dữ liệu của kịch bản mẫu P1, nên không phải đợi Trí xong mới dựng giao diện.
@@ -30,35 +32,34 @@
 
 Họp nhanh **22:00 mỗi tối, 15 phút**: mỗi người nói xong gì, mai làm gì, đang kẹt gì. Kiệt (trưởng nhóm) ghi quyết định vào spec hoặc plan ngay trong buổi họp.
 
-### 29/11 (hôm nay)
+### 29/11 (đã qua)
 
-| Người | Việc | Cuối ngày phải có |
+Chưa có dòng code nào; việc 29/11 chủ yếu là spec, rà proposal của Yến, tên và quyết định mới. Lịch T0–T3 dời sang 30/11 (xem [escrow-plan.md](escrow-plan.md), mục "Tình trạng lúc viết").
+
+### 30/11 (hôm nay)
+
+| Người | Việc theo thứ tự | Cuối ngày phải có |
 |---|---|---|
-| Trí | Clone repo. T1, T2, T3 (test trước, code sau) | Máy trạng thái và sổ cái chạy test xanh |
-| Kiệt | Push repo, mời Trí và Yến vào repo. T0: tạo `escrow-app`, Neon, Vercel, `/api/health` chạy online; **đo giới hạn Vercel** (route chờ 30 giây, ảnh 3 MB), ghi `docs/platform-limits.md`. Dựng khung trang (thanh bước, công tắc vai, banner Ví Demo) | Link `*.vercel.app` mở được từ điện thoại; biết Vercel đạt hay phải chuyển Render |
-| Yến | Đọc `escrow-spec.md` mục 0–4 (hiểu sản phẩm, không cần đọc phần code). Viết **15/30 chat** mẫu theo T12a (sạch, không dấu, mơ hồ, đổi giá, từ chối ký quỹ) kèm đáp án. Lên danh sách 5–10 người để phỏng vấn | 15 chat + đáp án trong repo hoặc gửi file cho Trí |
-
-### 30/11
-
-| Người | Việc | Cuối ngày phải có |
-|---|---|---|
-| Trí | T4 (lớp gọi model, che thông tin), T5 (trích xuất, chạy bộ thử với 10 chat cũ + chat của Yến) | `npm run eval:extract` đạt cổng; gửi lỗi trích xuất cho Yến xem chat nào khó |
-| Kiệt | T6 (API tạo deal, xác nhận, khóa tiền, phiên), T7 (giao diện bước 1–3) | **Luồng dán chat → xác nhận → khóa tiền chạy trên bản online** bằng kịch bản mẫu |
-| Yến | 15 chat còn lại. **Phỏng vấn 5–10 người** (câu hỏi ở T12b), ghi nguyên văn. Chụp ảnh thật từ điện thoại của team: Cài đặt → Pin và Cài đặt → Giới thiệu (5–10 ảnh). Viết **dàn ý slide 10 trang** (theo plan A8) và **kịch bản video** từng giây | 30 chat; ghi chú phỏng vấn; ảnh; dàn ý slide và kịch bản video gửi nhóm đọc trong buổi họp tối |
+| Cả hai | **S0**: hợp đồng chung (kiểu dữ liệu, schema, cấu hình, stub), 90 phút | `types.ts`, `schema.sql`, `config.ts`, stubs trên `main` |
+| Trí | **T2 máy trạng thái trước** (cấp 1 lên `main` trước trưa) → T3 sổ cái → T1 so sánh → T4 llm + mask | T2, T3 trên `main`; `npm run check` xanh |
+| Kiệt | T0 (deploy, đo giới hạn) + dữ liệu preset P1–P3 → T6 API, `act` → T7 giao diện bước 1–3 | **Lát cắt A:** P1 từ giao diện đến `RELEASED` trên link `*.vercel.app` |
+| Yến | Proposal bản cuối (hạn 18:00); 15 chat đầu; phỏng vấn 5–10 người; ảnh thật; dàn ý slide và kịch bản video (vận chuyển ghi là mô phỏng); tra nhãn hiệu DealMate | Chat, ghi chú phỏng vấn, ảnh, dàn ý |
+| Họp 22:00 (C1) | Trí: T2, T3 xong chưa? Kiệt: lát cắt A chạy chưa? Chốt quyết định 22–30 với Yến | |
 
 ### 01/12
 
-| Người | Việc | Cuối ngày phải có |
+| Người | Việc theo thứ tự | Cuối ngày phải có |
 |---|---|---|
-| Trí | T8 (đọc ảnh, so sánh, đo thêm `model` và `dung_luong_gb` với ảnh Giới thiệu), T10 (tranh chấp, hết hạn, đồng hồ, tóm tắt) | Bộ thử ảnh đạt cổng, nhả nhầm = 0 |
-| Kiệt | T9 (giao diện bước 4–5), T11 (3 kịch bản mẫu chạy không cần AI, đặt lại, tua đồng hồ). Bản nháp README | **Luồng đầy đủ kể cả tranh chấp và hết hạn chạy online** |
-| Yến | **Bài thử 60 giây** với 5–10 người trên bản online (T12c): ghi số người trả lời được, thời gian làm kịch bản 1, câu hỏi họ hỏi. Gửi lỗi giao diện cho Kiệt trước 18:00. Slide **bản nháp 1** (chưa có số liệu đo) | Kết quả thử 60 giây; slide nháp |
+| Trí | T5 trích xuất + `eval:extract` (sáng sớm nếu chưa xong) → T8 đọc ảnh, `eval:ocr` → T10 tranh chấp, giảm giá hai chiều, hết hạn, tóm tắt | Eval đạt cổng, nhả nhầm = 0; T8, T10 trên `main` trước 14:00 |
+| Kiệt | **T10b vận chuyển mô phỏng (sáng)** → T9 giao diện bước 4–5 → T11 chế độ giám khảo, preset, đặt lại, tua → README nháp. **18:00 (C3): quyết có cắt bảng vận chuyển không** | **Lát cắt B:** P2 đến `REFUNDED`; deploy bản gần cuối; gửi Yến link trước 17:00 |
+| Yến | Bài thử 60 giây; **từ 17:00 chạy 25 test nghiệp vụ** (plan, Phụ lục B), gửi lỗi trước 21:00; slide bản nháp 1 | Kết quả thử 60 giây; danh sách lỗi QA; slide nháp |
+| Họp 22:00 (C4) | Lỗi QA nào nghiêm trọng? Chat tự dán và ảnh tự tải gọi AI thật được chưa? | |
 
 ### 02/12 (freeze 12:00)
 
 | Giờ | Trí | Kiệt | Yến |
 |---|---|---|---|
-| Đến 12:00 | Sửa lỗi từ bài thử 60 giây phần logic; chạy lại bộ thử, ghi `docs/eval-final.md` | Sửa lỗi giao diện từ bài thử 60 giây | Hoàn thiện slide trừ số liệu |
+| Đến 12:00 | Sửa lỗi từ bài thử 60 giây phần logic; chạy lại bộ thử, ghi `docs/eval-final.md` | Sửa lỗi giao diện từ bài thử 60 giây | Hoàn thiện slide trừ số liệu; gắn nguồn có ngày cho số liệu thị trường; tra nhãn hiệu DealMate |
 | **12:00** | **Freeze.** Từ đây chỉ sửa lỗi nghiêm trọng, cả hai IT đồng ý mới merge | | |
 | 12:00–14:00 | Gửi Yến **số liệu đo** (trích xuất, đọc ảnh, chống chèn lệnh) đúng câu chữ "trên bộ test tự xây N mẫu" | T13: bảo mật, khởi động nguội, điện thoại 360 px | Điền số liệu vào slide |
 | 14:00–18:00 | T13: 3 phiên song song, quét key | Quay màn hình theo kịch bản video trên **bản freeze online** | Dẫn quay video, thu lời thoại, dựng video ≤ 3 phút |
@@ -82,7 +83,7 @@ Họp nhanh **22:00 mỗi tối, 15 phút**: mỗi người nói xong gì, mai l
 | File | Kiểm | Người kiểm (không phải người làm) |
 |---|---|---|
 | Hướng dẫn PDF | Đúng 1 trang A4; link bấm được; 3 bước dùng thử; ghi "không cần đăng nhập" | Kiệt |
-| Slide PDF | ≤ 10 trang; số liệu khớp `docs/eval-final.md`; không dùng logo, tên, màu MoMo; có trang giới hạn trung thực | Trí |
+| Slide PDF | ≤ 10 trang; số liệu khớp `docs/eval-final.md`; không dùng logo, tên, màu MoMo; có trang giới hạn trung thực **ghi rõ vận chuyển là mô phỏng**; cổng giải ngân ghi 4 điều kiện; số liệu thị trường có nguồn có ngày | Trí |
 | Video MP4 | ≤ 3:00; mở được trên máy khác; quay trên bản online thật; tiếng rõ | Trí |
 | `source.zip` | Không có `.env`, `node_modules`, `.next`; README đủ 5 mục BTC yêu cầu; giải nén chạy `npm ci && npm test` được | Trí |
 | Link sản phẩm | Mở bằng điện thoại 4G; 3 kịch bản chạy hết; nút đặt lại chạy | Yến |
@@ -93,6 +94,9 @@ Họp nhanh **22:00 mỗi tối, 15 phút**: mỗi người nói xong gì, mai l
 |---|---|---|---|
 | Yến | Trí | 30 chat + đáp án | 15 chat tối 29/11, đủ 30 tối 30/11 |
 | Yến | Trí, Kiệt | Ảnh thật từ điện thoại | Tối 30/11 |
+| Yến | Kiệt, Trí | Proposal bản cuối (Yến đang sửa) để đối chiếu với spec | 18:00 30/11 |
+| Kiệt | Yến | Link bản xem trước có luồng vận chuyển mô phỏng để chạy 25 test | 17:00 01/12 |
+| Yến | Kiệt, Trí | Danh sách lỗi từ 25 test nghiệp vụ | 21:00 01/12 |
 | Trí | Kiệt | `transition`, `applyEffect`, `balances` chạy được | Tối 29/11 |
 | Trí | Kiệt | `extractTerms` | Tối 30/11 |
 | Trí | Kiệt | `readEvidence`, `settleDue`, `summarizeDispute` | Trưa 01/12 |
@@ -121,5 +125,6 @@ Họp nhanh **22:00 mỗi tối, 15 phút**: mỗi người nói xong gì, mai l
 
 - **Trí trễ phần AI:** Kiệt làm tiếp giao diện bằng bản giả; cắt theo thứ tự trong `escrow-plan.md` (người xử lý → giảm giá → trích xuất hai lần → …). Kiệt quyết định cắt cùng Trí, ghi vào buổi họp tối.
 - **Kiệt trễ giao diện:** Trí nhận T11 (kịch bản mẫu) sau khi xong T8.
+- **Bảng vận chuyển mô phỏng chưa xong lúc 18:00 ngày 01/12:** bỏ vai vận chuyển, dùng hai nút của bên mua ("Tôi đã nhận hàng", "Chưa nhận được hàng"); quy tắc "không có hẹn giờ nào đẩy sang kiểm hàng" vẫn giữ; slide nói vận chuyển là hướng tích hợp (spec mục 15, dòng 9).
 - **Yến thiếu người phỏng vấn:** phỏng vấn 3 người là tối thiểu, ghi đúng số; không bịa số liệu. Thiếu ảnh thật thì dùng ảnh mô phỏng và ghi rõ trên slide.
 - **Ai đó ốm ngày 02–03/12:** mọi file nộp nằm trong Drive chung từ tối 02/12, người khác xuất được.

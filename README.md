@@ -1,4 +1,4 @@
-# Giữ Hộ (EscrowAgent)
+# DealMate (EscrowAgent)
 
 Sản phẩm dự thi MoMo Tech Contest 2026. Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng: dán đoạn chat, AI lập bảng cam kết, hai bên xác nhận, tiền khóa trong ví demo, bằng chứng nhận hàng được AI đọc và code so với cam kết.
 
