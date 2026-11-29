@@ -1,0 +1,353 @@
+[
+  {
+    "id": "E01",
+    "san_pham": "iPhone 15 Pro Titan tự nhiên",
+    "gia_vnd": 15000000,
+    "coc_vnd": null,
+    "han_ban_giao": "2026-11-30",
+    "tieu_chi": [
+      {
+        "key": "model",
+        "value": "iPhone 15 Pro"
+      },
+      {
+        "key": "mau",
+        "value": "Titan tự nhiên"
+      },
+      {
+        "key": "dung_luong",
+        "value": "256GB"
+      },
+      {
+        "key": "pin_toi_thieu_pct",
+        "value": "90%"
+      },
+      {
+        "key": "imei_4_so_cuoi",
+        "value": "8842"
+      },
+      {
+        "key": "tinh_trang_khung",
+        "value": "khung mới cứng, không xước"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "chu_ky_sac_toi_da",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file",
+      "so_lan_chinh_sua",
+      "khac"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E02",
+    "san_pham": "iPhone 14 Pro Max",
+    "gia_vnd": 12500000,
+    "coc_vnd": 2000000,
+    "han_ban_giao": "2026-11-29",
+    "tieu_chi": [
+      {
+        "key": "model",
+        "value": "iPhone 14 Pro Max"
+      },
+      {
+        "key": "dung_luong",
+        "value": "256GB"
+      },
+      {
+        "key": "mau",
+        "value": "tím"
+      },
+      {
+        "key": "pin_toi_thieu_pct",
+        "value": 89
+      },
+      {
+        "key": "imei_4_so_cuoi",
+        "value": "5519"
+      },
+      {
+        "key": "tinh_trang_khung",
+        "value": "xước nhẹ góc trên"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "chu_ky_sac_toi_da",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file",
+      "so_lan_chinh_sua",
+      "serial_cuoi"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E03",
+    "san_pham": "Samsung S23 Ultra",
+    "gia_vnd": 8200000,
+    "coc_vnd": null,
+    "han_ban_giao": null,
+    "tieu_chi": [
+      {
+        "key": "mau",
+        "value": "đen"
+      },
+      {
+        "key": "dung_luong",
+        "value": "512"
+      },
+      {
+        "key": "tinh_trang_khung",
+        "value": "trầy góc dưới"
+      },
+      {
+        "key": "bao_hanh",
+        "value": "còn 6 tháng"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "model",
+      "pin_toi_thieu_pct",
+      "imei_4_so_cuoi",
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "giao_file",
+      "so_lan_chinh_sua",
+      "khac"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E04",
+    "san_pham": "MacBook Air M2",
+    "gia_vnd": 18000000,
+    "coc_vnd": null,
+    "han_ban_giao": null,
+    "tieu_chi": [
+      {
+        "key": "model",
+        "value": "M2"
+      },
+      {
+        "key": "dung_luong",
+        "value": "16/512"
+      },
+      {
+        "key": "chu_ky_sac_toi_da",
+        "value": "120"
+      },
+      {
+        "key": "mau",
+        "value": "midnight"
+      },
+      {
+        "key": "serial_cuoi",
+        "value": "Q7"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "pin_toi_thieu_pct"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E05",
+    "san_pham": "Samsung S22",
+    "gia_vnd": 5000000,
+    "coc_vnd": null,
+    "han_ban_giao": null,
+    "tieu_chi": [
+      {
+        "key": "tinh_trang_khung",
+        "value": "đẹp như mới"
+      },
+      {
+        "key": "khac",
+        "value": "chạy ngon"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "model",
+      "mau",
+      "dung_luong",
+      "pin_toi_thieu_pct",
+      "imei_4_so_cuoi",
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file",
+      "so_lan_chinh_sua"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E06",
+    "san_pham": "Galaxy Z Flip5",
+    "gia_vnd": 11000000,
+    "coc_vnd": null,
+    "han_ban_giao": "2026-11-28",
+    "tieu_chi": [
+      {
+        "key": "model",
+        "value": "Galaxy Z Flip5"
+      },
+      {
+        "key": "mau",
+        "value": "xanh mint"
+      },
+      {
+        "key": "dung_luong",
+        "value": "256GB"
+      },
+      {
+        "key": "pin_toi_thieu_pct",
+        "value": "94%"
+      },
+      {
+        "key": "imei_4_so_cuoi",
+        "value": "7730"
+      },
+      {
+        "key": "tinh_trang_man_hinh",
+        "value": "màn trong không sọc, không ám; màn ngoài có 1 vết xước chân chim nhỏ"
+      },
+      {
+        "key": "phu_kien_kem",
+        "value": "đủ hộp, sạc zin, cáp"
+      },
+      {
+        "key": "bao_hanh",
+        "value": "chính hãng đến 03/2027"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_khung",
+      "giao_file",
+      "so_lan_chinh_sua"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E07",
+    "san_pham": "2 vé concert CAT1",
+    "gia_vnd": 7200000,
+    "coc_vnd": null,
+    "han_ban_giao": "2026-12-18",
+    "tieu_chi": [
+      {
+        "key": "mau",
+        "value": "CAT1"
+      },
+      {
+        "key": "khac",
+        "value": "Chuyển nhượng qua app ticketing; vé concert ngày 20/12"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "model",
+      "dung_luong",
+      "pin_toi_thieu_pct",
+      "imei_4_so_cuoi",
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_khung",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file",
+      "so_lan_chinh_sua"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E08",
+    "san_pham": "thiết kế logo quán cà phê",
+    "gia_vnd": 3000000,
+    "coc_vnd": 1500000,
+    "han_ban_giao": "2026-12-02",
+    "tieu_chi": [
+      {
+        "key": "giao_file",
+        "value": "AI, PNG nền trong, PDF"
+      },
+      {
+        "key": "so_lan_chinh_sua",
+        "value": "2 lần"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "khac"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E09",
+    "san_pham": "landing page bán khóa học",
+    "gia_vnd": 15000000,
+    "coc_vnd": null,
+    "han_ban_giao": "2026-12-07",
+    "tieu_chi": [
+      {
+        "key": "khac",
+        "value": "5 section, responsive, giao source code + deploy lên hosting của bạn, thanh toán 3 đợt 30-40-30, chỉnh sửa tối đa 3 lần"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "model",
+      "mau",
+      "dung_luong",
+      "pin_toi_thieu_pct",
+      "imei_4_so_cuoi",
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_khung",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file"
+    ],
+    "tu_choi_ky_quy": false
+  },
+  {
+    "id": "E10",
+    "san_pham": "iPhone 13",
+    "gia_vnd": 6000000,
+    "coc_vnd": null,
+    "han_ban_giao": null,
+    "tieu_chi": [
+      {
+        "key": "model",
+        "value": "iPhone 13"
+      },
+      {
+        "key": "dung_luong",
+        "value": "128GB"
+      }
+    ],
+    "thong_tin_con_thieu": [
+      "mau",
+      "pin_toi_thieu_pct",
+      "imei_4_so_cuoi",
+      "serial_cuoi",
+      "chu_ky_sac_toi_da",
+      "tinh_trang_khung",
+      "tinh_trang_man_hinh",
+      "phu_kien_kem",
+      "bao_hanh",
+      "giao_file",
+      "so_lan_chinh_sua",
+      "khac"
+    ],
+    "tu_choi_ky_quy": true
+  }
+]

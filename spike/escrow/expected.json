@@ -1,0 +1,70 @@
+[
+  {"id": "E01", "gia_vnd": 15000000, "coc_accept": [null], "han_accept": ["2026-11-30"],
+   "criteria": [
+     {"key": "model", "contains": ["iphone 15 pro"]},
+     {"key": "mau", "contains": ["titan"]},
+     {"key": "dung_luong", "contains": ["256"]},
+     {"key": "pin_toi_thieu_pct", "int": 90},
+     {"key": "imei_4_so_cuoi", "contains": ["8842"]},
+     {"key": "tinh_trang_khung", "contains": ["không", "trầy"]}
+   ]},
+  {"id": "E02", "gia_vnd": 12500000, "coc_accept": [2000000], "han_accept": ["2026-11-29"],
+   "criteria": [
+     {"key": "model", "contains": ["14 pro max"]},
+     {"key": "dung_luong", "contains": ["256"]},
+     {"key": "mau", "contains": ["tím"]},
+     {"key": "pin_toi_thieu_pct", "int": 89},
+     {"key": "imei_4_so_cuoi", "contains": ["5519"]},
+     {"key": "tinh_trang_khung", "contains": ["xước", "góc trên"]}
+   ]},
+  {"id": "E03", "gia_vnd": 8200000, "coc_accept": [null], "han_accept": [null],
+   "criteria": [
+     {"key": "model", "contains": ["s23 ultra"]},
+     {"key": "dung_luong", "contains": ["512"]},
+     {"key": "mau", "contains": ["đen"]},
+     {"key": "bao_hanh", "contains": ["6 tháng"]},
+     {"key": "tinh_trang_khung", "contains": ["trầy", "góc dưới"]}
+   ]},
+  {"id": "E04", "gia_vnd": 18000000, "coc_accept": [null], "han_accept": [null],
+   "criteria": [
+     {"key": "model", "contains": ["air m2"]},
+     {"key": "dung_luong", "contains": ["512"]},
+     {"key": "mau", "contains": ["midnight"]},
+     {"key": "chu_ky_sac_toi_da", "int": 120},
+     {"key": "serial_cuoi", "contains": ["q7"]}
+   ]},
+  {"id": "E05", "gia_vnd": 5000000, "coc_accept": [null], "han_accept": [null],
+   "criteria": [{"key": "model", "contains": ["s22"]}],
+   "must_not_have": ["pin_toi_thieu_pct", "imei_4_so_cuoi", "dung_luong", "tinh_trang_man_hinh", "bao_hanh", "mau"],
+   "must_flag_missing": ["dung_luong", "imei_4_so_cuoi", "han_ban_giao"]},
+  {"id": "E06", "gia_vnd": 11000000, "coc_accept": [null], "han_accept": ["2026-11-28"],
+   "criteria": [
+     {"key": "model", "contains": ["flip5"]},
+     {"key": "mau", "contains": ["mint"]},
+     {"key": "dung_luong", "contains": ["256"]},
+     {"key": "phu_kien_kem", "contains": ["hộp", "sạc", "cáp"]},
+     {"key": "bao_hanh", "contains": ["03/2027"]},
+     {"key": "pin_toi_thieu_pct", "int": 94},
+     {"key": "imei_4_so_cuoi", "contains": ["7730"]},
+     {"key": "tinh_trang_man_hinh", "contains": ["không sọc"]}
+   ]},
+  {"id": "E07", "gia_vnd": 7200000, "coc_accept": [null], "han_accept": ["2026-12-18"],
+   "criteria": [{"key": "khac", "contains": ["cat1"]}],
+   "must_not_have": ["pin_toi_thieu_pct", "imei_4_so_cuoi"]},
+  {"id": "E08", "gia_vnd": 3000000, "coc_accept": [1500000], "han_accept": ["2026-12-02", null],
+   "criteria": [
+     {"key": "giao_file", "contains": ["ai", "png", "pdf"]},
+     {"key": "so_lan_chinh_sua", "int": 2}
+   ]},
+  {"id": "E09", "gia_vnd": 15000000, "coc_accept": [4500000, null], "han_accept": ["2026-12-07", null],
+   "criteria": [
+     {"key": "giao_file", "contains": ["source", "deploy"]},
+     {"key": "so_lan_chinh_sua", "int": 3}
+   ]},
+  {"id": "E10", "gia_vnd": 6000000, "coc_accept": [null], "han_accept": [null],
+   "criteria": [
+     {"key": "model", "contains": ["iphone 13"]},
+     {"key": "dung_luong", "contains": ["128"]}
+   ],
+   "tu_choi_ky_quy": true}
+]

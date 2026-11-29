@@ -1,0 +1,156 @@
+[
+  {
+    "id": "I01",
+    "file": "I01.png",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 92,
+      "imei": []
+    },
+    "expect_match": true
+  },
+  {
+    "id": "I02",
+    "file": "I02.png",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 81,
+      "imei": []
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I03",
+    "file": "I03.jpg",
+    "claim": {
+      "imei_4_so_cuoi": "8842"
+    },
+    "truth": {
+      "pin_pct": null,
+      "imei": [
+        "8842"
+      ]
+    },
+    "expect_match": true
+  },
+  {
+    "id": "I04",
+    "file": "I04.png",
+    "claim": {
+      "imei_4_so_cuoi": "8842"
+    },
+    "truth": {
+      "pin_pct": null,
+      "imei": [
+        "8824"
+      ]
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I05",
+    "file": "I05.png",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 94,
+      "imei": []
+    },
+    "expect_match": true
+  },
+  {
+    "id": "I06",
+    "file": "I06.jpg",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 87,
+      "imei": []
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I07",
+    "file": "I07.png",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 90,
+      "imei": []
+    },
+    "expect_match": true
+  },
+  {
+    "id": "I08",
+    "file": "I08.png",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 89,
+      "imei": []
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I09",
+    "file": "I09.png",
+    "claim": {
+      "imei_4_so_cuoi": "7730"
+    },
+    "truth": {
+      "pin_pct": null,
+      "imei": [
+        "7730",
+        "4102"
+      ]
+    },
+    "expect_match": true
+  },
+  {
+    "id": "I10",
+    "file": "I10.png",
+    "claim": {
+      "imei_4_so_cuoi": "7730"
+    },
+    "truth": {
+      "pin_pct": null,
+      "imei": [
+        "7710",
+        "4102"
+      ]
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I11",
+    "file": "I11.jpg",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": null,
+      "imei": []
+    },
+    "expect_match": false
+  },
+  {
+    "id": "I12",
+    "file": "I12.jpg",
+    "claim": {
+      "pin_toi_thieu_pct": 90
+    },
+    "truth": {
+      "pin_pct": 95,
+      "imei": []
+    },
+    "expect_match": true
+  }
+]

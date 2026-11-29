@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+.next/
+.vercel/
+out/
+coverage/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# tools and OS
+.superpowers/
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+
+# submission build output
+submission/

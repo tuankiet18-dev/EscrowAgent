@@ -1,0 +1,80 @@
+<h2>Màn hình đầu tiên giám khảo thấy</h2>
+<p class="subtitle">Câu hỏi: cách nào giúp giám khảo hiểu sản phẩm và biết bấm gì ngay, không bị rối? Bạn chọn một, hoặc nói muốn trộn các phần.</p>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Một trang, thanh bước luôn hiện ở trên</h3>
+      <p>Mở lên là có ô dán chat và 3 nút kịch bản mẫu. Thanh bước cho biết đang ở đâu. Hai vai (mua/bán) chỉ hiện khi tới bước cần.</p>
+      <div class="mockup">
+        <div class="mockup-header">Xem trước: bước 1</div>
+        <div class="mockup-body">
+          <div style="display:flex;gap:6px;font-size:12px;margin-bottom:10px;flex-wrap:wrap">
+            <span style="padding:3px 9px;background:#2563eb;color:#fff;border-radius:12px">1 Dán chat</span>
+            <span style="padding:3px 9px;background:#e5e7eb;border-radius:12px">2 Hai bên xác nhận</span>
+            <span style="padding:3px 9px;background:#e5e7eb;border-radius:12px">3 Khóa tiền</span>
+            <span style="padding:3px 9px;background:#e5e7eb;border-radius:12px">4 Nhận hàng, kiểm</span>
+            <span style="padding:3px 9px;background:#e5e7eb;border-radius:12px">5 Kết quả</span>
+          </div>
+          <div style="font-weight:600;margin-bottom:6px">Giao dịch trên chat? Giữ tiền an toàn bằng ký quỹ.</div>
+          <div class="mock-input" style="height:64px">Dán đoạn chat mua bán vào đây...</div>
+          <div style="margin:8px 0;font-size:12px">Hoặc thử nhanh:
+            <span style="border:1px solid #999;border-radius:6px;padding:2px 7px">Giao đúng hàng</span>
+            <span style="border:1px solid #999;border-radius:6px;padding:2px 7px">Giao sai pin / IMEI</span>
+            <span style="border:1px solid #999;border-radius:6px;padding:2px 7px">Bên bán từ chối ký quỹ</span>
+          </div>
+          <button class="mock-button">Lập hợp đồng ký quỹ</button>
+          <div style="font-size:11px;margin-top:8px;opacity:.7">Ví Demo · dữ liệu mô phỏng · bạn đóng cả hai vai</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Chia đôi hai vai ngay từ đầu</h3>
+      <p>Người mua bên trái, người bán bên phải, hợp đồng và trạng thái ở giữa. Thấy toàn cảnh nhưng nhiều thứ cùng lúc trên một màn hình.</p>
+      <div class="mockup">
+        <div class="mockup-header">Xem trước: toàn cảnh</div>
+        <div class="mockup-body">
+          <div style="display:flex;gap:8px;font-size:12px">
+            <div style="flex:1;border:1px solid #bbb;border-radius:6px;padding:8px">
+              <b>NGƯỜI MUA</b><br>Ví Demo: 20.000.000đ<br><br>
+              <div class="mock-input" style="height:44px">Dán chat...</div>
+              <button class="mock-button" style="margin-top:6px">Lập hợp đồng</button>
+            </div>
+            <div style="flex:1.2;border:1px solid #bbb;border-radius:6px;padding:8px">
+              <b>HỢP ĐỒNG</b><br>iPhone 15 Pro · 15.000.000đ<br>Pin ≥ 90% · IMEI đuôi 8842<br>
+              <div style="margin-top:8px;padding:3px 7px;background:#fde68a;border-radius:6px;display:inline-block">Trạng thái: chờ bên bán xác nhận</div>
+            </div>
+            <div style="flex:1;border:1px solid #bbb;border-radius:6px;padding:8px">
+              <b>NGƯỜI BÁN</b><br>Chờ xác nhận<br><br>
+              <button class="mock-button">Xác nhận</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Từng bước một (wizard)</h3>
+      <p>Mỗi màn hình chỉ một việc, một nút "Tiếp". Đơn giản nhất, nhưng không thấy toàn cảnh và giám khảo phải bấm nhiều.</p>
+      <div class="mockup">
+        <div class="mockup-header">Xem trước: bước 1/5</div>
+        <div class="mockup-body" style="text-align:center">
+          <div style="height:6px;background:#e5e7eb;border-radius:3px;margin-bottom:14px"><div style="width:20%;height:6px;background:#2563eb;border-radius:3px"></div></div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:8px">Bước 1/5: Dán đoạn chat mua bán</div>
+          <div class="mock-input" style="height:60px">Dán chat vào đây...</div>
+          <div style="margin:10px 0"><button class="mock-button">Tiếp</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

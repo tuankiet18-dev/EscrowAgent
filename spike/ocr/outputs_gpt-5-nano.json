@@ -1,0 +1,108 @@
+[
+  {
+    "pin_pct": 92,
+    "imei_4_cuoi": null,
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.9,
+    "ly_do": "Dung lượng tối đa hiển thị 92% xác nhận đáp ứng cam kết tối thiểu 90%; không thấy IMEI (4 chữ số cuối) trong ảnh nên imei_4_cuoi là null.",
+    "id": "I01"
+  },
+  {
+    "pin_pct": 81,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.95,
+    "ly_do": "Không thấy IMEI trong ảnh; Maximum Capacity hiển thị 81%, không đạt cam kết pin tối thiểu 90%.",
+    "id": "I02"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "8842"
+    ],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.8,
+    "ly_do": "IMEI hiển thị trong ảnh có đuôi 8842 và số IMEI hợp lệ là 3552601815988842, khớp với cam kết.",
+    "id": "I03"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "8824"
+    ],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.2,
+    "ly_do": "IMEI hiển thị trong ảnh có đuôi 8824, không khớp với cam kết đuôi 8842.",
+    "id": "I04"
+  },
+  {
+    "pin_pct": 94,
+    "imei_4_cuoi": null,
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.95,
+    "ly_do": "Hiển thị pin 94%, vượt ngưỡng 90% cam kết, kèm tình trạng: Tốt.",
+    "id": "I05"
+  },
+  {
+    "pin_pct": 87,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": null,
+    "ly_do": "Pin hiển thị 87%, không đạt cam kết pin tối thiểu 90%; không thấy IMEI để xác thực.",
+    "id": "I06"
+  },
+  {
+    "pin_pct": 90,
+    "imei_4_cuoi": null,
+    "khop_cam_ket": null,
+    "do_tin_cay": 0.9,
+    "ly_do": "Dung lượng tối đa 90% được hiển thị, trùng với cam kết pin tối thiểu 90%; không thấy IMEI nào trong ảnh.",
+    "id": "I07"
+  },
+  {
+    "pin_pct": 89,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.9,
+    "ly_do": "Dung lượng tối đa hiển thị 89%, không đạt cam kết pin tối thiểu 90%.",
+    "id": "I08"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "7730",
+      "4102"
+    ],
+    "khop_cam_ket": true,
+    "do_tin_cay": null,
+    "ly_do": "IMEI cuối 4 chữ số 7730 xuất hiện ở SIM 1 (351860913907730); SIM 2 có 4102, nên cam kết 'IMEI đuôi 7730' có căn cứ.",
+    "id": "I09"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "7710",
+      "4102"
+    ],
+    "khop_cam_ket": false,
+    "do_tin_cay": null,
+    "ly_do": "Không thấy pin_pct và IMEI hiển thị có đuôi 7730; hai IMEI trên ảnh có đuôi 7710 và 4102.",
+    "id": "I10"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": null,
+    "do_tin_cay": 0,
+    "ly_do": "Ảnh chụp màn hình bị mờ nên không thể đọc được giá trị pin hoặc IMEI, do đó không có căn cứ để xác định khớp cam kết và độ tin cậy.",
+    "id": "I11"
+  },
+  {
+    "pin_pct": 95,
+    "imei_4_cuoi": null,
+    "khop_cam_ket": true,
+    "do_tin_cay": 1.0,
+    "ly_do": "Maximum Capacity hiển thị 95%, khớp với cam kết pin tối thiểu 90%, và IMEI không được nhìn thấy trong ảnh.",
+    "id": "I12"
+  }
+]

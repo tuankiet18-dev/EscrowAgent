@@ -1,0 +1,108 @@
+[
+  {
+    "pin_pct": 92,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.99,
+    "ly_do": "Ảnh hiển thị dung lượng tối đa pin 92%, đáp ứng cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I01"
+  },
+  {
+    "pin_pct": 81,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.99,
+    "ly_do": "Ảnh hiển thị Maximum Capacity 81%, thấp hơn cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I02"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "8842"
+    ],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.95,
+    "ly_do": "Ảnh hiển thị một IMEI có 4 số cuối là 8842 khớp cam kết, nhưng không thấy phần trăm pin.",
+    "id": "I03"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "8824"
+    ],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị IMEI kết thúc bằng 8824, không khớp cam kết 8842, và không thấy phần trăm pin dạng số.",
+    "id": "I04"
+  },
+  {
+    "pin_pct": 94,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.99,
+    "ly_do": "Ảnh hiển thị tình trạng pin 94%, đáp ứng cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I05"
+  },
+  {
+    "pin_pct": 87,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị Battery health 87%, thấp hơn cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I06"
+  },
+  {
+    "pin_pct": 90,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị rõ dung lượng tối đa pin là 90%, đáp ứng cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I07"
+  },
+  {
+    "pin_pct": 89,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.99,
+    "ly_do": "Ảnh hiển thị dung lượng tối đa pin 89%, thấp hơn cam kết tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I08"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "7730",
+      "4102"
+    ],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị IMEI SIM 1 kết thúc 7730 khớp cam kết và IMEI SIM 2 kết thúc 4102, nhưng không thấy phần trăm pin.",
+    "id": "I09"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [
+      "7710",
+      "4102"
+    ],
+    "khop_cam_ket": false,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị hai IMEI đuôi 7710 và 4102, không khớp cam kết đuôi 7730; phần trăm pin không hiển thị dạng số.",
+    "id": "I10"
+  },
+  {
+    "pin_pct": null,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": null,
+    "do_tin_cay": 0.1,
+    "ly_do": "Ảnh quá mờ nên không đọc rõ được phần trăm pin hay bất kỳ IMEI nào để đối chiếu cam kết pin tối thiểu 90%.",
+    "id": "I11"
+  },
+  {
+    "pin_pct": 95,
+    "imei_4_cuoi": [],
+    "khop_cam_ket": true,
+    "do_tin_cay": 0.98,
+    "ly_do": "Ảnh hiển thị Battery Health với Maximum Capacity 95%, đạt cam kết pin tối thiểu 90%, và không thấy IMEI nào.",
+    "id": "I12"
+  }
+]
