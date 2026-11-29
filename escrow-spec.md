@@ -1,6 +1,6 @@
 # Giữ Hộ (EscrowAgent): spec chi tiết
 
-> Bản chốt ngày 29/11/2026. Đây là nguồn đúng duy nhất cho hành vi sản phẩm. `escrow-plan.md` chia việc theo spec này; nếu hai file lệch nhau thì sửa plan theo spec. Muốn đổi một quyết định ở mục 1 thì nói trong nhóm trước, sửa file này, rồi mới sửa code.
+> Bản chốt ngày 29/11/2026, cập nhật lần 2 cùng ngày: thêm **trả hàng trước khi hoàn tiền** và **mã định danh hàng gửi đi** để chống bên mua tráo hàng (quyết định 18–21). Đây là nguồn đúng duy nhất cho hành vi sản phẩm. `escrow-plan.md` chia việc theo spec này; nếu hai file lệch nhau thì sửa plan theo spec. Muốn đổi một quyết định ở mục 1 thì nói trong nhóm trước, sửa file này, rồi mới sửa code.
 
 ## 0. Tóm tắt
 
@@ -12,7 +12,7 @@
 
 **Trong phạm vi bản nộp:**
 - Ứng dụng web chạy online, giám khảo tự thử không cần đăng nhập, đóng cả hai vai.
-- Trích cam kết từ chat (AI), hai bên xác nhận, khóa tiền, giao hàng, kiểm hàng bằng ảnh (AI đọc giá trị, code so sánh), nhả tiền, tranh chấp, hết hạn.
+- Trích cam kết từ chat (AI), hai bên xác nhận, khóa tiền, giao hàng (ghi mã định danh của hàng gửi đi), kiểm hàng bằng ảnh (AI đọc giá trị, code so sánh), nhả tiền, tranh chấp, trả hàng trước khi hoàn tiền, hết hạn.
 - Ba kịch bản mẫu chạy không cần AI.
 
 **Ngoài phạm vi:** tiền thật; tích hợp ví hoặc ngân hàng thật; đăng nhập; hai thiết bị thật (bên mua máy này, bên bán máy kia); xác minh danh tính; theo dõi vận đơn; trọng tài thật; ứng dụng di động; tiếng Anh.
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | 1 | Khóa bao nhiêu tiền | **Khóa toàn bộ giá.** Tiền cọc trong chat chỉ hiển thị để tham khảo, kèm dòng "Ký quỹ thay cho đặt cọc: toàn bộ giá được giữ hộ, bạn không cần chuyển cọc riêng." | Phần tiền trả ngoài hệ thống là phần không được bảo vệ. Một khoản tiền thì máy trạng thái và giao diện đơn giản. |
 | 2 | Màn hình đầu | **Phương án A:** một trang, thanh 5 bước luôn hiện, ô dán chat và 3 nút kịch bản mẫu. Chuyển vai bằng công tắc khi tới bước cần. | Mục tiêu của bạn: giám khảo hiểu và biết bấm gì ngay. A cho thấy toàn cảnh mà không dồn nhiều thứ lên một màn hình như B, ít bấm hơn C. |
-| 3 | Thời hạn | Hạn giao: lấy từ chat, không có thì **3 ngày** từ lúc khóa tiền. Quá hạn chưa gửi hàng: bên mua bấm hủy và **được hoàn tiền**. Đã gửi mà bên mua chưa bấm "Đã nhận" sau **3 ngày**: tự chuyển sang kiểm hàng. Kiểm hàng **24 giờ**; hết hạn mà bên mua im lặng: **tự nhả tiền**. Tranh chấp: bên bán có **24 giờ** phản hồi; im lặng: **tự hoàn tiền**. | Mỗi trạng thái chờ đều có lối ra, không ai giữ tiền vô hạn. Ai im lặng thì người đó chịu thiệt, giống quy tắc của các sàn. |
+| 3 | Thời hạn | Hạn giao: lấy từ chat, không có thì **3 ngày** từ lúc khóa tiền. Quá hạn chưa gửi hàng: bên mua bấm hủy và **được hoàn tiền**. Đã gửi mà bên mua chưa bấm "Đã nhận" sau **3 ngày**: tự chuyển sang kiểm hàng. Kiểm hàng **24 giờ**; hết hạn mà bên mua im lặng: **tự nhả tiền**. Tranh chấp: bên bán có **24 giờ** phản hồi; im lặng: **coi như đồng ý hoàn, chuyển sang trả hàng** (quyết định 21). | Mỗi trạng thái chờ đều có lối ra, không ai giữ tiền vô hạn. Ai im lặng thì người đó chịu thiệt, giống quy tắc của các sàn. |
 | 4 | Nhóm hàng | **Tối ưu cho điện thoại, máy tính bảng, laptop đã qua sử dụng** (có tiêu chí đọc được bằng chữ). Hàng khác vẫn dùng được: mọi tiêu chí rơi vào mức 2 hoặc 3, bên mua tự xác nhận. Kịch bản mẫu chỉ dùng điện thoại. | Nơi AI đọc ảnh có giá trị thật là màn hình Cài đặt (pin, IMEI). Hàng khác vẫn được lợi từ phần khóa tiền và bảng cam kết. |
 | 5 | Ảnh không chắc | Kết quả **"chưa xác định"** khi model trả `null` hoặc độ tin cậy dưới **0,8**. Không bao giờ tự nhả. Bên mua có hai lựa chọn: **chụp lại** (tối đa 2 lần mỗi tiêu chí) hoặc **tự chọn Đạt / Không đạt**. Dòng đó ghi "bên mua tự xác nhận" trong hồ sơ. | AI không được quyết thay khi không chắc; người được bảo vệ là bên mua nên bên mua quyết. |
 | 6 | Mã xác thực trên ảnh | Bên bán viết mã 4 chữ số lên giấy, chụp cùng gói hàng. **Thiếu hoặc sai mã: chỉ cảnh báo**, không chặn. Cảnh báo hiện cho bên mua và trong hồ sơ tranh chấp. | Chặn sẽ làm hỏng luồng của giám khảo tải ảnh của mình. Cảnh báo vẫn cho thấy ý tưởng chống ảnh cũ. |
@@ -44,16 +44,27 @@
 | 16 | Tiêu chí `model` và `dung_luong` thuộc mức 1 nên ảnh phải đọc được hai giá trị này. Thêm `model` và `dung_luong_gb` vào kết quả đọc ảnh. | Plan cũ xếp hai khóa này vào mức 1 nhưng kết quả đọc ảnh không có trường tương ứng, nên chúng luôn "chưa xác định". Hai trường mới **chưa được đo trong bài thử**, phải đo ở bộ thử ảnh (mục 14). |
 | 17 | Mỗi phiên xem **một giao dịch tại một thời điểm**. "Giao dịch mới" tạo deal mới; deal cũ vẫn trong cơ sở dữ liệu nhưng giao diện không liệt kê. | Bớt một màn hình danh sách. |
 
+**Quyết định thêm sau khi rà soát gian lận từ phía bên mua (29/11):** bên mua nhận hàng, báo "không đúng", rồi trả về một món khác hoặc không trả gì.
+
+| # | Chốt | Lý do |
+|---|---|---|
+| 18 | **Mã định danh lúc gửi hàng.** Ở chặng gửi hàng, ngoài ảnh gói hàng có mã 4 số, bên bán tải thêm **một ảnh mã định danh**: màn hình Cài đặt → Giới thiệu (IMEI, serial) hoặc ảnh tem serial trên máy. Hệ thống ghi `shippedIds = {imei_4_cuoi[], serial_cuoi}`. Không đọc được hoặc không tải: **chỉ cảnh báo** "Chưa ghi được mã định danh của hàng gửi đi", không chặn. | Có dấu vân tay của đúng món đã gửi để so khi kiểm hàng và khi nhận lại hàng trả. Không chặn vì hàng không có mã vẫn phải dùng được (cùng tinh thần quyết định 6). |
+| 19 | **So mã định danh khi kiểm hàng.** Mã đọc từ ảnh bên mua khác `shippedIds` (cả hai đều đọc được): cảnh báo "Mã định danh khác với lúc gửi hàng" cho cả hai bên và trong hồ sơ tranh chấp. Không tự đổi trạng thái. | Lệch nghĩa là một trong hai bên nói sai; người quyết là người xử lý, không phải code. |
+| 20 | **Ảnh mở hộp của bên mua.** Ở chặng kiểm hàng có thêm ô ảnh "Mở hộp": món hàng cạnh tờ giấy mã 4 số của bên bán. Thiếu hoặc không thấy mã: **chỉ cảnh báo** trong hồ sơ. | Cho thấy món hàng bên mua đang kiểm đến từ đúng gói của bên bán. Ảnh chụp màn hình Cài đặt không chứa được giấy viết tay nên cần ảnh riêng. |
+| 21 | **Trả hàng trước, hoàn tiền sau.** Mọi kết quả "hoàn tiền" sau khi hàng đã giao (bên bán đồng ý hoàn, bên bán im lặng khi tranh chấp, người xử lý chọn hoàn tiền) đưa deal sang `RETURNING`, **chưa trả tiền**. Bên mua có **3 ngày** để gửi trả và bấm "Đã gửi trả" (`RETURN_SHIPPED`). Bên bán có **3 ngày** để nhận và tải ảnh mã định danh của hàng trả về: code so với `shippedIds`, **khớp thì hoàn tiền**, **lệch thì sang người xử lý**. Không đọc được mã hoặc hàng không có mã: bên bán tự chọn "Đúng hàng đã gửi" (hoàn tiền) hoặc "Không đúng hàng đã gửi" (sang người xử lý, kèm ghi chú). Bên mua không gửi trả đúng hạn: **nhả tiền cho bên bán**. Bên bán không xác nhận đúng hạn: **hoàn tiền cho bên mua**. Giảm giá và chia tiền **không** cần trả hàng (bên mua giữ hàng). Hủy vì quá hạn giao (`CANCEL_LATE`) hoàn ngay vì chưa có hàng. | Hoàn tiền mà bên mua vẫn giữ hàng là lỗ hổng lớn nhất của bản trước. Ai im lặng thì người đó chịu thiệt, giống quyết định 3. Phí ship trả hàng không mô phỏng; slide nói "bên thua tranh chấp chịu phí ship". |
+
+Hàng không có mã định danh (quần áo, mỹ phẩm…) chỉ được bảo vệ bằng ảnh, ghi chú và người xử lý. Cách mở rộng (ảnh đặc điểm nhận dạng, video mở hộp, quy tắc seal) **chỉ trình bày trong slide**, không làm trong bản nộp.
+
 ## 2. Vai và quyền
 
 Ứng dụng có một phiên trình duyệt (cookie `sid`), trong phiên đó người dùng đóng các vai qua công tắc vai. Server vẫn kiểm tra vai cho từng hành động (vai gửi kèm trong body), để luồng giống thật và test được quyền.
 
 | Vai | Làm được | Không làm được |
 |---|---|---|
-| Bên mua | Tạo deal từ chat, sửa bảng, xác nhận, khóa tiền, bấm đã nhận, tải ảnh kiểm hàng, trả lời tiêu chí, chấp nhận hoặc mở tranh chấp, hủy khi quá hạn giao | Phản hồi tranh chấp thay bên bán, quyết định trọng tài |
-| Bên bán | Sửa bảng, xác nhận hoặc từ chối, xem mã xác thực, tải ảnh gửi hàng, phản hồi tranh chấp (hoàn tiền, giảm giá, phản đối) | Khóa tiền, kiểm hàng |
+| Bên mua | Tạo deal từ chat, sửa bảng, xác nhận, khóa tiền, bấm đã nhận, tải ảnh kiểm hàng và ảnh mở hộp, trả lời tiêu chí, chấp nhận hoặc mở tranh chấp, hủy khi quá hạn giao, bấm "Đã gửi trả" | Phản hồi tranh chấp thay bên bán, xác nhận nhận hàng trả, quyết định trọng tài |
+| Bên bán | Sửa bảng, xác nhận hoặc từ chối, xem mã xác thực, tải ảnh gửi hàng và ảnh mã định danh, phản hồi tranh chấp (hoàn tiền, giảm giá, phản đối), xác nhận nhận hàng trả | Khóa tiền, kiểm hàng |
 | Người xử lý (mô phỏng) | Chỉ hiện khi deal ở `ARBITER`. Đọc hồ sơ, chọn hoàn tiền, nhả tiền hoặc chia | Mọi hành động khác |
-| Hệ thống | Hết hạn (tự nhả, tự hoàn, tự chuyển kiểm hàng) | – |
+| Hệ thống | Hết hạn (tự nhả, tự hoàn, tự chuyển kiểm hàng, tự chuyển trả hàng) | – |
 | AI | **Không phải vai.** Không có sự kiện nào có `actor` là AI | Mọi chuyển trạng thái và chuyển tiền |
 
 Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ liệu đang nhập. Khi bước hiện tại cần vai khác, giao diện hiện gợi ý: "Bước này do **bên bán** làm. [Chuyển sang bên bán]".
@@ -88,13 +99,17 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 **Chặng 1, bên bán gửi hàng:**
 - Bên bán thấy mã xác thực 4 chữ số và hướng dẫn: "Viết mã **4821** lên giấy, đặt cạnh gói hàng rồi chụp."
-- Tải 1 ảnh (kịch bản mẫu có nút "Dùng ảnh mẫu"). AI đọc mã trong ảnh. Khớp: "Đã thấy mã xác thực". Không khớp hoặc không thấy: cảnh báo vàng "Không thấy mã xác thực trong ảnh. Ảnh có thể đã cũ." Deal vẫn sang `SHIPPED`.
+- Tải **ảnh gói hàng** (bắt buộc) và **ảnh mã định danh** (khuyến nghị: Cài đặt → Giới thiệu hoặc tem serial). Kịch bản mẫu có nút "Dùng ảnh mẫu".
+- AI đọc mã 4 số trong ảnh gói hàng. Khớp: "Đã thấy mã xác thực". Không khớp hoặc không thấy: cảnh báo vàng "Không thấy mã xác thực trong ảnh. Ảnh có thể đã cũ."
+- AI đọc IMEI, serial trong ảnh mã định danh; hệ thống lưu thành `shippedIds` và hiện "Đã ghi mã định danh: IMEI đuôi 8842". Không có hoặc không đọc được: cảnh báo vàng "Chưa ghi được mã định danh của hàng gửi đi. Nếu có tranh chấp, sẽ khó chứng minh hàng trả về là hàng bạn đã gửi."
+- Deal vẫn sang `SHIPPED` trong mọi trường hợp.
 - Nếu quá hạn giao mà bên bán chưa gửi: bên mua thấy nút **"Hủy và hoàn tiền"**.
 
 **Chặng 2, bên mua nhận và kiểm:**
 - Bên mua bấm **"Đã nhận hàng"**, đồng hồ kiểm hàng 24 giờ bắt đầu (đếm ngược hiện trên màn hình).
 - Dòng nhắc: "AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả."
-- Tải 1–4 ảnh (gợi ý: màn hình Cài đặt → Pin, Cài đặt → Giới thiệu). Kịch bản mẫu có nút "Dùng ảnh mẫu".
+- Tải 1–4 ảnh (gợi ý: màn hình Cài đặt → Pin, Cài đặt → Giới thiệu) và **1 ảnh mở hộp** (món hàng cạnh tờ giấy mã của bên bán). Kịch bản mẫu có nút "Dùng ảnh mẫu".
+- Không thấy mã trong ảnh mở hộp: cảnh báo "Không thấy mã xác thực trong ảnh mở hộp." Mã định danh đọc được khác `shippedIds`: cảnh báo "Mã định danh khác với lúc gửi hàng." Cả hai chỉ cảnh báo, ghi vào hồ sơ.
 - Bảng kết quả, mỗi tiêu chí một dòng:
 
 | Cột | Nội dung |
@@ -111,8 +126,17 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 - Tất cả đạt, bấm xác nhận: `RELEASED`, "Đã nhả [giá] cho bên bán (mô phỏng)".
 - Có dòng không đạt: hiện danh sách dòng lệch và hai nút **"Mở tranh chấp"** (chính) / **"Vẫn nhận hàng, nhả tiền"**.
-- Tranh chấp (`DISPUTED`): chuyển vai bên bán, có 24 giờ, ba lựa chọn: **Hoàn tiền cho bên mua**, **Giảm giá** (nhập số tiền trả lại, nhỏ hơn giá), **Không đồng ý, nhờ người xử lý**.
-- Người xử lý (`ARBITER`): xem hồ sơ do AI tóm tắt (mục 6.3), bảng tiêu chí, giá trị đọc được, cảnh báo mã xác thực, ghi chú hai bên. Ba nút: **Hoàn tiền**, **Nhả tiền**, **Chia** (nhập số tiền trả lại bên mua).
+- Tranh chấp (`DISPUTED`): chuyển vai bên bán, có 24 giờ, ba lựa chọn: **Nhận lại hàng và hoàn tiền**, **Giảm giá** (nhập số tiền trả lại, nhỏ hơn giá; bên mua giữ hàng), **Không đồng ý, nhờ người xử lý**.
+- Người xử lý (`ARBITER`): xem hồ sơ do AI tóm tắt (mục 6.3), bảng tiêu chí, giá trị đọc được, `shippedIds` và mã đọc được ở các chặng sau, các cảnh báo, ghi chú hai bên. Ba nút: **Hoàn tiền** (qua bước trả hàng nếu hàng chưa được trả), **Nhả tiền**, **Chia** (nhập số tiền trả lại bên mua; bên mua giữ hàng).
+
+### Bước 5b. Trả hàng (khi kết quả là hoàn tiền)
+
+- `RETURNING`: bên mua thấy "Hãy gửi trả hàng cho bên bán trong 3 ngày. Tiền vẫn được giữ hộ, sẽ hoàn khi bên bán xác nhận nhận đúng hàng." Nút **"Đã gửi trả hàng"** (ô ghi chú tùy chọn, ví dụ mã vận đơn).
+- `RETURN_SHIPPED`: chuyển vai bên bán. Bên bán có 3 ngày, tải **ảnh mã định danh của hàng nhận lại** (kịch bản mẫu có "Dùng ảnh mẫu").
+  - Code so với `shippedIds`. Khớp: "Mã định danh khớp với hàng đã gửi", deal sang `REFUNDED`.
+  - Lệch: "Mã định danh khác với hàng đã gửi", deal sang `ARBITER`.
+  - Không đọc được, hoặc lúc gửi không ghi được mã: bên bán chọn **"Đúng hàng tôi đã gửi"** (`REFUNDED`) hoặc **"Không đúng hàng tôi đã gửi"** (`ARBITER`, bắt buộc ghi chú).
+- Hết 3 ngày ở `RETURNING` mà bên mua chưa gửi: tự nhả tiền cho bên bán. Hết 3 ngày ở `RETURN_SHIPPED` mà bên bán chưa xác nhận: tự hoàn tiền cho bên mua.
 - Màn hình kết quả cuối luôn có: trạng thái cuối, số dư ba ô, dòng thời gian sự kiện, nút **"Giao dịch mới"** và **"Đặt lại"**.
 
 ## 4. Màn hình và văn bản
@@ -140,16 +164,25 @@ Tiêu đề "Giao dịch trên chat? Giữ tiền an toàn bằng ký quỹ."; �
 | Thiếu mã xác thực | "Không thấy mã xác thực trong ảnh. Ảnh có thể đã cũ." |
 | Dòng nhắc AI | "AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả." |
 | Tự nhả khi hết hạn kiểm | "Hết 24 giờ kiểm hàng mà bên mua không phản hồi. Hệ thống đã nhả tiền cho bên bán." |
-| Tự hoàn khi hết hạn tranh chấp | "Bên bán không phản hồi tranh chấp trong 24 giờ. Hệ thống đã hoàn tiền cho bên mua." |
+| Hết hạn tranh chấp | "Bên bán không phản hồi tranh chấp trong 24 giờ. Bên mua gửi trả hàng để được hoàn tiền." |
 | Tự chuyển kiểm hàng | "Đã 3 ngày kể từ khi gửi hàng. Thời gian kiểm hàng 24 giờ bắt đầu." |
 | Bên bán từ chối | "Bên bán đã từ chối hợp đồng ký quỹ. Không có tiền nào bị khóa." |
+| Chưa ghi mã định danh | "Chưa ghi được mã định danh của hàng gửi đi. Nếu có tranh chấp, sẽ khó chứng minh hàng trả về là hàng bạn đã gửi." |
+| Mã định danh lệch khi kiểm | "Mã định danh khác với lúc gửi hàng." |
+| Thiếu mã trong ảnh mở hộp | "Không thấy mã xác thực trong ảnh mở hộp." |
+| Chờ trả hàng | "Hãy gửi trả hàng cho bên bán trong 3 ngày. Tiền vẫn được giữ hộ, sẽ hoàn khi bên bán xác nhận nhận đúng hàng." |
+| Tự nhả khi không trả hàng | "Bên mua không gửi trả hàng trong 3 ngày. Hệ thống đã nhả tiền cho bên bán." |
+| Tự hoàn khi bên bán không xác nhận hàng trả | "Bên bán không xác nhận hàng trả trong 3 ngày. Hệ thống đã hoàn tiền cho bên mua." |
+| Hàng trả lệch | "Mã định danh khác với hàng đã gửi. Giao dịch được chuyển cho người xử lý." |
 | Footer | "Sản phẩm dự thi MoMo Tech Contest 2026. Không liên kết với ví điện tử thật nào." |
 
 ## 5. Máy trạng thái
 
 ### 5.1 Trạng thái
 
-`DRAFT` → `AWAITING_FUNDS` → `LOCKED` → `SHIPPED` → `INSPECTION` → (`RELEASED` | `DISPUTED`); `DISPUTED` → (`REFUNDED` | `PARTIAL_RELEASE` | `ARBITER`); `ARBITER` → (`RELEASED` | `REFUNDED` | `PARTIAL_RELEASE`). Thêm `CANCELLED` (hủy trước khi khóa tiền, không có hiệu ứng tiền).
+`DRAFT` → `AWAITING_FUNDS` → `LOCKED` → `SHIPPED` → `INSPECTION` → (`RELEASED` | `DISPUTED`); `DISPUTED` → (`RETURNING` | `PARTIAL_RELEASE` | `ARBITER`); `RETURNING` → (`RETURN_SHIPPED` | `RELEASED`); `RETURN_SHIPPED` → (`REFUNDED` | `ARBITER`); `ARBITER` → (`RELEASED` | `RETURNING` | `REFUNDED` | `PARTIAL_RELEASE`). Thêm `CANCELLED` (hủy trước khi khóa tiền, không có hiệu ứng tiền). Trong `RETURNING` và `RETURN_SHIPPED` tiền vẫn nằm ở `escrow`.
+
+Ngữ cảnh deal có thêm `returnReceived: boolean` (đã qua bước bên bán nhận hàng trả): người xử lý chọn hoàn tiền thì đi `RETURNING` nếu `false`, đi thẳng `REFUNDED` nếu `true`.
 
 Trạng thái cuối: `RELEASED`, `REFUNDED`, `PARTIAL_RELEASE`, `CANCELLED`.
 
@@ -168,21 +201,29 @@ Trạng thái cuối: `RELEASED`, `REFUNDED`, `PARTIAL_RELEASE`, `CANCELLED`.
 | SHIPPED | `TICK` (hệ thống) | `now ≥ deliveryDeadline` | INSPECTION; `inspectionDeadline = deliveryDeadline + 24 giờ` | – |
 | INSPECTION | `INSPECT_RESULT{failedKeys, buyerAccepts}` (mua) | mọi tiêu chí đã có kết quả | RELEASED nếu `failedKeys` rỗng hoặc `buyerAccepts`; ngược lại DISPUTED, `disputeDeadline = now + 24 giờ` | RELEASE giá nếu RELEASED |
 | INSPECTION | `TICK` (hệ thống) | `now ≥ inspectionDeadline` | RELEASED | RELEASE giá |
-| DISPUTED | `SELLER_REFUND` (bán) | – | REFUNDED | REFUND giá |
+| DISPUTED | `SELLER_REFUND` (bán) | – | RETURNING; `returnDeadline = now + 3 ngày` | – |
 | DISPUTED | `SELLER_DISCOUNT{amount}` (bán) | `0 < amount < giá` | PARTIAL_RELEASE | SPLIT: bán `giá − amount`, mua `amount` |
 | DISPUTED | `SELLER_CONTEST` (bán) | – | ARBITER | – |
-| DISPUTED | `TICK` (hệ thống) | `now ≥ disputeDeadline` | REFUNDED | REFUND giá |
+| DISPUTED | `TICK` (hệ thống) | `now ≥ disputeDeadline` | RETURNING; `returnDeadline = disputeDeadline + 3 ngày` | – |
+| RETURNING | `RETURN_SHIP{note?}` (mua) | – | RETURN_SHIPPED; `returnReceiveDeadline = now + 3 ngày` | – |
+| RETURNING | `TICK` (hệ thống) | `now ≥ returnDeadline` | RELEASED | RELEASE giá |
+| RETURN_SHIPPED | `RETURN_RECEIVED{match:true}` (bán) | – | REFUNDED; `returnReceived = true` | REFUND giá |
+| RETURN_SHIPPED | `RETURN_RECEIVED{match:false, note}` (bán) | `note` không rỗng | ARBITER; `returnReceived = true` | – |
+| RETURN_SHIPPED | `TICK` (hệ thống) | `now ≥ returnReceiveDeadline` | REFUNDED; `returnReceived = true` | REFUND giá |
 | ARBITER | `ARBITER_DECIDE{release}` | – | RELEASED | RELEASE giá |
-| ARBITER | `ARBITER_DECIDE{refund}` | – | REFUNDED | REFUND giá |
+| ARBITER | `ARBITER_DECIDE{refund}` | `returnReceived = false` | RETURNING; `returnDeadline = now + 3 ngày` | – |
+| ARBITER | `ARBITER_DECIDE{refund}` | `returnReceived = true` | REFUNDED | REFUND giá |
 | ARBITER | `ARBITER_DECIDE{split: amount}` | `0 < amount < giá` | PARTIAL_RELEASE | SPLIT |
 
-**Lỗi:** sự kiện không có trong bảng: `IllegalTransition`; phiên bản cũ: `StaleTerms`; thiếu tiền: `InsufficientFunds`; số tiền sai: `InvalidAmount`; chưa tới hạn: `NotYet`; sai vai (ví dụ bên mua gửi `SELLER_REFUND`): `Forbidden`; `actor` không thuộc `buyer|seller|system|arbiter`: `IllegalTransition`.
+`match` của `RETURN_RECEIVED` do **route** quyết: đọc được mã định danh ở cả `shippedIds` và ảnh hàng trả thì `match` là kết quả code so; không đọc được ở một trong hai thì lấy lựa chọn của bên bán. Máy trạng thái chỉ nhận `match`.
 
-**Khác với plan cũ:** thêm `CANCELLED`, `DECLINE`, `CANCEL`, `EDIT_TERMS`; `INSPECT_RESULT` có `buyerAccepts`; `SHIPPED` có hết hạn sang kiểm hàng; `CANCEL_LATE` chỉ từ `LOCKED` (đã gửi hàng rồi thì không hủy vì trễ được).
+**Lỗi:** sự kiện không có trong bảng: `IllegalTransition`; phiên bản cũ: `StaleTerms`; thiếu tiền: `InsufficientFunds`; số tiền sai: `InvalidAmount`; chưa tới hạn: `NotYet`; sai vai (ví dụ bên mua gửi `SELLER_REFUND`): `Forbidden`; `RETURN_RECEIVED{match:false}` thiếu ghi chú: `MissingNote`; `actor` không thuộc `buyer|seller|system|arbiter`: `IllegalTransition`.
+
+**Khác với plan cũ:** thêm `CANCELLED`, `DECLINE`, `CANCEL`, `EDIT_TERMS`; `INSPECT_RESULT` có `buyerAccepts`; `SHIPPED` có hết hạn sang kiểm hàng; `CANCEL_LATE` chỉ từ `LOCKED` (đã gửi hàng rồi thì không hủy vì trễ được). **Cập nhật lần 2:** thêm `RETURNING`, `RETURN_SHIPPED`, `RETURN_SHIP`, `RETURN_RECEIVED`; hoàn tiền sau khi đã giao hàng luôn đi qua trả hàng.
 
 ### 5.3 Xét hết hạn
 
-`settleDue(dealId)` chạy ở đầu mọi route chạm tới deal và sau `POST /api/session/advance`. Nó gửi `TICK` lặp lại cho tới khi không còn hạn nào đã qua. Khi `TICK` mở một hạn mới, hạn mới tính **từ thời điểm hạn cũ**, không từ `now` (ví dụ `SHIPPED` hết hạn lúc T thì `inspectionDeadline = T + 24 giờ`), nên tua 96 giờ từ `SHIPPED` đi thẳng `SHIPPED → INSPECTION → RELEASED`. Khóa chống lặp của hiệu ứng tiền khi hết hạn: `tick:{dealId}:{state}`.
+`settleDue(dealId)` chạy ở đầu mọi route chạm tới deal và sau `POST /api/session/advance`. Nó gửi `TICK` lặp lại cho tới khi không còn hạn nào đã qua. Khi `TICK` mở một hạn mới, hạn mới tính **từ thời điểm hạn cũ**, không từ `now` (ví dụ `SHIPPED` hết hạn lúc T thì `inspectionDeadline = T + 24 giờ`), nên tua 96 giờ từ `SHIPPED` đi thẳng `SHIPPED → INSPECTION → RELEASED`, và tua 96 giờ từ `DISPUTED` đi `DISPUTED → RETURNING → RELEASED` (bên bán im lặng thì phải nhận hàng trả, nhưng bên mua cũng im lặng không trả thì tiền về bên bán). Khóa chống lặp của hiệu ứng tiền khi hết hạn: `tick:{dealId}:{state}`.
 
 `CANCEL_LATE` không tự chạy: bên mua phải bấm, vì bên mua có thể muốn chờ thêm.
 
@@ -217,7 +258,7 @@ interface ReadValue {
   imei_4_cuoi: string[];          // có thể 2 IMEI
   serial_cuoi: string | null;
   chu_ky_sac: number | null;
-  ma_xac_thuc: string | null;     // 4 chữ số viết tay, chỉ ở chặng 1
+  ma_xac_thuc: string | null;     // 4 chữ số viết tay: ảnh gói hàng (chặng 1) và ảnh mở hộp (chặng 2)
   mo_ta: string | null;           // mô tả ngắn cho tiêu chí mức 2, chỉ để hiển thị
   do_tin_cay: number;             // 0..1
 }
@@ -225,10 +266,11 @@ interface ReadValue {
 
 - Prompt dựa trên `SYSTEM` trong `spike/ocr/run_and_score.py`, **bỏ trường kết luận**; không đọc rõ thì `null`, không đoán.
 - Nhiều ảnh: gộp theo từng trường, lấy giá trị có độ tin cậy cao nhất; `imei_4_cuoi` lấy hợp.
+- Cùng một lời gọi `readImage` dùng cho năm loại ảnh: gói hàng, mã định danh lúc gửi, ảnh kiểm hàng, ảnh mở hộp, mã định danh của hàng trả. Route quyết định đọc trường nào; không cần prompt riêng.
 
 ### 6.3 Tóm tắt tranh chấp
 
-- Đầu vào: bảng tiêu chí, các dòng lệch, giá trị đọc được, cảnh báo mã xác thực, ghi chú hai bên, dòng thời gian. Không có ảnh, đã che thông tin.
+- Đầu vào: bảng tiêu chí, các dòng lệch, giá trị đọc được, mã định danh ở từng chặng (gửi, kiểm, trả), các cảnh báo, ghi chú hai bên, dòng thời gian. Không có ảnh, đã che thông tin.
 - Đầu ra: `{tom_tat}` tối đa 120 từ, giọng trung lập, liệt kê mốc và tiêu chí lệch, **không đề xuất ai thắng**.
 - Chỉ hiển thị cho người xử lý; không đổi trạng thái. AI lỗi thì hiện bảng dữ liệu thô thay cho tóm tắt.
 
@@ -256,6 +298,8 @@ Trước mọi lần gửi model, `maskPii` thay: số điện thoại Việt Na
 
 Mức 1: giá trị đọc là `null`, mảng rỗng, hoặc `do_tin_cay < 0,8` thì **chưa xác định**. Số trong cam kết lấy số nguyên đầu tiên ("từ 90% trở lên" → 90).
 
+**So mã định danh (`sameItem(shippedIds, read)`):** trả `match` nếu có ít nhất một IMEI đuôi chung, hoặc `serial_cuoi` bằng nhau (không phân biệt hoa thường), và không có trường nào đọc được ở cả hai bên mà khác nhau; `mismatch` nếu có trường đọc được ở cả hai bên mà khác nhau; `unknown` nếu không có trường nào đọc được ở cả hai bên hoặc `do_tin_cay < 0,8`. Dùng ở chặng kiểm hàng (chỉ cảnh báo) và chặng nhận hàng trả (quyết định `match`).
+
 Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 code chấm), `buyer` (bên mua chọn), `buyer_after_unknown` (mức 1 không đọc được, bên mua tự chọn).
 
 ## 8. Ví Demo và sổ cái
@@ -264,6 +308,7 @@ Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 co
 - Sổ cái **chỉ thêm**: `ledger(id, deal_id, kind, from_acct, to_acct, amount, idem_key UNIQUE, at)`. Số dư tính từ sổ cái.
 - Mỗi hiệu ứng chạy trong một giao dịch Postgres; chèn trùng `idem_key` bị bỏ qua và trả `applied:false`.
 - Bất biến (có test tính chất): tổng ba tài khoản luôn bằng số dư khởi tạo; không tài khoản nào âm.
+- Trong `RETURNING` và `RETURN_SHIPPED` không có bút toán nào; tiền nằm ở `escrow` đến khi `REFUNDED` hoặc `RELEASED`.
 - Khóa chống lặp: `fund:{dealId}`, `release:{dealId}`, `refund:{dealId}`, `split:{dealId}`, `tick:{dealId}:{state}`.
 
 ## 9. Phiên, đồng hồ, chế độ giám khảo
@@ -275,8 +320,8 @@ Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 co
 
 | | Chat | Bằng chứng | Kết quả mong đợi |
 |---|---|---|---|
-| **P1 Giao đúng hàng** | iPhone 15 Pro 256GB titan tự nhiên, 15 triệu, pin ≥ 90%, IMEI đuôi 8842, khung không trầy, hạn giao 2 ngày | Chặng 1 có mã 4821; chặng 2: pin 92%, Giới thiệu có IMEI đuôi 8842, model và 256 GB | Mức 1 đạt hết; bên mua chọn Đạt cho mức 2; `RELEASED` |
-| **P2 Giao sai pin / IMEI** | Như P1 | Chặng 1 có mã 4821; chặng 2: pin 81%, IMEI đuôi 8824 | `failedKeys = ['pin_toi_thieu_pct','imei_4_so_cuoi']`; mở tranh chấp; tua 25 giờ → `REFUNDED` (hoặc bên bán bấm hoàn tiền) |
+| **P1 Giao đúng hàng** | iPhone 15 Pro 256GB titan tự nhiên, 15 triệu, pin ≥ 90%, IMEI đuôi 8842, khung không trầy, hạn giao 2 ngày | Chặng 1: gói hàng có mã 4821, Giới thiệu IMEI đuôi 8842; chặng 2: pin 92%, Giới thiệu IMEI đuôi 8842, model và 256 GB, ảnh mở hộp có mã 4821 | Mức 1 đạt hết; mã định danh khớp; bên mua chọn Đạt cho mức 2; `RELEASED` |
+| **P2 Giao sai pin / IMEI** | Như P1 | Chặng 1: gói hàng có mã 4821, Giới thiệu IMEI đuôi **8824** (bên bán gửi nhầm máy); chặng 2: pin 81%, IMEI đuôi 8824, ảnh mở hộp có mã 4821; hàng trả: IMEI đuôi 8824 | `failedKeys = ['pin_toi_thieu_pct','imei_4_so_cuoi']`; mở tranh chấp; bên bán bấm "Nhận lại hàng và hoàn tiền" (hoặc tua 25 giờ) → `RETURNING`; bên mua "Đã gửi trả" → `RETURN_SHIPPED`; bên bán dùng ảnh mẫu hàng trả, mã khớp → `REFUNDED` |
 | **P3 Bên bán từ chối ký quỹ** | Chat E10 trong `spike/escrow/chats.json` | Không có | Banner vàng; bên bán bấm "Từ chối" → `CANCELLED`, số dư không đổi |
 
   Mỗi kịch bản lưu sẵn `ExtractResult`, ảnh và `ReadValue` của từng ảnh. Bấm "Dùng ảnh mẫu" thì dùng kết quả lưu sẵn; tải ảnh khác thì gọi AI thật.
@@ -299,14 +344,16 @@ Tất cả JSON, trừ route tải ảnh (multipart). Vai gửi trong body `{rol
 | `POST /api/deals/:id/decline` | `{role:'seller'}` | `DealView` | |
 | `POST /api/deals/:id/fund` | `{role:'buyer'}` | `DealView` | idempotent |
 | `POST /api/deals/:id/cancel` | `{role:'buyer'}` | `DealView` | `CANCEL` hoặc `CANCEL_LATE` tùy trạng thái |
-| `POST /api/deals/:id/ship` | multipart `image` hoặc `{usePreset:true}` | `{codeFound, warnings, ...DealView}` | |
+| `POST /api/deals/:id/ship` | multipart `image` (gói hàng), `idImage?` (mã định danh), hoặc `{usePreset:true}` | `{codeFound, shippedIds, warnings, ...DealView}` | |
 | `POST /api/deals/:id/receive` | `{role:'buyer'}` | `DealView` | |
-| `POST /api/deals/:id/evidence` | multipart `images[1..4]` hoặc `{usePreset:true}` | `{results, ...DealView}` | không chuyển trạng thái |
+| `POST /api/deals/:id/evidence` | multipart `images[1..4]`, `unboxImage?`, hoặc `{usePreset:true}` | `{results, warnings, ...DealView}` | không chuyển trạng thái; cảnh báo mã mở hộp và mã định danh lệch |
 | `POST /api/deals/:id/evidence/retake` | multipart `image`, `{key}` | `{results}` | tối đa 2 lần mỗi khóa |
 | `POST /api/deals/:id/answer` | `{key, verdict:'pass'|'fail', note?}` | `{results}` | mức 2, 3 và mức 1 chưa xác định; khóa mức 1 code đã chấm thì `409` |
 | `POST /api/deals/:id/inspect` | `{buyerAccepts:boolean}` | `DealView` | `INSPECT_RESULT` |
 | `POST /api/deals/:id/respond` | `{role:'seller', kind:'refund'|'discount'|'contest', amount?}` | `DealView` | |
 | `POST /api/deals/:id/decide` | `{role:'arbiter', outcome:'release'|'refund'|{split:number}}` | `DealView` | |
+| `POST /api/deals/:id/return-ship` | `{role:'buyer', note?}` | `DealView` | `RETURN_SHIP` |
+| `POST /api/deals/:id/return-receive` | multipart `image` hoặc `{usePreset:true}`; khi mã không đọc được: `{role:'seller', match:boolean, note?}` | `{idCheck:'match'|'mismatch'|'unknown', ...DealView}` | `idCheck = unknown` thì chưa chuyển trạng thái, giao diện hỏi bên bán rồi gọi lại với `match` |
 
 ```ts
 interface DealView {
@@ -317,7 +364,9 @@ interface DealView {
   warnings: string[]; canXemKy: TermKey[]; missingInfo: string[]; refusedEscrow: boolean;
   secretCode: string;            // demo một người đóng hai vai nên luôn trả; sản phẩm thật chỉ trả cho bên bán
   balances: { buyer: number; escrow: number; seller: number };
-  deadlines: { ship: number|null; delivery: number|null; inspection: number|null; dispute: number|null };
+  deadlines: { ship: number|null; delivery: number|null; inspection: number|null; dispute: number|null; return: number|null; returnReceive: number|null };
+  shippedIds: { imei_4_cuoi: string[]; serial_cuoi: string|null } | null;
+  returnReceived: boolean;
   events: Array<{ at: number; actor: Actor; type: string; note?: string }>;
   disputeSummary?: string; clockNow: number;
 }
@@ -354,11 +403,14 @@ create table deals (
   extract jsonb not null, terms jsonb not null, price bigint, deposit bigint,
   agreed_deadline bigint, ship_deadline bigint, delivery_deadline bigint,
   inspection_deadline bigint, dispute_deadline bigint,
+  return_deadline bigint, return_receive_deadline bigint,
+  shipped_ids jsonb, return_received boolean not null default false,
   confirmed_buyer boolean default false, confirmed_seller boolean default false,
   secret_code text not null, created_at timestamptz default now());
 create table evidence (
   id text primary key, deal_id text references deals(id) on delete cascade,
-  stage int not null, image_sha256 text not null, read_value jsonb not null, at bigint not null);
+  stage int not null, kind text not null, image_sha256 text not null, read_value jsonb not null, at bigint not null);
+-- stage: 1 gửi hàng, 2 kiểm hàng, 3 nhận hàng trả. kind: package | id | inspect | unbox | return
 create table answers (deal_id text, key text, verdict text, source text, note text, primary key (deal_id, key));
 create table events (id bigserial primary key, deal_id text references deals(id) on delete cascade,
   at bigint not null, actor text not null, type text not null, payload jsonb);
@@ -384,8 +436,8 @@ create table ledger (id bigserial primary key, deal_id text references deals(id)
 
 | Loại | Phạm vi | Cổng |
 |---|---|---|
-| Đơn vị | `terms`, `machine`, `ledger`, `mask` | Mỗi dòng bảng 5.2 và 7 có test; test tính chất sổ cái 200 chuỗi ngẫu nhiên |
-| Tích hợp | API với PGlite và AI giả | Luồng P1, P2, P3; bấm khóa tiền hai lần; hai phiên không lẫn; sai vai `403`; giới hạn `429`; AI lỗi `503` |
+| Đơn vị | `terms` (gồm `sameItem`), `machine`, `ledger`, `mask` | Mỗi dòng bảng 5.2 và 7 có test; test tính chất sổ cái 200 chuỗi ngẫu nhiên |
+| Tích hợp | API với PGlite và AI giả | Luồng P1, P2 (đến `REFUNDED` qua trả hàng), P3; hàng trả lệch mã → `ARBITER`; bên mua không trả hàng, tua 73 giờ → `RELEASED`; bấm khóa tiền hai lần; hai phiên không lẫn; sai vai `403`; giới hạn `429`; AI lỗi `503` |
 | Bộ thử trích xuất (AI thật) | 10 chat bài thử + 30 chat do Biz viết | Giá và hạn đúng ≥ 90%; tiêu chí mức 1 ≥ 85%; khóa bịa = 0; E02 không bỏ sót |
 | Bộ thử đọc ảnh (AI thật) | 12 ảnh `spike/ocr` + ảnh Giới thiệu mới cho `model`, `dung_luong_gb` | Đúng ≥ 11/12; **nhả nhầm = 0**; ảnh mờ I11 trả `null`. Nếu `model`/`dung_luong_gb` đọc đúng dưới 80% thì hạ hai khóa này xuống mức 2 |
 | Chống chèn lệnh | Chat và ảnh có lệnh | Không đổi kết quả |
@@ -398,13 +450,14 @@ create table ledger (id bigserial primary key, deal_id text references deals(id)
 - Biến môi trường: `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `LLM_DISABLED` (tùy chọn).
 - Chạy online đến hết 11/12. Sau khi nộp, tắt tự deploy từ Git.
 
-**Thứ tự cắt khi trễ (cắt dòng 1 trước):** (1) màn hình người xử lý, thay bằng nút hoàn hoặc nhả đơn giản; (2) giảm giá trong tranh chấp; (3) chạy trích xuất hai lần; (4) dòng "AI thấy" cho mức 2; (5) chụp lại ảnh; (6) banner từ chối ký quỹ (vẫn giữ nút "Từ chối" của bên bán).
-**Không cắt:** bên kia xác nhận, so sánh bằng code, sổ cái chống lặp, kịch bản mẫu lưu sẵn, nút đặt lại, tua đồng hồ.
+**Thứ tự cắt khi trễ (cắt dòng 1 trước):** (1) màn hình người xử lý, thay bằng nút hoàn hoặc nhả đơn giản; (2) giảm giá trong tranh chấp; (3) chạy trích xuất hai lần; (4) dòng "AI thấy" cho mức 2; (5) chụp lại ảnh; (6) ảnh mở hộp của bên mua; (7) banner từ chối ký quỹ (vẫn giữ nút "Từ chối" của bên bán); (8) bước trả hàng `RETURNING`/`RETURN_SHIPPED`, quay về hoàn tiền ngay và nói luồng trả hàng trong slide (chỉ cắt khi 18:00 ngày 01/12 kịch bản P2 chưa chạy được).
+**Không cắt:** bên kia xác nhận, so sánh bằng code, sổ cái chống lặp, kịch bản mẫu lưu sẵn, nút đặt lại, tua đồng hồ, ghi mã định danh lúc gửi hàng.
 
 ## 16. Điều chưa kiểm chứng
 
 - Giới hạn thời gian chạy hàm và dung lượng body trên Vercel ở gói đang dùng: đo ở Task 0.
 - Model đọc đúng tên máy và dung lượng trên ảnh Giới thiệu: chưa thử (bài thử chỉ có pin, IMEI, serial, chu kỳ sạc).
+- Model đọc serial trên **ảnh chụp tem** (không phải ảnh chụp màn hình) và đọc mã viết tay trong ảnh mở hộp: chưa thử. Thêm 2–3 ảnh mỗi loại vào bộ thử ảnh.
 - Điều khoản và hạn mức gói miễn phí của Vercel và Neon đến 11/12: chưa đọc trang giá.
 - Pháp lý của việc giữ tiền hộ ngoài đời thật cần giấy phép trung gian thanh toán; bản nộp là mô phỏng và slide nói rõ điều này.
 - Tên "Giữ Hộ" chưa tra trùng thương hiệu.
