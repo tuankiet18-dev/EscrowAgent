@@ -94,7 +94,7 @@ escrow-app/
 
 ## Lịch và điểm kiểm tra
 
-**Người thực hiện:** IT-A = **Leader**, IT-B = **Trí**, Biz = **Yến**. Lịch theo giờ, bàn giao và kiểm tra trước khi nộp ở [phan-cong-team.md](phan-cong-team.md).
+**Người thực hiện:** IT-A (AI và logic) = **Trí**, IT-B (hạ tầng, API, giao diện) = **Kiệt** (trưởng nhóm, người nộp bài), Biz = **Yến**. Lịch theo giờ, bàn giao và kiểm tra trước khi nộp ở [phan-cong-team.md](phan-cong-team.md).
 
 | Ngày | IT-A (AI và logic) | IT-B (giao diện và triển khai) | Biz | Cuối ngày phải có |
 |---|---|---|---|---|
