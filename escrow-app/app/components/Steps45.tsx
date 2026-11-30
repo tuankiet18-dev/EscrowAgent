@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
-import type { CarrierStatusName, Shipment } from '../../lib/api-types';
 import {
-  SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, isFinal, money, nextCarrierSteps,
-} from '../../lib/client/labels';
-import { Card, ErrorLine, Notice, WaitFor } from './Common';
+  Camera, CheckCircle2, ChevronDown, FastForward, Gavel, HandCoins, Package, PackageCheck, Scale, ScanSearch, Truck, Undo2, XCircle, CircleSlash,
+} from 'lucide-react';
+import type { CarrierStatusName, Shipment } from '../../lib/api-types';
+import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, nextCarrierSteps } from '../../lib/client/labels';
+import { ErrorLine, WaitFor } from './Common';
+import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
 import type { Ctx } from './useDeal';
 
 // ---------- Bước 4: gửi hàng ----------
@@ -12,15 +14,23 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Tiền đã được khóa. Đang chờ bên bán gửi hàng${v.deadlines.ship ? ` (hạn lấy hàng ${fmtTime(v.deadlines.ship)})` : ''}.`} />;
   return (
-    <Card title="Gửi hàng" sub="Viết mã lên giấy, đặt cạnh gói hàng rồi chụp. Chụp thêm màn hình Cài đặt → Giới thiệu để ghi mã định danh.">
-      <div className="hint">Mã xác thực của giao dịch</div>
-      <div className="code4" aria-label="Mã xác thực">{v.secretCode}</div>
-      <div className="tiles2" style={{ marginTop: 12 }}>
-        <div className="up done">Ảnh gói hàng · đã thấy mã {v.secretCode}</div>
-        <div className="up done">Ảnh mã định danh · ảnh mẫu của kịch bản</div>
+    <Card title="Gửi hàng" icon={<Package className="size-5" />}
+      sub="Viết mã lên giấy, đặt cạnh gói hàng rồi chụp. Chụp thêm màn hình Cài đặt → Giới thiệu để ghi mã định danh.">
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
+        <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Mã xác thực của giao dịch</div>
+        <div className="mt-1 text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã xác thực">{v.secretCode}</div>
       </div>
-      <p className="hint">Bản mô phỏng dùng ảnh mẫu của kịch bản. Tải ảnh thật sẽ có khi máy chủ nối AI.</p>
-      <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }))}>Gửi hàng và tạo vận đơn</button>
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+        {[`Ảnh gói hàng · đã thấy mã ${v.secretCode}`, 'Ảnh mã định danh · ảnh mẫu của kịch bản'].map(t => (
+          <div key={t} className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
+            <Camera className="size-4 shrink-0" />{t}
+          </div>
+        ))}
+      </div>
+      <p className="mb-4 text-xs text-slate-500">Bản mô phỏng dùng ảnh mẫu của kịch bản. Tải ảnh thật sẽ có khi máy chủ nối AI.</p>
+      <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }))}>
+        <Truck className="size-4" />Gửi hàng và tạo vận đơn
+      </Button>
       <ErrorLine ctx={ctx} />
     </Card>
   );
@@ -33,28 +43,29 @@ export function WaitingCarrierCard({ ctx }: { ctx: Ctx }) {
     if (role === 'buyer') {
       const late = v.deadlines.ship !== null && v.clockNow > v.deadlines.ship;
       return (
-        <Card title="Chờ lấy hàng">
+        <Card title="Chờ lấy hàng" icon={<Package className="size-5" />}>
           <Notice tone="info">Bên bán đã tạo vận đơn {sp?.waybill}. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ.</Notice>
           {late
-            ? <button className="danger" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.cancel(id, { role: 'buyer' }))}>Hủy và hoàn tiền</button>
-            : <p className="hint">Nếu đến {v.deadlines.ship ? fmtTime(v.deadlines.ship) : 'hạn giao'} hàng vẫn chưa được lấy, bạn được hủy và hoàn tiền.</p>}
+            ? <Button variant="danger" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.cancel(id, { role: 'buyer' }))}>Hủy và hoàn tiền</Button>
+            : <p className="text-sm text-slate-500">Nếu đến {v.deadlines.ship ? fmtTime(v.deadlines.ship) : 'hạn giao'} hàng vẫn chưa được lấy, bạn được hủy và hoàn tiền.</p>}
           <ErrorLine ctx={ctx} />
         </Card>
       );
     }
     return <WaitFor ctx={ctx} who="carrier" text={`Vận đơn ${sp?.waybill} đang chờ đơn vị vận chuyển lấy hàng.`} />;
   }
-  // IN_TRANSIT
   if (role === 'buyer') {
     const canNotReceived = v.deadlines.delivery !== null && v.clockNow >= v.deadlines.delivery;
     return (
-      <Card title="Hàng đang trên đường">
+      <Card title="Hàng đang trên đường" icon={<Truck className="size-5" />}>
         <Notice tone="info">{TEXT.inTransit}</Notice>
-        <div className="row">
-          <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.receive(id, { role: 'buyer' }))}>Tôi đã nhận hàng</button>
-          <button disabled={ctx.busy || !canNotReceived} onClick={() => ctx.run((a, id) => a.notReceived(id, { role: 'buyer' }))}>Chưa nhận được hàng</button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.receive(id, { role: 'buyer' }))}>
+            <PackageCheck className="size-4" />Tôi đã nhận hàng
+          </Button>
+          <Button disabled={ctx.busy || !canNotReceived} onClick={() => ctx.run((a, id) => a.notReceived(id, { role: 'buyer' }))}>Chưa nhận được hàng</Button>
         </div>
-        <p className="hint" style={{ marginTop: 8 }}>
+        <p className="mt-3 text-sm text-slate-500">
           {canNotReceived
             ? 'Đã quá 3 ngày kể từ lúc lấy hàng. Nếu chưa nhận được, bấm "Chưa nhận được hàng": tiền vẫn được giữ và người xử lý sẽ xem.'
             : `Nút "Chưa nhận được hàng" dùng được sau ${v.deadlines.delivery ? fmtTime(v.deadlines.delivery) : '3 ngày'} (còn ${fmtLeft(v.deadlines.delivery, v.clockNow)}). Tua đồng hồ bao lâu, tiền cũng không tự chuyển khi hàng đang đi.`}
@@ -85,25 +96,39 @@ export function CarrierPanel({ ctx }: { ctx: Ctx }) {
     for (const s of order.slice(from)) if (!(await send(s))) return;
   };
   return (
-    <section className="card">
-      <div className="simband"><b>MÔ PHỎNG</b> · {TEXT.simBand.replace('MÔ PHỎNG · ', '')}</div>
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-        <h2 style={{ margin: 0 }}>Vận đơn {sp.waybill}</h2>
-        <span className={`badge ${sp.leg === 'out' ? 'b-info' : 'b-warn'}`}>{sp.leg === 'out' ? 'Giao đi' : 'Trả về'}</span>
+    <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-slate-200/80 sm:p-6">
+      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <ScanSearch className="mt-0.5 size-4 shrink-0" />
+        <div><b className="font-semibold">MÔ PHỎNG</b> · {TEXT.simBand.replace('MÔ PHỎNG · ', '')}</div>
       </div>
-      <div className="kv"><span>Người gửi</span><b>{sp.leg === 'out' ? 'Bên bán' : 'Bên mua'}</b></div>
-      <div className="kv"><span>Người nhận</span><b>{sp.leg === 'out' ? 'Bên mua' : 'Bên bán'}</b></div>
-      <div className="kv" style={{ marginBottom: 14 }}><span>Trạng thái hiện tại</span><b>{SHIP_TEXT[sp.status]}</b></div>
-      <div className="row">
-        {steps[0] ? <button className="primary" disabled={ctx.busy} onClick={() => send(steps[0])}>{label[steps[0]]}</button> : null}
-        {steps[1] ? <button disabled={ctx.busy} onClick={() => send(steps[1])}>{label[steps[1]]}</button> : null}
-        <button disabled={ctx.busy} onClick={fast}>Giao nhanh</button>
-        <span className="menu">
-          <button aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>Sự cố ▾</button>
-          {menu ? <span className="list" role="menu">{incidents.map(s => <button key={s} role="menuitem" onClick={() => send(s)}>{SHIP_TEXT[s]}</button>)}</span> : null}
-        </span>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Vận đơn {sp.waybill}</h2>
+        <Badge tone={sp.leg === 'out' ? 'info' : 'warn'}>{sp.leg === 'out' ? 'Giao đi' : 'Trả về'}</Badge>
       </div>
-      <p className="hint" style={{ margin: '14px 0 0' }}>Mỗi nút gửi một sự kiện tới <code>/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.</p>
+      <div className="rounded-xl bg-slate-50 px-4 py-1.5 ring-1 ring-slate-200">
+        <Row label="Người gửi">{sp.leg === 'out' ? 'Bên bán' : 'Bên mua'}</Row>
+        <Row label="Người nhận">{sp.leg === 'out' ? 'Bên mua' : 'Bên bán'}</Row>
+        <Row label="Trạng thái hiện tại"><Badge tone="info">{SHIP_TEXT[sp.status]}</Badge></Row>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        {steps[0] ? <Button variant="primary" disabled={ctx.busy} onClick={() => send(steps[0])} className="px-5">{label[steps[0]]}</Button> : null}
+        {steps[1] ? <Button disabled={ctx.busy} onClick={() => send(steps[1])}>{label[steps[1]]}</Button> : null}
+        <Button disabled={ctx.busy} onClick={fast}><FastForward className="size-4" />Giao nhanh</Button>
+        <div className="relative">
+          <Button aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>Sự cố <ChevronDown className="size-4" /></Button>
+          {menu ? (
+            <div role="menu" className="absolute left-0 top-full z-10 mt-1 w-56 rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-200">
+              {incidents.map(s => (
+                <button key={s} role="menuitem" type="button" onClick={() => send(s)}
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100">{SHIP_TEXT[s]}</button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      <p className="mt-5 text-xs leading-relaxed text-slate-500">
+        Mỗi nút gửi một sự kiện tới <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.
+      </p>
       <ErrorLine ctx={ctx} />
     </section>
   );
@@ -132,78 +157,96 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
   };
 
   return (
-    <Card title="Kiểm hàng" sub={TEXT.aiNote}>
-      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
-        <div><div className="hint">Còn lại để kiểm</div><div className="count">{fmtLeft(v.deadlines.inspection, v.clockNow)}</div></div>
-        {v.deadlines.inspection ? <span className="hint">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} <span className="sim-tag">mô phỏng</span></span> : null}
+    <Card title="Kiểm hàng" icon={<ScanSearch className="size-5" />} sub={TEXT.aiNote}>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3 ring-1 ring-brand-100">
+        <div>
+          <div className="text-xs text-slate-500">Còn lại để kiểm</div>
+          <div className="text-3xl font-bold tracking-tight text-brand-700">{fmtLeft(v.deadlines.inspection, v.clockNow)}</div>
+        </div>
+        {v.deadlines.inspection ? <div className="text-xs text-slate-500">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} <SimTag /></div> : null}
       </div>
       {!hasEvidence ? (
         <>
-          <div className="tiles2"><div className="up">Ảnh Cài đặt → Pin, Giới thiệu</div><div className="up">Ảnh mở hộp có mã {v.secretCode}</div></div>
-          <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</button>
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            {['Ảnh Cài đặt → Pin, Giới thiệu', `Ảnh mở hộp có mã ${v.secretCode}`].map(t => (
+              <div key={t} className="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500"><Camera className="size-4" />{t}</div>
+            ))}
+          </div>
+          <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</Button>
         </>
       ) : (
         <>
           {v.warnings.map(w => <Notice key={w} tone="warn">{w}</Notice>)}
-          <table className="res">
-            <thead><tr><th>Cam kết</th><th>Đọc được</th><th>Kết quả</th></tr></thead>
-            <tbody>
-              {v.terms.map(t => {
-                const r = byKey.get(t.key);
-                const verdict = r?.verdict ?? 'unknown';
-                return (
-                  <tr key={t.key}>
-                    <td>{TERM_LABEL[t.key]}: {t.value}</td>
-                    <td>{r?.shown ?? <span className="hint">{t.tier === 1 ? 'Không đọc được' : 'Bên mua xác nhận'}</span>}</td>
-                    <td>
-                      {verdict === 'pass' ? <span className="badge b-ok">Đạt</span> : verdict === 'fail' ? <span className="badge b-bad">Không đạt</span> : (
-                        <div className="row">
-                          <button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</button>
-                          <button disabled={ctx.busy} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</button>
+          <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+            {v.terms.map(t => {
+              const r = byKey.get(t.key);
+              const verdict = r?.verdict ?? 'unknown';
+              return (
+                <li key={t.key} className="px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <div className="min-w-0">
+                      <div className="text-xs text-slate-500">{TERM_LABEL[t.key]} · cam kết {t.value}</div>
+                      <div className="text-sm font-medium text-slate-900">
+                        Đọc được: {r?.shown ?? <span className="font-normal text-slate-400">{t.tier === 1 ? 'không đọc được' : 'bên mua xác nhận'}</span>}
+                      </div>
+                    </div>
+                    {verdict === 'pass' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đạt</Badge>
+                      : verdict === 'fail' ? <Badge tone="bad"><XCircle className="size-3.5" />Không đạt</Badge> : (
+                        <div className="flex gap-2">
+                          <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
+                          <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
                         </div>
                       )}
-                      {r?.note ? <div className="hint">Ghi chú: {r.note}</div> : null}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  </div>
+                  {r?.note ? <div className="mt-1 text-xs text-slate-500">Ghi chú: {r.note}</div> : null}
+                </li>
+              );
+            })}
+          </ul>
           {failing ? (
-            <div style={{ marginBottom: 12 }}>
-              <label className="hint" htmlFor="note">Lý do "Không đạt" cho {TERM_LABEL[failing]} (bắt buộc)</label>
-              <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} />
-              {localErr ? <p className="err" role="alert">{localErr}</p> : null}
-              <div className="row" style={{ marginTop: 6 }}>
-                <button className="primary" disabled={ctx.busy} onClick={saveFail}>Lưu</button>
-                <button className="ghost" onClick={() => setFailing(null)}>Hủy</button>
+            <div className="mt-4 rounded-xl bg-rose-50 p-4 ring-1 ring-rose-100">
+              <Field label={`Lý do "Không đạt" cho ${TERM_LABEL[failing]} (bắt buộc)`} htmlFor="note">
+                <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-20')} />
+              </Field>
+              {localErr ? <ErrorText>{localErr}</ErrorText> : null}
+              <div className="mt-3 flex gap-2">
+                <Button variant="primary" disabled={ctx.busy} onClick={saveFail}>Lưu</Button>
+                <Button variant="ghost" onClick={() => setFailing(null)}>Hủy</Button>
               </div>
             </div>
           ) : null}
         </>
       )}
       {gate ? (
-        <div className="graybox">
-          <b style={{ fontSize: 14 }}>Cổng nhả tiền khi hết 24 giờ</b>
-          <ul className="gate">
-            <li className="y">✓ Hàng đã được xác nhận giao</li>
-            <li className="y">✓ Không có tranh chấp đang mở</li>
-            <li className={gate.noOpenIssue ? 'y' : 'x'}>{gate.noOpenIssue ? '✓' : '✗'} Không còn mục chưa đạt hoặc chưa rõ</li>
-            <li className={gate.noIdMismatch ? 'y' : 'x'}>{gate.noIdMismatch ? '✓' : '✗'} Mã định danh khớp lúc gửi</li>
+        <div className="mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+          <div className="text-sm font-semibold text-slate-900">Cổng nhả tiền khi hết 24 giờ</div>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {[
+              [true, 'Hàng đã được xác nhận giao'], [true, 'Không có tranh chấp đang mở'],
+              [gate.noOpenIssue, 'Không còn mục chưa đạt hoặc chưa rõ'], [gate.noIdMismatch, 'Mã định danh khớp lúc gửi'],
+            ].map(([ok, text]) => (
+              <li key={String(text)} className={cx('flex items-center gap-2', ok ? 'text-emerald-700' : 'text-rose-700')}>
+                {ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}{String(text)}
+              </li>
+            ))}
           </ul>
-          <p className="hint" style={{ margin: '6px 0 0' }}>
+          <p className="mt-3 text-xs text-slate-500">
             {gateOk || !hasEvidence ? 'Hết giờ mà đủ 4 điều kiện: tiền chuyển cho bên bán.' : 'Hết giờ mà còn điều kiện ✗: tiền vẫn giữ, chuyển người xử lý.'}
           </p>
         </div>
       ) : null}
-      {hasEvidence && needs.length === 0
-        ? anyFail
-          ? <div className="row">
-              <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Mở tranh chấp</button>
-              <button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: true }))}>Vẫn nhận hàng, nhả tiền</button>
-            </div>
-          : <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Xác nhận kết quả, nhả tiền</button>
-        : null}
+      {hasEvidence && needs.length === 0 ? (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {anyFail ? (
+            <>
+              <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Mở tranh chấp</Button>
+              <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: true }))}>Vẫn nhận hàng, nhả tiền</Button>
+            </>
+          ) : (
+            <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Xác nhận kết quả, nhả tiền</Button>
+          )}
+        </div>
+      ) : null}
       <ErrorLine ctx={ctx} />
     </Card>
   );
@@ -216,16 +259,20 @@ export function DisputeCard({ ctx }: { ctx: Ctx }) {
   if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Bạn đã mở tranh chấp. Bên bán có 24 giờ để phản hồi (còn ${fmtLeft(v.deadlines.dispute, v.clockNow)}). Tiền vẫn được giữ.`} />;
   const failed = v.terms.filter(t => t.result === 'fail');
   return (
-    <Card title="Bên mua mở tranh chấp" sub={`Còn ${fmtLeft(v.deadlines.dispute, v.clockNow)} để phản hồi. Không phản hồi: coi như đồng ý nhận lại hàng và hoàn tiền.`}>
+    <Card title="Bên mua mở tranh chấp" icon={<Scale className="size-5" />}
+      sub={`Còn ${fmtLeft(v.deadlines.dispute, v.clockNow)} để phản hồi. Không phản hồi: coi như đồng ý nhận lại hàng và hoàn tiền.`}>
       {failed.length ? <Notice tone="bad">Không đạt: {failed.map(t => `${TERM_LABEL[t.key]} (cam kết ${t.value}, đọc được ${t.shown ?? '–'})`).join('; ')}.</Notice> : null}
-      <div className="row" style={{ marginBottom: 12 }}>
-        <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'refund' }))}>Nhận lại hàng và hoàn tiền</button>
-        <button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'contest' }))}>Không đồng ý, nhờ người xử lý</button>
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'refund' }))}><Undo2 className="size-4" />Nhận lại hàng và hoàn tiền</Button>
+        <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'contest' }))}>Không đồng ý, nhờ người xử lý</Button>
       </div>
-      <label className="hint" htmlFor="disc">Hoặc đề nghị giảm giá (bên mua giữ hàng, cần bên mua đồng ý)</label>
-      <div className="row" style={{ marginTop: 6 }}>
-        <input id="disc" inputMode="numeric" placeholder="2.000.000" value={amount} onChange={e => setAmount(e.target.value)} style={{ maxWidth: 180 }} />
-        <button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'discount', amount: Number(amount.replace(/\D/g, '')) }))}>Gửi đề nghị</button>
+      <div className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
+        <Field label="Hoặc đề nghị giảm giá (bên mua giữ hàng, cần bên mua đồng ý)" htmlFor="disc">
+          <div className="flex gap-2">
+            <input id="disc" inputMode="numeric" placeholder="2.000.000" value={amount} onChange={e => setAmount(e.target.value)} className={cx(inputCls, 'max-w-48')} />
+            <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'discount', amount: Number(amount.replace(/\D/g, '')) }))}>Gửi đề nghị</Button>
+          </div>
+        </Field>
       </div>
       <ErrorLine ctx={ctx} />
     </Card>
@@ -237,15 +284,17 @@ export function DiscountCard({ ctx }: { ctx: Ctx }) {
   const offer = v.discountOffer ?? 0;
   if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đã gửi đề nghị trả lại ${money(offer)}. Chờ bên mua trả lời (còn ${fmtLeft(v.deadlines.offer, v.clockNow)}).`} />;
   return (
-    <Card title="Đề nghị giảm giá">
+    <Card title="Đề nghị giảm giá" icon={<HandCoins className="size-5" />}>
       <Notice tone="info">Bên bán đề nghị trả lại <b>{money(offer)}</b> và bạn giữ hàng. Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận.</Notice>
-      <div className="kv"><span>Bạn nhận lại</span><b>{money(offer)}</b></div>
-      <div className="kv" style={{ marginBottom: 12 }}><span>Bên bán nhận</span><b>{money((v.price ?? 0) - offer)}</b></div>
-      <div className="row">
-        <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: true }))}>Đồng ý, giữ hàng</button>
-        <button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: false }))}>Từ chối</button>
+      <div className="mb-4 rounded-xl bg-slate-50 px-4 py-1.5 ring-1 ring-slate-200">
+        <Row label="Bạn nhận lại"><span className="font-bold text-emerald-700">{money(offer)}</span></Row>
+        <Row label="Bên bán nhận">{money((v.price ?? 0) - offer)}</Row>
       </div>
-      <p className="hint" style={{ marginTop: 8 }}>Còn {fmtLeft(v.deadlines.offer, v.clockNow)}.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: true }))}>Đồng ý, giữ hàng</Button>
+        <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: false }))}>Từ chối</Button>
+      </div>
+      <p className="mt-3 text-xs text-slate-500">Còn {fmtLeft(v.deadlines.offer, v.clockNow)}.</p>
       <ErrorLine ctx={ctx} />
     </Card>
   );
@@ -256,11 +305,11 @@ export function ReturningCard({ ctx }: { ctx: Ctx }) {
   if (v.state === 'RETURNING') {
     if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đang chờ bên mua gửi trả hàng (còn ${fmtLeft(v.deadlines.return, v.clockNow)}). Tiền vẫn được giữ.`} />;
     return (
-      <Card title="Trả hàng để được hoàn tiền">
+      <Card title="Trả hàng để được hoàn tiền" icon={<Undo2 className="size-5" />}>
         <Notice tone="info">{TEXT.returnWait}</Notice>
-        <div className="row">
-          <button className="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.returnShip(id, { role: 'buyer' }))}>Tạo vận đơn trả</button>
-          <span className="hint">Còn {fmtLeft(v.deadlines.return, v.clockNow)}</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.returnShip(id, { role: 'buyer' }))}>Tạo vận đơn trả</Button>
+          <span className="text-sm text-slate-500">Còn {fmtLeft(v.deadlines.return, v.clockNow)}</span>
         </div>
         <ErrorLine ctx={ctx} />
       </Card>
@@ -269,7 +318,7 @@ export function ReturningCard({ ctx }: { ctx: Ctx }) {
   const sp: Shipment | undefined = v.shipments.find(s => s.leg === 'return');
   if (role === 'buyer') {
     return (
-      <Card title={v.state === 'RETURN_SHIPPED' ? 'Chờ lấy hàng trả' : 'Hàng trả đang trên đường'}>
+      <Card title={v.state === 'RETURN_SHIPPED' ? 'Chờ lấy hàng trả' : 'Hàng trả đang trên đường'} icon={<Truck className="size-5" />}>
         <Notice tone="info">
           {v.state === 'RETURN_SHIPPED'
             ? `Đã tạo vận đơn trả ${sp?.waybill}. Hãy giao hàng cho đơn vị vận chuyển trước ${v.deadlines.return ? fmtTime(v.deadlines.return) : 'hạn'}.`
@@ -299,30 +348,31 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
     setLocalErr(null);
     await ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', match, damaged, note: note.trim() || undefined }));
   };
+  const radio = 'inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-sm ring-1 ring-slate-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600';
   return (
-    <Card title="Nhận lại hàng trả" sub={`Còn ${fmtLeft(v.deadlines.returnReceive, v.clockNow)}. Không xác nhận: hệ thống hoàn tiền cho bên mua.`}>
-      <b style={{ fontSize: 14 }}>1. Mã định danh</b>
-      <div style={{ margin: '6px 0 12px' }}>
-        {id === null ? <button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}>Dùng ảnh mẫu (đọc mã định danh)</button>
-          : id === 'match' ? <span className="badge b-ok">Đúng mã định danh</span>
-          : id === 'mismatch' ? <span className="badge b-bad">Mã nhận diện không khớp với thông tin lúc gửi</span>
+    <Card title="Nhận lại hàng trả" icon={<PackageCheck className="size-5" />} sub={`Còn ${fmtLeft(v.deadlines.returnReceive, v.clockNow)}. Không xác nhận: hệ thống hoàn tiền cho bên mua.`}>
+      <div className="mb-5">
+        <div className="mb-2 text-sm font-semibold text-slate-900">1. Mã định danh</div>
+        {id === null ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button>
+          : id === 'match' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đúng mã định danh</Badge>
+          : id === 'mismatch' ? <Badge tone="bad"><CircleSlash className="size-3.5" />Mã nhận diện không khớp với thông tin lúc gửi</Badge>
           : (
-            <div className="choice">
-              <label><input type="radio" name="m" onChange={() => setMatchChoice(true)} />Đúng hàng tôi đã gửi</label>
-              <label><input type="radio" name="m" onChange={() => setMatchChoice(false)} />Không đúng hàng tôi đã gửi</label>
+            <div className="flex flex-wrap gap-2">
+              <label className={radio}><input type="radio" name="m" onChange={() => setMatchChoice(true)} />Đúng hàng tôi đã gửi</label>
+              <label className={radio}><input type="radio" name="m" onChange={() => setMatchChoice(false)} />Không đúng hàng tôi đã gửi</label>
             </div>
           )}
       </div>
-      <b style={{ fontSize: 14 }}>2. Tình trạng hàng</b>
-      <div className="choice">
-        <label><input type="radio" name="dmg" onChange={() => setDamaged(false)} />Đúng như lúc gửi</label>
-        <label><input type="radio" name="dmg" onChange={() => setDamaged(true)} />Có hư hỏng thêm</label>
+      <div className="mb-4">
+        <div className="mb-2 text-sm font-semibold text-slate-900">2. Tình trạng hàng</div>
+        <div className="flex flex-wrap gap-2">
+          <label className={radio}><input type="radio" name="dmg" onChange={() => setDamaged(false)} />Đúng như lúc gửi</label>
+          <label className={radio}><input type="radio" name="dmg" onChange={() => setDamaged(true)} />Có hư hỏng thêm</label>
+        </div>
       </div>
-      {bad ? <><label className="hint" htmlFor="rnote">Ghi chú (bắt buộc)</label><textarea id="rnote" value={note} onChange={e => setNote(e.target.value)} /></> : null}
-      {localErr ? <p className="err" role="alert">{localErr}</p> : null}
-      <div className="row" style={{ marginTop: 10 }}>
-        <button className="primary" disabled={ctx.busy} onClick={confirm}>Xác nhận</button>
-      </div>
+      {bad ? <Field label="Ghi chú (bắt buộc)" htmlFor="rnote"><textarea id="rnote" value={note} onChange={e => setNote(e.target.value)} className={cx(inputCls, 'min-h-20')} /></Field> : null}
+      {localErr ? <ErrorText>{localErr}</ErrorText> : null}
+      <div className="mt-4"><Button variant="primary" disabled={ctx.busy} onClick={confirm}>Xác nhận</Button></div>
       <ErrorLine ctx={ctx} />
     </Card>
   );
@@ -342,18 +392,20 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
   const hint = v.goodsWith === 'buyer' ? 'Hàng đang ở bên mua. Chọn hoàn tiền thì bên mua phải trả hàng trước.'
     : v.goodsWith === 'seller' ? 'Hàng đang ở bên bán. Chọn hoàn tiền thì hoàn ngay.' : 'Hàng đang ở đơn vị vận chuyển. Chọn hoàn tiền thì hoàn ngay.';
   return (
-    <Card title="Hồ sơ cho người xử lý" sub="AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột phải.">
+    <Card title="Hồ sơ cho người xử lý" icon={<Gavel className="size-5" />} sub="AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột bên.">
       <Notice tone="info">{hint}</Notice>
-      <label className="hint" htmlFor="reason">Lý do quyết định (bắt buộc, hiện cho cả hai bên)</label>
-      <textarea id="reason" value={reason} onChange={e => { setReason(e.target.value); setLocalErr(null); }} />
-      <div className="row" style={{ marginTop: 8 }}>
-        <input aria-label="Số tiền trả lại bên mua khi chia" inputMode="numeric" placeholder="Số tiền trả lại bên mua khi chia" value={split} onChange={e => setSplit(e.target.value)} style={{ maxWidth: 260 }} />
+      <Field label="Lý do quyết định (bắt buộc, hiện cho cả hai bên)" htmlFor="reason">
+        <textarea id="reason" value={reason} onChange={e => { setReason(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-24')} />
+      </Field>
+      <div className="mt-3">
+        <input aria-label="Số tiền trả lại bên mua khi chia" inputMode="numeric" placeholder="Số tiền trả lại bên mua khi chia" value={split}
+          onChange={e => setSplit(e.target.value)} className={cx(inputCls, 'max-w-72')} />
       </div>
-      {localErr ? <p className="err" role="alert">{localErr}</p> : null}
-      <div className="row" style={{ marginTop: 10 }}>
-        <button className="primary" disabled={ctx.busy} onClick={() => decide('refund')}>Hoàn tiền</button>
-        <button disabled={ctx.busy} onClick={() => decide('release')}>Nhả tiền</button>
-        <button disabled={ctx.busy} onClick={() => decide({ split: Number(split.replace(/\D/g, '')) })}>Chia</button>
+      {localErr ? <ErrorText>{localErr}</ErrorText> : null}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="primary" disabled={ctx.busy} onClick={() => decide('refund')}>Hoàn tiền</Button>
+        <Button disabled={ctx.busy} onClick={() => decide('release')}>Nhả tiền</Button>
+        <Button disabled={ctx.busy} onClick={() => decide({ split: Number(split.replace(/\D/g, '')) })}>Chia</Button>
       </div>
       <ErrorLine ctx={ctx} />
     </Card>
@@ -361,27 +413,36 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
 }
 
 // ---------- Kết quả ----------
+const RESULT = {
+  RELEASED: { title: 'Đã chuyển tiền cho bên bán', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2 },
+  REFUNDED: { title: 'Đã hoàn tiền cho bên mua', tone: 'text-brand-600 bg-brand-50', icon: Undo2 },
+  PARTIAL_RELEASE: { title: 'Đã chia tiền theo thỏa thuận', tone: 'text-emerald-600 bg-emerald-50', icon: Scale },
+  CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-slate-600 bg-slate-100', icon: CircleSlash },
+} as const;
+
 export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
   const { v } = ctx;
-  const title = { RELEASED: 'Đã chuyển tiền cho bên bán', REFUNDED: 'Đã hoàn tiền cho bên mua', PARTIAL_RELEASE: 'Đã chia tiền theo thỏa thuận', CANCELLED: 'Giao dịch đã hủy' }[v.state as 'RELEASED'] ?? 'Kết thúc';
+  const r = RESULT[v.state as keyof typeof RESULT] ?? RESULT.CANCELLED;
   const last = [...v.events].reverse().find(e => e.type === 'ARBITER_DECIDE');
   const auto = v.events[v.events.length - 1]?.type === 'TICK';
   return (
-    <Card title="Kết quả">
-      <div className="big-result">{title}</div>
+    <Card>
+      <div className="flex flex-col items-center gap-3 py-4 text-center">
+        <span className={cx('grid size-16 place-items-center rounded-full', r.tone)}><r.icon className="size-8" /></span>
+        <h2 className="big-result text-2xl font-bold tracking-tight">{r.title}</h2>
+      </div>
       {v.state === 'CANCELLED' ? <Notice tone="info">{v.confirmed.buyer && v.confirmed.seller ? 'Giao dịch đã hủy.' : TEXT.declined}</Notice> : null}
       {last?.note ? <Notice tone="ok">Người xử lý: {last.note}</Notice> : null}
       {auto ? <Notice tone="info">Hết hạn: hệ thống đã tự xử lý theo quy tắc thời hạn.</Notice> : null}
-      <div className="tiles">
-        <div className="tile"><small>Bên mua</small><b>{money(v.balances.buyer)}</b></div>
-        <div className="tile hold"><small>Đang giữ hộ</small><b>{money(v.balances.escrow)}</b></div>
-        <div className="tile"><small>Bên bán</small><b>{money(v.balances.seller)}</b></div>
+      <div className="grid grid-cols-3 gap-2">
+        {[['Bên mua', v.balances.buyer, ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50'], ['Bên bán', v.balances.seller, '']].map(([l, n, c]) => (
+          <div key={String(l)} className={cx('rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-slate-200', c as string)}>
+            <div className="text-xs text-slate-500">{l}</div>
+            <div className="text-sm font-bold text-slate-900 sm:text-base">{money(n as number)}</div>
+          </div>
+        ))}
       </div>
-      <div className="row" style={{ marginTop: 14 }}>
-        <button className="primary" onClick={onNew}>Giao dịch mới</button>
-      </div>
+      <div className="mt-5"><Button variant="primary" onClick={onNew}>Giao dịch mới</Button></div>
     </Card>
   );
 }
-
-export { isFinal };
