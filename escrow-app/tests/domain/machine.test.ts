@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { transition } from '../../lib/domain/machine';
 import { ROLE_OF } from '../../lib/domain/roles';
 import type { DealCtx, DealEvent } from '../../lib/domain/types';
-import { DISPUTE_MS, INSPECT_MS, NOT_RECEIVED_AFTER_MS } from '../../lib/config';
+import { DISPUTE_MS, HOUR, INSPECT_MS, NOT_RECEIVED_AFTER_MS, OFFER_MS, RETURN_MS, RETURN_RECEIVE_MS } from '../../lib/config';
 
 function context(): DealCtx {
   return {
@@ -82,5 +82,124 @@ describe('state machine', () => {
     const disputed = transition('INSPECTION', { ...event, failedKeys: [...event.failedKeys] }, ctx);
     expect(disputed).toMatchObject({ next: 'DISPUTED', effects: [], ctx: { disputeDeadline: 100 + DISPUTE_MS } });
     expect(transition('INSPECTION', { ...event, failedKeys: ['model'], buyerAccepts: true }, ctx).next).toBe('RELEASED');
+  });
+});
+
+describe('disputes and returns', () => {
+  const tick = { type: 'TICK', actor: 'system' } as const;
+  const confirmReturn = { type: 'RETURN_RECEIVED', actor: 'seller', match: true, damaged: false } as const;
+
+  it('holds the full price from failed inspection through return delivery, then refunds once', () => {
+    const ctx = { ...context(), goodsWith: 'buyer' } as const;
+    const dispute = transition('INSPECTION', {
+      type: 'INSPECT_RESULT', actor: 'buyer', failedKeys: ['pin_toi_thieu_pct', 'imei_4_so_cuoi'], buyerAccepts: false,
+    }, ctx);
+    expect(dispute).toMatchObject({ next: 'DISPUTED', effects: [], ctx: { disputeDeadline: ctx.now + DISPUTE_MS } });
+    const refundAt = ctx.now + HOUR;
+    const returning = transition(dispute.next, { type: 'SELLER_REFUND', actor: 'seller' }, { ...dispute.ctx, now: refundAt });
+    expect(returning).toMatchObject({ next: 'RETURNING', effects: [],
+      ctx: { goodsWith: 'buyer', returnDeadline: refundAt + RETURN_MS } });
+    const shipped = transition(returning.next, { type: 'RETURN_SHIP', actor: 'buyer' }, { ...returning.ctx, now: refundAt + HOUR });
+    expect(shipped).toMatchObject({ next: 'RETURN_SHIPPED', effects: [],
+      ctx: { goodsWith: 'buyer', returnDeadline: refundAt + RETURN_MS } });
+    expect(() => transition(shipped.next, confirmReturn, shipped.ctx)).toThrow('IllegalTransition');
+
+    const picked = transition(shipped.next, { type: 'CARRIER', actor: 'carrier', leg: 'return', status: 'picked' }, shipped.ctx);
+    expect(picked).toMatchObject({ next: 'RETURN_IN_TRANSIT', effects: [], ctx: { goodsWith: 'carrier' } });
+    const deliveredAt = refundAt + 200 * HOUR;
+    const inTransit = { ...picked.ctx, now: deliveredAt };
+    expect(() => transition(picked.next, tick, inTransit)).toThrow('NotYet');
+    for (const status of ['delivering', 'failed'] as const) {
+      expect(transition(picked.next, { type: 'CARRIER', actor: 'carrier', leg: 'return', status }, inTransit))
+        .toEqual({ next: 'RETURN_IN_TRANSIT', effects: [], ctx: inTransit });
+    }
+    expect(() => transition(picked.next, { type: 'CARRIER', actor: 'carrier', leg: 'out', status: 'delivered' }, inTransit))
+      .toThrow('IllegalTransition');
+    const delivered = transition(picked.next, { type: 'CARRIER', actor: 'carrier', leg: 'return', status: 'delivered' }, inTransit);
+    expect(delivered).toMatchObject({ next: 'RETURN_DELIVERED', effects: [],
+      ctx: { goodsWith: 'seller', returnReceiveDeadline: deliveredAt + RETURN_RECEIVE_MS } });
+    const refund = transition(delivered.next, confirmReturn, delivered.ctx);
+    expect(refund).toMatchObject({ next: 'REFUNDED', effects: [{ op: 'REFUND', amount: ctx.price }] });
+    expect(() => transition(refund.next, confirmReturn, refund.ctx)).toThrow('IllegalTransition');
+  });
+
+  it.each([
+    { match: false, damaged: false, note: 'Different serial' },
+    { match: true, damaged: true, note: 'Broken screen' },
+  ])('escalates a documented return issue ($note) with the money held', issue => {
+    const event = { ...confirmReturn, ...issue };
+    expect(transition('RETURN_DELIVERED', event, context())).toMatchObject({ next: 'ARBITER', effects: [] });
+    for (const note of [undefined, '  ']) {
+      expect(() => transition('RETURN_DELIVERED', { ...event, note }, context())).toThrow('MissingNote');
+    }
+  });
+
+  it('holds a discount offer until accepted or due, and sends a refusal to arbitration', () => {
+    const ctx = context();
+    const offered = transition('DISPUTED', { type: 'SELLER_DISCOUNT', actor: 'seller', amount: 2_000_000 }, ctx);
+    const due = ctx.now + OFFER_MS;
+    expect(offered).toMatchObject({ next: 'DISCOUNT_OFFERED', effects: [], ctx: { discountOffer: 2_000_000, offerDeadline: due } });
+    const split = { next: 'PARTIAL_RELEASE', effects: [{ op: 'SPLIT', toBuyer: 2_000_000, toSeller: 13_000_000 }] };
+    expect(transition(offered.next, { type: 'BUYER_DISCOUNT', actor: 'buyer', accept: true }, offered.ctx)).toMatchObject(split);
+    expect(transition(offered.next, { type: 'BUYER_DISCOUNT', actor: 'buyer', accept: false }, offered.ctx))
+      .toMatchObject({ next: 'ARBITER', effects: [] });
+    expect(() => transition(offered.next, tick, { ...offered.ctx, now: due - 1 })).toThrow('NotYet');
+    expect(transition(offered.next, tick, { ...offered.ctx, now: due })).toMatchObject(split);
+  });
+
+  it.each([0, -1, 15_000_000, 16_000_000, 0.5])('rejects invalid discount or award amounts (%s)', amount => {
+    expect(() => transition('DISPUTED', { type: 'SELLER_DISCOUNT', actor: 'seller', amount }, context())).toThrow('InvalidAmount');
+    expect(() => transition('ARBITER', { type: 'ARBITER_DECIDE', actor: 'arbiter', outcome: { split: amount }, reason: 'Agreed' }, context()))
+      .toThrow('InvalidAmount');
+  });
+
+  it('uses the original dispute deadline when catching up on an unanswered return', () => {
+    const ctx = context();
+    const due = ctx.now + DISPUTE_MS;
+    expect(() => transition('DISPUTED', tick, { ...ctx, now: due - 1, disputeDeadline: due })).toThrow('NotYet');
+    const late = transition('DISPUTED', tick, { ...ctx, now: due + RETURN_MS, disputeDeadline: due });
+    expect(late).toMatchObject({ next: 'RETURNING', effects: [], ctx: { returnDeadline: due + RETURN_MS } });
+    expect(transition(late.next, tick, late.ctx)).toMatchObject({ next: 'RELEASED', effects: [{ op: 'RELEASE', amount: ctx.price }] });
+  });
+
+  it.each([
+    ['RETURNING', 'returnDeadline', 'RELEASED', 'RELEASE'],
+    ['RETURN_SHIPPED', 'returnDeadline', 'RELEASED', 'RELEASE'],
+    ['RETURN_DELIVERED', 'returnReceiveDeadline', 'REFUNDED', 'REFUND'],
+  ] as const)('settles %s only when its deadline is due', (state, field, next, op) => {
+    const ctx = context();
+    expect(() => transition(state, tick, ctx)).toThrow('NotYet');
+    expect(() => transition(state, tick, { ...ctx, [field]: ctx.now + 1 })).toThrow('NotYet');
+    expect(transition(state, tick, { ...ctx, [field]: ctx.now })).toMatchObject({ next, effects: [{ op, amount: ctx.price }] });
+  });
+
+  it('requires an arbiter reason and applies a refund according to who holds the goods', () => {
+    const ctx = context();
+    const award = { type: 'ARBITER_DECIDE', actor: 'arbiter', reason: 'Inspection reviewed' } as const;
+    const contested = transition('DISPUTED', { type: 'SELLER_CONTEST', actor: 'seller' }, ctx);
+    expect(contested).toMatchObject({ next: 'ARBITER', effects: [] });
+    for (const outcome of ['release', 'refund', { split: 5_000_000 }] as const) {
+      expect(() => transition(contested.next, { ...award, outcome, reason: ' ' }, ctx)).toThrow('MissingNote');
+    }
+    expect(transition('ARBITER', { ...award, outcome: 'release' }, ctx))
+      .toMatchObject({ next: 'RELEASED', effects: [{ op: 'RELEASE', amount: ctx.price }] });
+    expect(transition('ARBITER', { ...award, outcome: { split: 5_000_000 } }, ctx))
+      .toMatchObject({ next: 'PARTIAL_RELEASE', effects: [{ op: 'SPLIT', toBuyer: 5_000_000, toSeller: 10_000_000 }] });
+    const refund = { ...award, outcome: 'refund' } as const;
+    expect(transition('ARBITER', refund, { ...ctx, goodsWith: 'buyer' }))
+      .toMatchObject({ next: 'RETURNING', effects: [], ctx: { returnDeadline: ctx.now + RETURN_MS } });
+    for (const goodsWith of ['seller', 'carrier', null] as const) {
+      expect(transition('ARBITER', refund, { ...ctx, goodsWith }))
+        .toMatchObject({ next: 'REFUNDED', effects: [{ op: 'REFUND', amount: ctx.price }] });
+    }
+  });
+
+  it('enforces the roles of both parties and the arbiter during a dispute', () => {
+    const ctx = context();
+    expect(() => transition('DISPUTED', { type: 'SELLER_REFUND', actor: 'buyer' }, ctx)).toThrow('Forbidden');
+    expect(() => transition('RETURNING', { type: 'RETURN_SHIP', actor: 'seller' }, ctx)).toThrow('Forbidden');
+    expect(() => transition('DISCOUNT_OFFERED', { type: 'BUYER_DISCOUNT', actor: 'seller', accept: true }, ctx)).toThrow('Forbidden');
+    expect(() => transition('ARBITER', { type: 'ARBITER_DECIDE', actor: 'buyer', outcome: 'refund', reason: 'Refund' }, ctx))
+      .toThrow('Forbidden');
   });
 });
