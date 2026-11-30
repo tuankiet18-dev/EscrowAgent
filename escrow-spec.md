@@ -472,6 +472,8 @@ interface DealView {
 - **Bản demo:** bảng vận chuyển mô phỏng gửi `{waybill, status}` dạng chuẩn hóa, có cookie phiên (vận đơn phải thuộc phiên đó, không thì `404`); `source = 'simulated'`.
 - **Bản thật (không làm trong bản nộp):** thêm bộ chuyển đổi cho từng hãng trước hàm trên: đọc payload của hãng, kiểm tra bí mật chung (GHN cho đặt header tùy chỉnh khi đăng ký webhook; GHTK gọi về URL đối tác có tham số `hash`), đổi mã trạng thái theo bảng dưới, trả `200` nhanh. Vận đơn tạo bằng API tạo đơn của hãng thay cho mã `VD-xxxxx`.
 
+Webhook mô phỏng nhận `at` theo mili giây Unix, dưới dạng số nguyên an toàn. Khi bỏ qua `at`, máy chủ dùng giờ phiên. Với mốc mới, thời điểm xảy ra phải từ lúc tạo vận đơn đến giờ phiên và từ lúc lấy hàng nếu đã có mốc lấy hàng. Thời điểm sai trả `400 InvalidInput`. Lịch sử vận đơn, dòng thời gian giao dịch và hạn kiểm hàng đều tính theo thời điểm xảy ra. Ví dụ, nếu webhook đến muộn hai giờ, bên mua còn 22 giờ kiểm hàng. Mỗi lần giao hụt được ghi vào lịch sử và vận đơn vẫn có thể giao lại.
+
 **Bảng đổi trạng thái** (theo tài liệu hãng đọc ngày 29/11/2026):
 
 | Chuẩn hóa | GHN (`Status` trong webhook) | GHTK (`status_id` trong webhook) | Ý nghĩa với deal |

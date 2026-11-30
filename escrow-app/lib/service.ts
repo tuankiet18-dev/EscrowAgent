@@ -1,6 +1,172 @@
-import type { PresetRunner } from './preset-actions/contract';
+import { randomInt, randomUUID } from 'node:crypto';
+import { FINAL_STATES, type DealView } from './api-types';
+import { HOUR } from './config';
+import { openDb, type Db } from './db';
+import { applyEffect, balances, createWallets, type LedgerTransaction } from './domain/ledger';
+import { transition } from './domain/machine';
+import { ROLE_OF } from './domain/roles';
+import { DomainError, type DealCtx, type DealEvent, type DealState, type ItemIds, type Term } from './domain/types';
+import { HttpError, notFound } from './http';
+import type { LockedPresetDeal, PresetRunner } from './preset-actions/contract';
+import { p1Code, p1Evidence, p1Extract } from './presets/p1';
+import { ownedSession, sessionOffset } from './session';
+import { buildView, domainContext, type DealRow } from './view';
 
-// CHỖ GIỮ CHỖ do Kiệt đặt vào khung ứng dụng để `tsc` chạy được trên `main`.
-// Trí thay toàn bộ file này bằng `act`, `db`, `session`, `view` thật (plan, T6); xóa dòng này khi thay.
-export const withLockedPresetDeal: PresetRunner = async () =>
-  Response.json({ error: 'NotImplemented', message: 'Máy chủ chưa được ghép.' }, { status: 501 });
+interface DealPatch {
+  shippedIds?: ItemIds | null;
+  edit?: { termsVersion: number; terms: Term[]; price: number | null; deadline: number | null };
+  carrierAt?: number;
+}
+
+export class DealTransaction implements LockedPresetDeal {
+  constructor(readonly tx: LedgerTransaction, private row: DealRow, readonly now: number,
+    private readonly observedState: DealState) {}
+  get dealId() { return this.row.id; }
+  get state() { return this.row.state; }
+  get secretCode() { return this.row.secret_code; }
+  get shippedIds() { return this.row.shipped_ids; }
+  get terms() { return this.row.terms; }
+  get presetEvidence() { return this.row.preset === 'p1' ? p1Evidence : null; }
+  view() { return buildView(this.tx, this.row, this.now); }
+
+  async act(event: DealEvent, patch: DealPatch = {}) {
+    if (!['buyer', 'seller', 'carrier', 'system', 'arbiter'].includes(event.actor)) throw new DomainError('IllegalTransition');
+    if (!ROLE_OF[event.type]?.includes(event.actor)) throw new DomainError('Forbidden');
+    if (event.type === 'FUND' && this.state !== 'AWAITING_FUNDS') {
+      const replay = await this.tx.query('SELECT id FROM ledger WHERE deal_id=$1 AND idem_key=$2',
+        [this.dealId, 'fund:' + this.dealId]);
+      if (replay.rows.length) return;
+    }
+    // A cancellation waiting behind pickup preparation must be retried against the new state.
+    if (event.type === 'CANCEL_LATE' && this.observedState === 'LOCKED' && this.state === 'SHIPPED') {
+      throw new DomainError('IllegalTransition');
+    }
+    const edit = patch.edit;
+    if (edit && (event.type !== 'EDIT_TERMS' || edit.termsVersion !== this.row.terms_version)) {
+      throw new DomainError('StaleTerms');
+    }
+    const funds = await balances(this.tx, this.dealId);
+    const previous = this.state;
+    const occurredAt = event.type === 'CARRIER' ? patch.carrierAt ?? this.now : this.now;
+    const result = transition(previous, event, domainContext(this.row, occurredAt, funds.buyer));
+    for (const effect of result.effects) {
+      const key = event.type === 'TICK' ? 'tick:' + this.dealId + ':' + previous
+        : (effect.op === 'LOCK' ? 'fund' : effect.op.toLowerCase()) + ':' + this.dealId;
+      await applyEffect(this.tx, this.dealId, effect, key);
+    }
+    const c = result.ctx;
+    const shippedIds = patch.shippedIds === undefined ? this.shippedIds : patch.shippedIds;
+    const { rows } = await this.tx.query<DealRow>(
+      `UPDATE deals SET state=$2, terms_version=$3, confirmed_buyer=$4, confirmed_seller=$5,
+        ship_deadline=$6, delivery_deadline=$7, inspection_deadline=$8, dispute_deadline=$9, offer_deadline=$10,
+        return_deadline=$11, return_receive_deadline=$12, goods_with=$13, discount_offer=$14,
+        shipped_ids=$15, terms=$16, price=$17, agreed_deadline=$18 WHERE id=$1 RETURNING *`,
+      [this.dealId, result.next, c.termsVersion, c.confirmed.buyer, c.confirmed.seller, c.shipDeadline,
+        c.deliveryDeadline, c.inspectionDeadline, c.disputeDeadline, c.offerDeadline, c.returnDeadline,
+        c.returnReceiveDeadline, c.goodsWith, c.discountOffer,
+        shippedIds === null ? null : JSON.stringify(shippedIds),
+        JSON.stringify(edit ? edit.terms : this.terms), edit ? edit.price : this.row.price,
+        edit ? edit.deadline : this.row.agreed_deadline]);
+    const payload = event.type === 'CARRIER' ? { ...event, source: 'simulated' } : event;
+    await this.tx.query('INSERT INTO events (deal_id,at,actor,type,payload) VALUES ($1,$2,$3,$4,$5)',
+      [this.dealId, occurredAt, event.actor, event.type, JSON.stringify(payload)]);
+    this.row = rows[0];
+  }
+
+  async settleDue() {
+    let changed = false;
+    while (!FINAL_STATES.some(state => state === this.state)) {
+      try {
+        await this.act({ type: 'TICK', actor: 'system' });
+      } catch (error) {
+        if (error instanceof DomainError && error.code === 'NotYet') break;
+        throw error;
+      }
+      changed = true;
+    }
+    return changed;
+  }
+
+  async createOutboundShipment() {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const waybill = 'VD-' + String(randomInt(100_000)).padStart(5, '0');
+      const inserted = await this.tx.query(
+        "INSERT INTO shipments(waybill,deal_id,leg,created_at) VALUES ($1,$2,'out',$3) ON CONFLICT DO NOTHING RETURNING waybill",
+        [waybill, this.dealId, this.now]);
+      if (!inserted.rows.length) continue;
+      await this.tx.query("INSERT INTO shipment_events(waybill,status,at,source) VALUES ($1,'created',$2,'simulated')",
+        [waybill, this.now]);
+      return waybill;
+    }
+    throw new HttpError(503, 'WaybillUnavailable', 'Chưa cấp được mã vận đơn. Vui lòng thử lại.');
+  }
+  async saveInspection(flags: DealCtx['inspect']) {
+    await this.tx.query('UPDATE deals SET inspect_flags=$2 WHERE id=$1', [this.dealId, JSON.stringify(flags)]);
+    this.row.inspect_flags = flags;
+  }
+}
+
+async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, offset: number) {
+  // The statement snapshot captures the pre-wait state; the locked row is the latest committed version.
+  const { rows } = await tx.query<DealRow & { observed_state: DealState }>(
+    `SELECT d.*, (SELECT before_lock.state FROM deals before_lock WHERE before_lock.id=d.id) AS observed_state
+       FROM deals d WHERE d.id=$1 AND d.session_id=$2 FOR UPDATE OF d`, [id, sessionId]);
+  if (!rows.length) throw notFound();
+  return new DealTransaction(tx, rows[0], Date.now() + offset, rows[0].observed_state);
+}
+
+export async function withDeal<T>(db: Db, sessionId: string, id: string, work: (deal: DealTransaction) => Promise<T>) {
+  const result = await db.transaction(async tx => {
+    const offset = await sessionOffset(tx, sessionId);
+    const deal = await lockDeal(tx, sessionId, id, offset);
+    if (!(await deal.settleDue())) return { value: await work(deal) };
+    // Preserve already-due settlement if the requested action is no longer legal.
+    await tx.query('SAVEPOINT requested_action');
+    try {
+      return { value: await work(deal) };
+    } catch (error) {
+      if (!(error instanceof DomainError || error instanceof HttpError)) throw error;
+      await tx.query('ROLLBACK TO SAVEPOINT requested_action');
+      return { error };
+    }
+  });
+  if ('error' in result) throw result.error;
+  return result.value;
+}
+
+export function act(db: Db, sessionId: string, id: string, event: DealEvent, patch?: DealPatch): Promise<DealView> {
+  return withDeal(db, sessionId, id, async deal => {
+    await deal.act(event, patch);
+    return deal.view();
+  });
+}
+
+export const withLockedPresetDeal: PresetRunner = (request, id, work) =>
+  withDeal(openDb(), ownedSession(request), id, work);
+
+export async function createPresetDeal(db: Db, sessionId: string) {
+  return db.transaction(async tx => {
+    const offset = await sessionOffset(tx, sessionId);
+    const now = Date.now() + offset;
+    const extract = p1Extract(now);
+    const id = randomUUID();
+    const { rows } = await tx.query<DealRow>(
+      `INSERT INTO deals(id, session_id, state, preset, extract, terms, price, deposit, agreed_deadline, secret_code)
+       VALUES ($1,$2,'DRAFT','p1',$3,$4,$5,$6,$7,$8) RETURNING *`,
+      [id, sessionId, JSON.stringify(extract), JSON.stringify(extract.tieu_chi), extract.gia_vnd, extract.coc_vnd,
+        Date.parse(extract.han_ban_giao!), p1Code]);
+    await createWallets(tx, sessionId, id);
+    await tx.query("INSERT INTO events(deal_id,at,actor,type) VALUES ($1,$2,'system','DEAL_CREATED')", [id, now]);
+    return buildView(tx, rows[0], now);
+  });
+}
+
+export async function advanceClock(db: Db, sessionId: string, hours: number) {
+  return db.transaction(async tx => {
+    const offset = await sessionOffset(tx, sessionId, true) + hours * HOUR;
+    await tx.query('UPDATE sessions SET clock_offset_ms=clock_offset_ms+$2 WHERE id=$1', [sessionId, hours * HOUR]);
+    const { rows } = await tx.query<{id: string}>('SELECT id FROM deals WHERE session_id=$1 ORDER BY id', [sessionId]);
+    for (const row of rows) await (await lockDeal(tx, sessionId, row.id, offset)).settleDue();
+    return { clockNow: Date.now() + offset };
+  });
+}

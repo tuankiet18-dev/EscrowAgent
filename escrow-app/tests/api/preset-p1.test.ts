@@ -44,7 +44,7 @@ it('settles the complete preset using server reads, recorded answers, transition
     returnReceiveDeadline: null, goodsWith: null, inspect: { hasOpenIssue: false, idMismatch: false } };
   let state: DealState = 'DRAFT';
   let shippedIds: LockedPresetDeal['shippedIds'] = null;
-  // This adapter exercises Trí's contract. Kiệt's session/service/webhook integration has its own checks.
+  // Exercise the preset handlers in isolation from session and carrier routing.
   const assets = [...evidence,
     { ...asset('inspect', { pin_pct: 10, do_tin_cay: 1 }), stage: 1 as const },
   ];

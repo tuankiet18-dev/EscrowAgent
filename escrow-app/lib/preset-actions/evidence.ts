@@ -52,7 +52,7 @@ function mismatch(shipped: ItemIds | null, reads: ReadValue[]): boolean {
   return sameItem(shipped, combined) === 'mismatch';
 }
 
-export async function inspection(deal: LockedPresetDeal) {
+export async function inspection(deal: Pick<LockedPresetDeal, 'tx' | 'dealId' | 'terms' | 'shippedIds'>) {
   const { rows } = await deal.tx.query<{ read_value: ReadValue }>(
     "SELECT read_value FROM evidence WHERE deal_id=$1 AND stage=2 AND kind='inspect' ORDER BY at, id", [deal.dealId]);
   const reads = rows.map(r => r.read_value).sort((a, b) => b.do_tin_cay - a.do_tin_cay);
