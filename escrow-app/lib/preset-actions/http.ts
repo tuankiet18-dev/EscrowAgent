@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { CONF_MIN } from '../config';
 import { idsOf, tierOf } from '../domain/terms';
-import { DomainError, type ErrorCode, type TermKey } from '../domain/types';
+import type { TermKey } from '../domain/types';
+import { HttpError as PresetHttpError, errorResponse, invalid } from '../http';
+export { HttpError as PresetHttpError } from '../http';
 import type { LockedPresetDeal, PresetRunner } from './contract';
 import { recordEvidence, inspection, saveCodeResults } from './evidence';
 
@@ -11,23 +13,7 @@ const presetBody = z.object({ role: z.string(), usePreset: z.literal(true) }).st
 const answerBody = z.object({ role: z.string(), key: z.string(), verdict: z.enum(['pass', 'fail']), note: z.string().trim().optional() }).strict();
 const inspectBody = z.object({ role: z.string(), buyerAccepts: z.boolean() }).strict();
 
-export class PresetHttpError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) { super(message); }
-}
-
-const domainErrors: Record<ErrorCode, [number, string]> = {
-  IllegalTransition: [409, 'Hành động chưa phù hợp với trạng thái giao dịch.'],
-  StaleTerms: [409, 'Bảng cam kết đã thay đổi. Hãy xem lại trước khi xác nhận.'],
-  InsufficientFunds: [422, 'Số dư không đủ để thực hiện giao dịch.'],
-  InvalidAmount: [422, 'Số tiền không hợp lệ.'],
-  NotYet: [409, 'Giao dịch chưa đến hạn.'],
-  Forbidden: [403, 'Vai hiện tại không được thực hiện hành động này.'],
-  MissingNote: [400, 'Hãy bổ sung lý do.'],
-};
-
 function conflict() { return new PresetHttpError(409, 'IllegalTransition', 'Hành động chưa phù hợp với trạng thái giao dịch.'); }
-function invalid() { return new PresetHttpError(400, 'InvalidInput', 'Dữ liệu gửi lên chưa hợp lệ.'); }
-
 async function ship(deal: LockedPresetDeal) {
   if (deal.state !== 'LOCKED' || !deal.presetEvidence) throw conflict();
   const assets = deal.presetEvidence.filter(a => a.stage === 1 && (a.kind === 'package' || a.kind === 'id'));
@@ -74,9 +60,9 @@ async function answer(deal: LockedPresetDeal, body: z.infer<typeof answerBody>) 
     `INSERT INTO answers (deal_id, key, verdict, source, note) VALUES ($1,$2,$3,$4,$5)
      ON CONFLICT (deal_id,key) DO UPDATE SET verdict=EXCLUDED.verdict, source=EXCLUDED.source, note=EXCLUDED.note`,
     [deal.dealId, term.key, body.verdict, tierOf(term.key) === 1 ? 'buyer_after_unknown' : 'buyer', body.note ?? null]);
-  const { results, gate, flags } = await inspection(deal);
+  const { results, gate, flags, needsBuyer } = await inspection(deal);
   await deal.saveInspection(flags);
-  return { results, gate };
+  return { ...await deal.view(), results, gate, needsBuyer };
 }
 
 async function inspect(deal: LockedPresetDeal, buyerAccepts: boolean) {
@@ -115,14 +101,7 @@ export function presetPost(action: Action, run: PresetRunner) {
       });
       return result instanceof Response ? result : Response.json(result);
     } catch (error) {
-      if (error instanceof PresetHttpError) {
-        return Response.json({ error: error.code, message: error.message }, { status: error.status });
-      }
-      if (error instanceof DomainError) {
-        const [status, message] = domainErrors[error.code];
-        return Response.json({ error: error.code, message }, { status });
-      }
-      throw error;
+      return errorResponse(error);
     }
   };
 }

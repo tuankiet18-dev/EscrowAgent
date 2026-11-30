@@ -1,0 +1,67 @@
+import { DealResponseSchema, type DealResponse, type Shipment } from './api-types';
+import { balances, type LedgerTransaction } from './domain/ledger';
+import type { Actor, DealCtx, DealState, ExtractResult, ItemIds, Term } from './domain/types';
+import { inspection } from './preset-actions/evidence';
+
+type SqlNumber = number | string | null;
+export function numeric(value: SqlNumber): number | null {
+  return value === null ? null : Number(value);
+}
+export interface DealRow {
+  id: string; preset: string | null; state: DealState; terms_version: number; terms: Term[];
+  price: SqlNumber; deposit: SqlNumber; agreed_deadline: SqlNumber; ship_deadline: SqlNumber;
+  delivery_deadline: SqlNumber; inspection_deadline: SqlNumber; dispute_deadline: SqlNumber;
+  offer_deadline: SqlNumber; return_deadline: SqlNumber; return_receive_deadline: SqlNumber;
+  confirmed_buyer: boolean; confirmed_seller: boolean; shipped_ids: ItemIds | null;
+  goods_with: DealCtx['goodsWith']; discount_offer: SqlNumber; inspect_flags: DealCtx['inspect'];
+  extract: ExtractResult; secret_code: string;
+}
+
+export function domainContext(row: DealRow, now: number, buyerBalance: number): DealCtx {
+  return {
+    now, buyerBalance, price: numeric(row.price) ?? 0, termsVersion: row.terms_version,
+    confirmed: {buyer: row.confirmed_buyer, seller: row.confirmed_seller},
+    agreedDeadline: numeric(row.agreed_deadline), shipDeadline: numeric(row.ship_deadline),
+    deliveryDeadline: numeric(row.delivery_deadline), inspectionDeadline: numeric(row.inspection_deadline),
+    disputeDeadline: numeric(row.dispute_deadline), offerDeadline: numeric(row.offer_deadline),
+    returnDeadline: numeric(row.return_deadline), returnReceiveDeadline: numeric(row.return_receive_deadline),
+    goodsWith: row.goods_with, discountOffer: numeric(row.discount_offer), inspect: row.inspect_flags,
+  };
+}
+
+// The caller has established ownership and locked this deal for the duration of the read.
+export async function buildView(tx: LedgerTransaction, row: DealRow, now: number): Promise<DealResponse> {
+  const funds = await balances(tx, row.id);
+  const ctx = domainContext(row, now, funds.buyer);
+  const inspected = await inspection({ tx, dealId: row.id, terms: row.terms, shippedIds: row.shipped_ids });
+  const {rows: shipments} = await tx.query<Shipment>(`
+    SELECT s.leg, s.waybill, s.carrier, s.status,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('status', e.status, 'at', e.at, 'source', e.source)
+          ORDER BY e.id) FROM shipment_events e WHERE e.waybill=s.waybill), '[]'::jsonb) AS history
+    FROM shipments s WHERE s.deal_id=$1 ORDER BY s.created_at, s.waybill`, [row.id]);
+  const {rows: events} = await tx.query<{at: number | string; actor: Actor; type: string; source?: string | null}>(`
+    SELECT at, actor, type, payload->>'source' AS source FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
+  const warnings: string[] = [];
+  if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
+  if (ctx.inspect.idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
+  return DealResponseSchema.parse({
+    dealId: row.id, preset: row.preset, state: row.state, termsVersion: ctx.termsVersion,
+    product: row.extract.san_pham, price: numeric(row.price), deposit: numeric(row.deposit),
+    deadline: ctx.agreedDeadline === null ? null : new Date(ctx.agreedDeadline).toISOString(),
+    terms: row.terms.map((term, i) => {
+      if (!inspected.hasReads) return term;
+      const { verdict, shown, source, note } = inspected.results[i];
+      return { ...term, result: verdict, shown, source, note };
+    }),
+    results: inspected.hasReads ? inspected.results : [],
+    needsBuyer: inspected.hasReads ? inspected.needsBuyer : [],
+    confirmed: ctx.confirmed, warnings, canXemKy: row.extract.can_xem_ky.filter(key => key !== 'gia_vnd'),
+    missingInfo: row.extract.thong_tin_con_thieu, refusedEscrow: row.extract.tu_choi_ky_quy,
+    secretCode: row.secret_code, balances: funds, shippedIds: row.shipped_ids,
+    goodsWith: ctx.goodsWith, discountOffer: ctx.discountOffer,
+    deadlines: { ship: ctx.shipDeadline, delivery: ctx.deliveryDeadline, inspection: ctx.inspectionDeadline,
+      dispute: ctx.disputeDeadline, offer: ctx.offerDeadline, return: ctx.returnDeadline, returnReceive: ctx.returnReceiveDeadline },
+    gate: row.state === 'INSPECTION' ? { delivered: true, noDispute: true, noOpenIssue: !ctx.inspect.hasOpenIssue, noIdMismatch: !ctx.inspect.idMismatch } : null,
+    shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined })), clockNow: now,
+  });
+}

@@ -1,0 +1,12 @@
+import { Bodies } from '../../../../lib/api-types';
+import { openDb } from '../../../../lib/db';
+import { applyCarrierEvent } from '../../../../lib/domain/carrier';
+import { errorResponse, readBody } from '../../../../lib/http';
+import { ownedSession } from '../../../../lib/session';
+
+export async function POST(request: Request) {
+  try {
+    const body = await readBody(request, Bodies.carrierWebhook);
+    return Response.json(await applyCarrierEvent(openDb(), ownedSession(request), body.waybill, body.status, body.at));
+  } catch (error) { return errorResponse(error); }
+}
