@@ -86,3 +86,32 @@ describe('P2 qua giao diện: nhánh tranh chấp, trả hàng, hoàn tiền', (
     expect(screen.getAllByText('50.000.000đ').length).toBeGreaterThan(0);
   });
 });
+
+describe('ô chọn ảnh', () => {
+  it('từ chối tệp không phải PNG hoặc JPEG bằng câu tiếng Việt, không thêm ảnh', async () => {
+    const { PhotoPicker } = await import('../../app/components/PhotoPicker');
+    let chosen: File[] = [];
+    render(<PhotoPicker label="Ảnh gói hàng" files={chosen} onChange={f => { chosen = f; }} />);
+    const input = document.querySelector('input[type=file]') as HTMLInputElement;
+    expect(input.accept).toBe('image/png,image/jpeg');
+    fireEvent.change(input, { target: { files: [new File(['x'], 'anh.gif', { type: 'image/gif' })] } });
+    expect((await screen.findByRole('alert')).textContent).toContain('PNG hoặc JPEG');
+    expect(chosen).toEqual([]);
+  });
+
+  it('nút gửi ảnh ở màn kiểm hàng bị vô hiệu cho đến khi có ảnh; vẫn có nút dùng ảnh mẫu', async () => {
+    render(<App />);
+    const press = async (name: string | RegExp) => fireEvent.click((await screen.findAllByRole('button', { name }))[0]);
+    await press(/^Giao đúng hàng/);
+    await press('Xác nhận và gửi cho bên bán');
+    fireEvent.click(await screen.findByRole('tab', { name: /Bên bán/ })); await press('Xác nhận');
+    fireEvent.click(await screen.findByRole('tab', { name: /Bên mua/ })); await press(/Khóa/);
+    fireEvent.click(await screen.findByRole('tab', { name: /Bên bán/ })); await press('Gửi hàng và tạo vận đơn');
+    fireEvent.click(await screen.findByRole('tab', { name: /Vận chuyển/ })); await press(/Giao nhanh/);
+    await screen.findByText('Kiểm hàng');
+    fireEvent.click(await screen.findByRole('tab', { name: /Bên mua/ }));
+    const send = await screen.findByRole('button', { name: 'Gửi ảnh để AI đọc' });
+    expect((send as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Dùng ảnh mẫu' })).toBeTruthy();
+  });
+});

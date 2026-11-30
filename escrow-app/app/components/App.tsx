@@ -38,6 +38,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      {d.busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
       <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
         <TriangleAlert className="mr-1.5 inline size-3.5 -translate-y-px" />{TEXT.demoBanner}
       </div>
@@ -73,7 +74,7 @@ export default function App() {
         {!ready ? <div className="py-16 text-center text-slate-500">Đang tải…</div> : null}
         {ready ? (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <main className="min-w-0 space-y-4">
+            <main aria-busy={d.busy} className="min-w-0 space-y-4">
               {!v || !ctx ? (
                 <>
                   <Notice tone="info">{TEXT.handoffHint}</Notice>

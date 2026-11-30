@@ -7,6 +7,24 @@ import { ApiException, MockBackend } from './mock/backend';
 export { ApiException };
 type Body<K extends keyof typeof Bodies> = z.infer<(typeof Bodies)[K]>;
 
+// Tải ảnh thật: multipart/form-data, trường `role` cùng các tệp (spec mục 10).
+//   POST /ship            role=seller, image (ảnh gói hàng), idImage? (ảnh mã định danh)
+//   POST /evidence        role=buyer,  images (1–4 ảnh, lặp trường), unboxImage? (ảnh mở hộp)
+//   POST /return-receive  role=seller, image (ảnh mã định danh của hàng nhận lại)
+export interface ShipUpload { image: File; idImage?: File }
+export interface EvidenceUpload { images: File[]; unboxImage?: File }
+export interface ReturnUpload { image: File }
+export const MOCK_UPLOAD_MESSAGE = 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh tự tải. Hãy dùng ảnh mẫu để xem toàn bộ luồng.';
+
+export function buildForm(role: string, parts: Record<string, File | File[] | undefined>): FormData {
+  const form = new FormData();
+  form.append('role', role);
+  for (const [name, value] of Object.entries(parts)) {
+    for (const file of Array.isArray(value) ? value : value ? [value] : []) form.append(name, file, file.name);
+  }
+  return form;
+}
+
 export interface Api {
   mode: 'mock' | 'real';
   reset(): Promise<void>;
@@ -30,6 +48,9 @@ export interface Api {
   returnShip(id: string, b: Body<'returnShip'>): Promise<DealResponse>;
   returnReceive(id: string, b: Body<'returnReceive'>): Promise<DealResponse>;
   carrierWebhook(b: Body<'carrierWebhook'>): Promise<DealResponse>;
+  shipUpload(id: string, f: ShipUpload): Promise<DealResponse>;
+  evidenceUpload(id: string, f: EvidenceUpload): Promise<DealResponse>;
+  returnReceiveUpload(id: string, f: ReturnUpload): Promise<DealResponse>;
 }
 
 /** Chạy một hàm đồng bộ của mock như một lời gọi bất đồng bộ; lỗi vẫn là ApiException. */
@@ -59,15 +80,21 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     returnShip: (id, b) => later(() => mock.returnShip(id, b)),
     returnReceive: (id, b) => later(() => mock.returnReceive(id, b)),
     carrierWebhook: b => later(() => mock.carrierWebhook(b)),
+    // Mock không có AI để đọc ảnh tự tải: báo giống máy chủ khi AI bận (spec mục 11), gợi ý dùng ảnh mẫu.
+    shipUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
+    evidenceUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
+    returnReceiveUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
   };
 }
 
 async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> {
   let res: Response;
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   try {
     res = await fetch(path, {
-      method, headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // multipart: để trình duyệt tự đặt Content-Type kèm ranh giới (boundary)
+      method, headers: body === undefined || isForm ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
     throw new ApiException(0, 'Network', 'Mất kết nối. Dữ liệu vẫn được lưu, hãy tải lại trang.');
@@ -114,6 +141,9 @@ export function createRealApi(): Api {
     returnShip: (id, b) => post(id, 'return-ship', b),
     returnReceive: (id, b) => post(id, 'return-receive', b),
     carrierWebhook: b => deal('POST', '/api/carrier/webhook', b),
+    shipUpload: (id, f) => post(id, 'ship', buildForm('seller', { image: f.image, idImage: f.idImage })),
+    evidenceUpload: (id, f) => post(id, 'evidence', buildForm('buyer', { images: f.images, unboxImage: f.unboxImage })),
+    returnReceiveUpload: (id, f) => post(id, 'return-receive', buildForm('seller', { image: f.image })),
   };
 }
 

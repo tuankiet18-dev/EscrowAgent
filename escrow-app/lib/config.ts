@@ -23,6 +23,10 @@ export const MAX_RETAKES = 2;
 export const CHAT_MAX_CHARS = 6000;
 export const IMAGE_MAX_BYTES = 3 * 1024 * 1024;
 export const IMAGE_MAX_EDGE_PX = 1600;
+export const IMAGE_JPEG_QUALITY = 0.8;
+// Vercel nhận tối đa khoảng 4,5 MB mỗi yêu cầu (đã đo, docs/platform-limits.md): giới hạn tổng cả yêu cầu thấp hơn một chút.
+export const REQUEST_MAX_BYTES = 4 * 1024 * 1024;
+export const INSPECT_IMAGES_MAX = 4;
 export const AI_CALLS_PER_SESSION = 40;
 export const AI_CALLS_PER_IP_HOUR = 120;
 
