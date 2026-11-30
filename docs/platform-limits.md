@@ -7,7 +7,7 @@
 | Route chờ 30 giây (`maxDuration = 60`) | `200`, chờ đúng 30.001 ms, tổng 30,8 giây | **Đạt.** Route gọi AI (tối đa 25 giây mỗi lần, có thể hai lần khi thử lại) không bị cắt |
 | POST 3 MB (3.145.728 byte) | `200`, máy chủ nhận đủ 3.145.728 byte | **Đạt** |
 | POST 5 MB | `413 FUNCTION_PAYLOAD_TOO_LARGE` | Vercel giới hạn body mỗi yêu cầu khoảng **4,5 MB** (hiểu biết của mình, kết quả đo khớp: 3 MB qua, 5 MB bị từ chối) |
-| Vùng chạy hàm lần đầu | `iad1` (Mỹ, bờ đông) | **Chưa tối ưu.** Database Neon ở Singapore, mỗi lần `act` gọi database vài lượt nên cần hàm cùng vùng. Đã thêm `vercel.json` với `regions: ["sin1"]`; kiểm lại bên dưới |
+| Vùng chạy hàm lần đầu | `iad1` (Mỹ, bờ đông) | Chưa tối ưu lúc đầu: database Neon ở Singapore, mỗi lần `act` gọi database vài lượt nên cần hàm cùng vùng. Đã thêm `vercel.json` với `regions: ["sin1"]`; **đã kiểm lại: `sin1`** |
 
 **Kết luận: Vercel đạt tiêu chí, không cần chuyển sang Render.**
 
@@ -23,4 +23,4 @@
 
 ## Kiểm lại vùng sau khi đặt `vercel.json`
 
-(ghi kết quả bên dưới)
+Sau khi merge `vercel.json`, `GET /api/slow?ms=1` trả `"region":"sin1"` (30/11, lần thứ 4 gọi lại sau khi deploy). **Gói Hobby chấp nhận `regions` trong `vercel.json`.** Hàm đã cùng vùng với Neon Singapore.
