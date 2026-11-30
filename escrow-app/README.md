@@ -6,7 +6,7 @@ Sản phẩm dự thi MoMo Tech Contest 2026. **Mua bán trên chat, tiền đư
 
 ## Dùng thử
 
-- Link: **(chưa có, điền sau khi deploy)**. Không cần đăng nhập; bạn đóng cả hai vai bằng công tắc ở đầu trang.
+- Link: https://escrowagent-escrow-app.vercel.app/ . Không cần đăng nhập; bạn đóng cả hai vai bằng công tắc ở đầu trang.
 - Cách nhanh nhất: bấm một trong ba kịch bản mẫu ở màn hình đầu (Giao đúng hàng, Giao sai pin / IMEI, Bên bán từ chối ký quỹ).
 - Có nút **Tua nhanh +24 giờ** để xem chuyện gì xảy ra khi hết hạn, và **Đặt lại** để bắt đầu lại.
 
@@ -15,6 +15,7 @@ Sản phẩm dự thi MoMo Tech Contest 2026. **Mua bán trên chat, tiền đư
 - **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép.
 - **Vận chuyển là mô phỏng.** Vai "Vận chuyển (mô phỏng)" là một bảng có vài nút, thay cho tín hiệu của đơn vị vận chuyển. Mỗi nút gửi một sự kiện tới `POST /api/carrier/webhook`, cùng điểm nhận mà webhook GHN hoặc GHTK sẽ gọi ở bản thật. **Chưa tích hợp GHN, GHTK thật.**
 - **AI chỉ đọc và viết.** Việc so sánh với cam kết, chuyển trạng thái và chuyển tiền do code làm. AI không chắc thì tiền được giữ, không tự nhả.
+- **Tải ảnh:** trình duyệt tự thu nhỏ (cạnh dài tối đa 1.600 px) và nén JPEG trước khi gửi, vì Vercel nhận tối đa khoảng 4,5 MB mỗi yêu cầu. Ở chế độ `mock`, ảnh tự chọn chưa được AI đọc; dùng ảnh mẫu.
 - Ảnh có thể bị làm giả; mã xác thực 4 số và mã định danh (IMEI, serial) chỉ làm việc giả khó hơn.
 - Hàng không có mã định danh được bảo vệ yếu hơn.
 - Không có đăng nhập, không có điểm uy tín.
@@ -42,7 +43,7 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 | `npm run build` | Build Next |
 | `npm run db:migrate` | Tạo bảng từ `lib/schema.sql` (một lần cho mỗi cơ sở dữ liệu) |
 | `npm run db:ping` | Kiểm tra `DATABASE_URL` |
-| `npm run smoke -- <địa chỉ>` | Chạy ba kịch bản qua HTTP **(chưa có)** |
+| `npm run smoke -- <địa chỉ>` | Chạy kịch bản qua HTTP vào máy chủ thật |
 
 Biến môi trường (xem `.env.example`): `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `LLM_DISABLED`, `NEXT_PUBLIC_API_MODE`. Đặt `LLM_DISABLED=1` thì ba kịch bản mẫu vẫn chạy trọn mà không cần AI.
 
