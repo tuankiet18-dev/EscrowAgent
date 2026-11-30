@@ -67,9 +67,7 @@ export function MoneyRail({ v }: { v: DealResponse }) {
     { key: 'seller', label: 'Bên bán', n: seller, icon: Store },
   ];
   return (
-    <section className="anim-rise relative overflow-hidden rounded-2xl bg-gradient-to-br from-ink-950 via-ink-900 to-ink-800 p-5 text-white shadow-soft ring-1 ring-white/10">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-brand-500/25 blur-3xl" />
-      <div aria-hidden className={cx('pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full blur-3xl transition-opacity duration-700', held ? 'bg-vault-500/25 opacity-100' : 'opacity-0')} />
+    <section className="anim-rise relative overflow-hidden rounded-xl bg-ink-900 p-5 text-white shadow-soft">
       <div className="relative flex items-start justify-between gap-3">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">Ví Demo · mô phỏng</div>
@@ -111,7 +109,7 @@ export function MoneyRail({ v }: { v: DealResponse }) {
       <div className="relative mt-1 grid grid-cols-3 gap-2">
         {nodes.map(nd => (
           <div key={nd.key} className={cx('rounded-xl px-2 py-2.5 transition-colors duration-500',
-            nd.key === 'vault' ? (held ? 'bg-white text-ink-900 shadow-glow' : 'bg-white/90 text-ink-900') : 'bg-white/10 ring-1 ring-white/15')}>
+            nd.key === 'vault' ? (held ? 'bg-white text-ink-900 ring-2 ring-vault-400' : 'bg-white/90 text-ink-900') : 'bg-white/10 ring-1 ring-white/15')}>
             <div className={cx('text-[11px]', nd.key === 'vault' ? 'text-slate-500' : 'text-slate-300')}>{nd.label}</div>
             <div className="text-[12px] font-bold tracking-tight sm:text-[13px]"><AnimatedMoney value={nd.n} /></div>
           </div>

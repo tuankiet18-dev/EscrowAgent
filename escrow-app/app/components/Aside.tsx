@@ -15,7 +15,7 @@ export function ShipmentCard({ s }: { s: DealResponse['shipments'][number] }) {
   const reached = MILESTONES.map(m => s.history.some(h => h.status === m));
   const bad = s.history.find(h => ['lost', 'damaged', 'returned_to_sender'].includes(h.status));
   return (
-    <section aria-label={`Theo dõi vận đơn ${s.waybill}`} className="anim-rise rounded-2xl bg-white/95 p-5 shadow-soft ring-1 ring-slate-200/70">
+    <section aria-label={`Theo dõi vận đơn ${s.waybill}`} className="anim-rise rounded-xl bg-white p-5 shadow-soft ring-1 ring-ink-900/10">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold tracking-tight">Theo dõi vận đơn</h2>
         <Badge tone={s.leg === 'out' ? 'info' : 'warn'}>{s.leg === 'out' ? 'Giao đi' : 'Trả về'}</Badge>

@@ -1,5 +1,5 @@
-import App from './components/App';
+import Landing from './components/landing/Landing';
 
 export default function Home() {
-  return <App />;
+  return <Landing />;
 }
