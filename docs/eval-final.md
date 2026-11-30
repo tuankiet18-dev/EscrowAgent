@@ -1,6 +1,6 @@
 # Kiểm tra máy chủ và trạng thái đo Live AI
 
-Ngày 30/11/2026, trước freeze. PR #20 của Trí đã vào `main` ở `2585936`. Đợt sửa sau merge dùng commit này làm mốc. Kết quả đo model thật sẽ được bổ sung sau khi có đầu vào.
+Ngày 30/11/2026, trước freeze. PR #20 vào `main` ở `2585936`, rồi [PR #21](https://github.com/tuankiet18-dev/EscrowAgent/pull/21) hoàn tác để chờ review. Bản bàn giao gồm backend của #20 và ba bản sửa, ghép trên nền `92df546`. Kết quả đo model thật sẽ được bổ sung sau khi có đầu vào.
 
 | Hạng mục | Kết quả | Phạm vi |
 |---|---|---|
