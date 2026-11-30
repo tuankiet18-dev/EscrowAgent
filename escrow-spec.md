@@ -442,6 +442,8 @@ Tất cả JSON, trừ route tải ảnh (multipart). Vai gửi trong body `{rol
 | `POST /api/deals/:id/return-ship` | `{role:'buyer'}` | `{waybill, ...DealView}` | `RETURN_SHIP`, tạo vận đơn chiều trả |
 | `POST /api/deals/:id/return-receive` | multipart `image` hoặc `{usePreset:true}` để so mã; rồi `{role:'seller', match?:boolean, damaged:boolean, note?}` để chốt | `{idCheck:'match'|'mismatch'|'unknown', ...DealView}` | chỉ ở `RETURN_DELIVERED`. Lần gọi có ảnh chỉ so mã, chưa chuyển trạng thái. Lần chốt: `match` bỏ qua được khi code đã so ra `match`/`mismatch`; `match:false` hoặc `damaged:true` mà thiếu `note` thì `400` |
 
+**Tải ảnh thật (giao diện đã làm, máy chủ chưa nhận):** `multipart/form-data`, mỗi yêu cầu có trường `role` cùng các tệp. `POST /ship`: `role=seller`, `image` (ảnh gói hàng), `idImage?`. `POST /evidence`: `role=buyer`, `images` (lặp trường, 1–4 ảnh), `unboxImage?`. `POST /return-receive`: `role=seller`, `image`. Trình duyệt đã thu nhỏ về cạnh dài tối đa 1.600 px và nén JPEG, mỗi ảnh dưới 3 MB, **tổng cả yêu cầu dưới 4 MB** (Vercel từ chối khoảng 4,5 MB, đã đo ở `docs/platform-limits.md`). Máy chủ vẫn phải kiểm lại loại tệp (PNG, JPEG), 3 MB mỗi ảnh và trả `413` hoặc `415` theo mục dưới. Không có `usePreset` trong loại yêu cầu này.
+
 `gate` là `{delivered:true, noDispute:true, noOpenIssue:boolean, noIdMismatch:boolean}`, để giao diện vẽ dòng "Cổng nhả tiền".
 
 ```ts
