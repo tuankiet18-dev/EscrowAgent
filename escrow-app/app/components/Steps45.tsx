@@ -337,7 +337,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
   const [note, setNote] = useState('');
   const [localErr, setLocalErr] = useState<string | null>(null);
   if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Hàng trả đã tới bên bán. Bên bán có ${fmtLeft(v.deadlines.returnReceive, v.clockNow)} để xác nhận; quá hạn thì hoàn tiền cho bên mua.`} />;
-  const id = v.idCheck;
+  const id = v.idCheck ?? null; // máy chủ không gửi trường này khi chưa đọc ảnh: coi là null
   const match = id === 'match' ? true : id === 'mismatch' ? false : matchChoice;
   const bad = match === false || damaged === true;
   const confirm = async () => {
