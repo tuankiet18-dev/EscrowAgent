@@ -36,7 +36,7 @@ export const FAQ: { q: string; a: string }[] = [
  * sang WebP, đổi `ready` thành true. Chưa có ảnh thì sân khấu dùng két vẽ bằng CSS và các thẻ HTML.
  */
 export const HERO_IMAGES = {
-  ready: false,
+  ready: true,
   left: '/images/hand-left.webp',
   right: '/images/hand-right.webp',
   vault: '/images/vault.webp',
