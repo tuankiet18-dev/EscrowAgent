@@ -1,43 +1,42 @@
 @import 'tailwindcss';
 
 /*
- * Hệ thiết kế DealMate. Bảng màu riêng (không dùng màu nhận diện của MoMo, GHN, GHTK):
- *  ink     xanh mực: nền khối két, chữ đậm
- *  brand   xanh điện: thao tác chính, tiền đang chạy
- *  vault   ngọc lục bảo: tiền đã được giữ hộ
- *  coral   hồng san hô: điểm nhấn ấm (nút hero, con dấu), khác hẳn hồng MoMo
- *  amber   mọi thứ mô phỏng (Ví Demo, vận chuyển)
+ * Hệ thiết kế DealMate (docs/thiet-ke-fe.md). Bảng màu riêng, không dùng màu nhận diện của MoMo, GHN, GHTK.
+ *  ink    xanh navy: nền trang chủ, thanh trên. Màu của sự tin cậy
+ *  brand  xanh dương: thao tác chính, liên kết, bước đang chạy
+ *  cream  nền sáng của ứng dụng (trắng xám lạnh)
+ *  vault  xanh lá: CHỈ trạng thái tiền đang được giữ an toàn, bước đã xong
+ *  coral  hồng san hô: điểm nhấn hiếm (nút hero, con dấu), khác hẳn hồng MoMo
+ *  amber  mọi thứ mô phỏng (Ví Demo, vận chuyển)
  */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe7ff;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-900: #0b1b2e;
-  --color-ink-800: #12304f;
-  --color-ink-900: #0b1b2e;
-  --color-ink-950: #060f1a;
-  --color-vault-400: #34d399;
-  --color-vault-500: #10b981;
-  --color-vault-600: #059669;
-  --color-coral-400: #fb7185;
-  --color-coral-500: #f43f5e;
-  --color-coral-600: #e11d48;
-  --shadow-soft: 0 1px 2px rgb(11 27 46 / 0.04), 0 10px 30px -14px rgb(11 27 46 / 0.18);
-  --shadow-glow: 0 0 0 1px rgb(52 211 153 / 0.35), 0 10px 40px -8px rgb(16 185 129 / 0.45);
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #d9e4f8;
+  --color-brand-500: #2f6ae0;
+  --color-brand-600: #1e56c8;
+  --color-brand-700: #1847a8;
+  --color-brand-900: #0b1f3a;
+  --color-ink-800: #132c52;
+  --color-ink-900: #0b1f3a;
+  --color-ink-950: #071426;
+  --color-cream-50: #f6f7fa;
+  --color-cream-100: #e3e7ee;
+  --color-vault-400: #34c785;
+  --color-vault-500: #16a36a;
+  --color-vault-600: #0f8455;
+  --color-gold-400: #f5b83d;
+  --color-coral-400: #f77489;
+  --color-coral-500: #f2506a;
+  --color-coral-600: #d93a55;
+  --shadow-soft: 0 1px 2px rgb(11 31 58 / 0.05), 0 8px 22px -12px rgb(11 31 58 / 0.2);
 }
 
 html { color-scheme: light; }
 body {
-  background:
-    radial-gradient(1200px 500px at 85% -10%, rgb(37 99 235 / 0.08), transparent 60%),
-    radial-gradient(900px 480px at -10% 0%, rgb(16 185 129 / 0.07), transparent 55%),
-    #f5f7fb;
-  background-attachment: fixed;
-  color: #0b1b2e;
+  background: #f6f7fa;
+  color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }
 button, [role='tab'] { cursor: pointer; }
@@ -90,3 +89,16 @@ button:disabled { cursor: progress; }
     transition-duration: 0.001ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Sân khấu hero: lắc lư nhẹ, mỗi lớp chu kỳ và pha khác nhau ---------- */
+@keyframes sway-a { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -10px, 0) rotate(-1.2deg); } }
+@keyframes sway-b { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -12px, 0) rotate(1.4deg); } }
+@keyframes bob { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -7px, 0); } }
+.sway-a { animation: sway-a 7s ease-in-out infinite; }
+.sway-b { animation: sway-b 7.6s ease-in-out -1.8s infinite; }
+.bob-slow { animation: bob 9s ease-in-out infinite; }
+.bob-mid { animation: bob 6s ease-in-out -2s infinite; }
+.bob-fast { animation: bob 6.8s ease-in-out -4s infinite; }
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }

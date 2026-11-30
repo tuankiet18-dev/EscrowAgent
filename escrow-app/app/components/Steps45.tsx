@@ -34,7 +34,10 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   }
   const send = async () => {
     setLocalErr(null);
-    if (!pack.length && !idPhoto.length) return ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }));
+    if (!pack.length && !idPhoto.length) {
+      if (v.preset) return ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }));
+      return setLocalErr('Cần ảnh gói hàng có mã xác thực.');
+    }
     if (!pack.length) return setLocalErr('Cần ảnh gói hàng có mã xác thực. Hoặc bỏ hết ảnh để dùng ảnh mẫu.');
     const sizeError = checkSizes([...pack, ...idPhoto]);
     if (sizeError) return setLocalErr(sizeError);
@@ -51,7 +54,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
         <PhotoPicker label="Ảnh gói hàng có mã xác thực" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
         <PhotoPicker label="Ảnh mã định danh (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
       </div>
-      <p className="mb-4 text-xs text-slate-500">Không chọn ảnh nào thì dùng ảnh mẫu của kịch bản.</p>
+      {v.preset ? <p className="mb-4 text-xs text-slate-500">Giao dịch mẫu: không chọn ảnh nào thì dùng ảnh mẫu.</p> : null}
       <Button variant="primary" disabled={ctx.busy || packing} onClick={send}>
         <Truck className="size-4" />{pack.length ? 'Gửi hàng kèm ảnh' : 'Gửi hàng và tạo vận đơn'}
       </Button>
@@ -207,7 +210,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
               setLocalErr(null);
               return ctx.run((a, id) => a.evidenceUpload(id, { images: photos, unboxImage: unbox[0] }));
             }}>Gửi ảnh để AI đọc</Button>
-            <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</Button>
+            {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</Button> : null}
           </div>
           {localErr ? <ErrorText>{localErr}</ErrorText> : null}
         </>
@@ -398,7 +401,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
             <PhotoPicker label="Ảnh mã định danh của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} onWorking={onWorking} />
             <div className="flex flex-wrap gap-2">
               <Button disabled={ctx.busy || packing || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh để AI đọc</Button>
-              <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button>
+              {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button> : null}
             </div>
           </div>
         )

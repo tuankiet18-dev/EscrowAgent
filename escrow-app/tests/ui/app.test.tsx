@@ -18,7 +18,7 @@ describe('giao diện chạy trên MockBackend', () => {
   });
 
   it('màn hình đầu có banner Ví Demo, 3 kịch bản mẫu và slogan', async () => {
-    render(<App />);
+    render(<App judge />);
     await screen.findByText('Lập hợp đồng ký quỹ');
     expect(screen.getByText(/VÍ DEMO/)).toBeTruthy();
     for (const t of ['Giao đúng hàng', 'Giao sai pin / IMEI', 'Bên bán từ chối ký quỹ']) expect(screen.getByText(t)).toBeTruthy();
@@ -26,7 +26,7 @@ describe('giao diện chạy trên MockBackend', () => {
   });
 
   it('chọn kịch bản mẫu P1 mở bảng cam kết có huy hiệu mức; bên bán từ chối ở P3 thì hủy', async () => {
-    render(<App />);
+    render(<App judge />);
     fireEvent.click(await screen.findByText('Giao đúng hàng'));
     await screen.findByText('Bảng cam kết');
     expect(screen.getAllByText('Đọc được bằng chữ').length).toBeGreaterThan(0);
@@ -40,7 +40,7 @@ describe('giao diện chạy trên MockBackend', () => {
   });
 
   it('chuyển vai không gọi API và không mất trạng thái', async () => {
-    render(<App />);
+    render(<App judge />);
     fireEvent.click(await screen.findByText('Giao đúng hàng'));
     await screen.findByText('Bảng cam kết');
     fireEvent.click(screen.getByRole('tab', { name: /Bên bán/ }));
@@ -57,7 +57,7 @@ describe('P2 qua giao diện: nhánh tranh chấp, trả hàng, hoàn tiền', (
   const tab = async (name: RegExp) => fireEvent.click(await screen.findByRole('tab', { name }));
 
   it('đi hết từ chọn kịch bản đến Đã hoàn tiền cho bên mua, ví mua về 50 triệu', async () => {
-    render(<App />);
+    render(<App judge />);
     await press(/^Giao sai pin/);
     await press('Xác nhận và gửi cho bên bán');
     await tab(/Bên bán/); await press('Xác nhận');
@@ -100,7 +100,7 @@ describe('ô chọn ảnh', () => {
   });
 
   it('nút gửi ảnh ở màn kiểm hàng bị vô hiệu cho đến khi có ảnh; vẫn có nút dùng ảnh mẫu', async () => {
-    render(<App />);
+    render(<App judge />);
     const press = async (name: string | RegExp) => fireEvent.click((await screen.findAllByRole('button', { name }))[0]);
     await press(/^Giao đúng hàng/);
     await press('Xác nhận và gửi cho bên bán');
@@ -120,7 +120,7 @@ describe('bên mua khi bên bán quá hạn gửi hàng', () => {
   it('ở LOCKED chỉ hiện nút hủy và hoàn tiền sau khi quá hạn gửi', async () => {
     const press = async (name: string | RegExp) => fireEvent.click((await screen.findAllByRole('button', { name }))[0]);
     const tab = async (name: RegExp) => fireEvent.click(await screen.findByRole('tab', { name }));
-    render(<App />);
+    render(<App judge />);
     await press(/^Giao đúng hàng/);
     await press('Xác nhận và gửi cho bên bán');
     await tab(/Bên bán/); await press('Xác nhận');
@@ -129,6 +129,18 @@ describe('bên mua khi bên bán quá hạn gửi hàng', () => {
     expect(screen.queryByRole('button', { name: 'Hủy và hoàn tiền' })).toBeNull();
     for (let i = 0; i < 3; i++) await press(/Tua nhanh/);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Hủy và hoàn tiền' })).toBeTruthy());
+  });
+});
+
+describe('người dùng thường (không phải giám khảo)', () => {
+  it('không thấy công cụ giám khảo: tua nhanh, đặt lại, giờ mô phỏng', async () => {
+    render(<App judge={false} />);
+    await screen.findByText('Lập hợp đồng ký quỹ');
+    expect(screen.queryByText(/Tua nhanh/)).toBeNull();
+    expect(screen.queryByText('Đặt lại')).toBeNull();
+    expect(screen.queryByText(/Giờ mô phỏng/)).toBeNull();
+    expect(screen.getByText('Giao dịch mới')).toBeTruthy();
+    expect(screen.getByText(/VÍ DEMO/)).toBeTruthy();
   });
 });
 

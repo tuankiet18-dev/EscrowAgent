@@ -48,7 +48,13 @@ export function useDeal() {
     (async () => {
       try {
         const id = sessionStorage.getItem(DEAL_KEY);
-        if (id) accept(await api.getDeal(id));
+        if (id) {
+          accept(await api.getDeal(id));
+          // Vai chọn ở trang chủ ("Tôi là bên mua / bên bán"): dùng một lần khi vào /app
+          const picked = sessionStorage.getItem('dealmate-role');
+          if (picked === 'buyer' || picked === 'seller') setRole(picked);
+          sessionStorage.removeItem('dealmate-role');
+        }
       } catch {
         try { sessionStorage.removeItem(DEAL_KEY); } catch { /* bỏ qua */ }
       } finally {
