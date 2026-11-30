@@ -38,7 +38,8 @@ async function main() {
     const waybill = shipped.shipments[0].waybill;
     await request(path, undefined, 404, '');
     await request('/api/carrier/webhook', {waybill,status:'picked'}, 404, '');
-    for (const status of ['picked','delivering','delivered','delivered']) {
+    const carrierMilestones = ['picked', 'delivering', 'delivered'];
+    for (const status of [...carrierMilestones, 'delivered']) {
       const view = DealResponseSchema.parse((await request('/api/carrier/webhook', {waybill,status})).data);
       assert.equal(view.state, status === 'delivered' ? 'INSPECTION' : 'IN_TRANSIT');
       assert.deepEqual(view.balances, {buyer:35_000_000,escrow:15_000_000,seller:0});
@@ -56,7 +57,12 @@ async function main() {
     const final = DealResponseSchema.parse((await request(path)).data);
     assert.equal(final.state, 'RELEASED');
     assert.deepEqual(final.balances, {buyer:35_000_000,escrow:0,seller:15_000_000});
-    assert.deepEqual(final.shipments[0].history.map(entry => entry.status), ['created','picked','delivering','delivered']);
+    assert.deepEqual(final.shipments[0].history.map(entry => entry.status), ['created', ...carrierMilestones]);
+    assert.deepEqual(
+      final.events.filter(event => event.type === 'CARRIER').map(({ note, source }) => ({ note, source })),
+      carrierMilestones.map(note => ({ note, source: 'simulated' })),
+      'The deal timeline must preserve each carrier milestone and its source',
+    );
     for (const type of ['FUND','INSPECT_RESULT']) assert.equal(final.events.filter(e => e.type === type).length, 1);
     console.log('P1 RELEASED', final.balances, 'shipment history and event counts verified');
   } finally {

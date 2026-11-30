@@ -15,6 +15,7 @@ import { buildView, domainContext, type DealRow } from './view';
 interface DealPatch {
   shippedIds?: ItemIds | null;
   edit?: { termsVersion: number; terms: Term[]; price: number | null; deadline: number | null };
+  carrierAt?: number;
 }
 
 export class DealTransaction implements LockedPresetDeal {
@@ -46,7 +47,8 @@ export class DealTransaction implements LockedPresetDeal {
     }
     const funds = await balances(this.tx, this.dealId);
     const previous = this.state;
-    const result = transition(previous, event, domainContext(this.row, this.now, funds.buyer));
+    const occurredAt = event.type === 'CARRIER' ? patch.carrierAt ?? this.now : this.now;
+    const result = transition(previous, event, domainContext(this.row, occurredAt, funds.buyer));
     for (const effect of result.effects) {
       const key = event.type === 'TICK' ? 'tick:' + this.dealId + ':' + previous
         : (effect.op === 'LOCK' ? 'fund' : effect.op.toLowerCase()) + ':' + this.dealId;
@@ -67,7 +69,7 @@ export class DealTransaction implements LockedPresetDeal {
         edit ? edit.deadline : this.row.agreed_deadline]);
     const payload = event.type === 'CARRIER' ? { ...event, source: 'simulated' } : event;
     await this.tx.query('INSERT INTO events (deal_id,at,actor,type,payload) VALUES ($1,$2,$3,$4,$5)',
-      [this.dealId, this.now, event.actor, event.type, JSON.stringify(payload)]);
+      [this.dealId, occurredAt, event.actor, event.type, JSON.stringify(payload)]);
     this.row = rows[0];
   }
 

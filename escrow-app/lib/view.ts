@@ -34,13 +34,23 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
   const funds = await balances(tx, row.id);
   const ctx = domainContext(row, now, funds.buyer);
   const inspected = await inspection({ tx, dealId: row.id, terms: row.terms, shippedIds: row.shipped_ids });
-  const {rows: shipments} = await tx.query<Shipment>(`
+  const {rows: storedShipments} = await tx.query<Shipment>(`
     SELECT s.leg, s.waybill, s.carrier, s.status,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('status', e.status, 'at', e.at, 'source', e.source)
           ORDER BY e.id) FROM shipment_events e WHERE e.waybill=s.waybill), '[]'::jsonb) AS history
     FROM shipments s WHERE s.deal_id=$1 ORDER BY s.created_at, s.waybill`, [row.id]);
-  const {rows: events} = await tx.query<{at: number | string; actor: Actor; type: string; source?: string | null}>(`
-    SELECT at, actor, type, payload->>'source' AS source FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
+  const shipments = storedShipments.map(shipment => {
+    // Older webhook writes saved the failed attempt as the shipment's current status.
+    if (shipment.status !== 'failed') return shipment;
+    const progress = shipment.history.findLast(event => event.status !== 'failed');
+    return progress ? { ...shipment, status: progress.status } : shipment;
+  });
+  const {rows: events} = await tx.query<{
+    at: number | string; actor: Actor; type: string; source: string | null; note: string | null;
+  }>(`
+    SELECT at, actor, type, payload->>'source' AS source,
+      CASE WHEN type='CARRIER' THEN payload->>'status' END AS note
+    FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
   const warnings: string[] = [];
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
   if (ctx.inspect.idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
@@ -62,6 +72,6 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     deadlines: { ship: ctx.shipDeadline, delivery: ctx.deliveryDeadline, inspection: ctx.inspectionDeadline,
       dispute: ctx.disputeDeadline, offer: ctx.offerDeadline, return: ctx.returnDeadline, returnReceive: ctx.returnReceiveDeadline },
     gate: row.state === 'INSPECTION' ? { delivered: true, noDispute: true, noOpenIssue: !ctx.inspect.hasOpenIssue, noIdMismatch: !ctx.inspect.idMismatch } : null,
-    shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined })), clockNow: now,
+    shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined, note: e.note ?? undefined })), clockNow: now,
   });
 }

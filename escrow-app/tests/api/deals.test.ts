@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import * as database from '../../lib/db';
+import { DealResponseSchema } from '../../lib/api-types';
 import { p1Evidence } from '../../lib/presets/p1';
 import { POST as session } from '../../app/api/session/route';
 import { POST as create } from '../../app/api/deals/route';
@@ -86,4 +87,33 @@ it('uses five-digit waybills, scopes them to a session and ignores replayed pick
   const replay = await (await webhook(request(pickup,cookie))).json();
   expect(replay.state).toBe('IN_TRANSIT');
   expect(replay.shipments[0].history.map((e: {status: string}) => e.status)).toEqual(['created','picked']);
+});
+
+it('reloads the last shipment progress alongside failed attempts in the timeline', async () => {
+  const res = await create(request({preset:'p1',chat:''}));
+  const cookie = res.headers.get('set-cookie')!.split(';')[0];
+  const ctx = params((await res.json()).dealId);
+  for (const role of ['buyer','seller']) await confirm(request({role,termsVersion:1},cookie),ctx);
+  await fund(request({role:'buyer'},cookie),ctx);
+  const sent = DealResponseSchema.parse(await (await ship(request({role:'seller',usePreset:true},cookie),ctx)).json());
+  const waybill = sent.shipments[0].waybill;
+  const milestones = ['picked', 'delivering', 'failed', 'failed'];
+  for (const status of milestones) {
+    expect((await webhook(request({waybill,status},cookie))).status).toBe(200);
+  }
+  // Older webhook writes also saved the failed attempt as the shipment's current status.
+  await db.query("UPDATE shipments SET status='failed' WHERE waybill=$1", [waybill]);
+
+  const view = DealResponseSchema.parse(await (await get(request({},cookie),ctx)).json());
+  expect({
+    state: view.state,
+    status: view.shipments[0].status,
+    history: view.shipments[0].history.map(event => event.status),
+    timeline: view.events.filter(event => event.type === 'CARRIER').map(({ note, source }) => ({ note, source })),
+  }).toEqual({
+    state: 'IN_TRANSIT',
+    status: 'delivering',
+    history: ['created', ...milestones],
+    timeline: milestones.map(note => ({ note, source: 'simulated' })),
+  });
 });
