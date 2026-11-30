@@ -9,7 +9,7 @@ import { ErrorLine, WaitFor } from './Common';
 import { INSPECT_IMAGES_MAX } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
 import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
-import { PhotoPicker } from './PhotoPicker';
+import { PhotoPicker, useWorking } from './PhotoPicker';
 import type { Ctx } from './useDeal';
 
 // ---------- Bước 4: gửi hàng ----------
@@ -17,8 +17,20 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const [pack, setPack] = useState<File[]>([]);
   const [idPhoto, setIdPhoto] = useState<File[]>([]);
+  const [packing, onWorking] = useWorking();
   const [localErr, setLocalErr] = useState<string | null>(null);
-  if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Tiền đã được khóa. Đang chờ bên bán gửi hàng${v.deadlines.ship ? ` (hạn lấy hàng ${fmtTime(v.deadlines.ship)})` : ''}.`} />;
+  if (role !== 'seller') {
+    const late = v.deadlines.ship !== null && v.clockNow > v.deadlines.ship;
+    return (
+      <Card title="Chờ bên bán gửi hàng" icon={<Package className="size-5" />}>
+        <Notice tone="info">Tiền đã được khóa. Đang chờ bên bán gửi hàng{v.deadlines.ship ? ` (hạn ${fmtTime(v.deadlines.ship)})` : ''}.</Notice>
+        {late
+          ? <Button variant="danger" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.cancel(id, { role: 'buyer' }))}>Hủy và hoàn tiền</Button>
+          : <p className="text-sm text-slate-500">Nếu bên bán không gửi hàng đến hạn, bạn được hủy và hoàn tiền.</p>}
+        <ErrorLine ctx={ctx} />
+      </Card>
+    );
+  }
   const send = async () => {
     setLocalErr(null);
     if (!pack.length && !idPhoto.length) return ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }));
@@ -35,11 +47,11 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
         <div className="mt-1 text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã xác thực">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">
-        <PhotoPicker label="Ảnh gói hàng có mã xác thực" files={pack} onChange={setPack} disabled={ctx.busy} />
-        <PhotoPicker label="Ảnh mã định danh (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} />
+        <PhotoPicker label="Ảnh gói hàng có mã xác thực" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
+        <PhotoPicker label="Ảnh mã định danh (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
       </div>
       <p className="mb-4 text-xs text-slate-500">Không chọn ảnh nào thì dùng ảnh mẫu của kịch bản.</p>
-      <Button variant="primary" disabled={ctx.busy} onClick={send}>
+      <Button variant="primary" disabled={ctx.busy || packing} onClick={send}>
         <Truck className="size-4" />{pack.length ? 'Gửi hàng kèm ảnh' : 'Gửi hàng và tạo vận đơn'}
       </Button>
       {localErr ? <ErrorText>{localErr}</ErrorText> : null}
@@ -154,6 +166,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
   const [localErr, setLocalErr] = useState<string | null>(null);
   const [photos, setPhotos] = useState<File[]>([]);
   const [unbox, setUnbox] = useState<File[]>([]);
+  const [packing, onWorking] = useWorking();
   if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Hàng đã giao. Bên mua đang kiểm, còn ${fmtLeft(v.deadlines.inspection, v.clockNow)}.`} />;
 
   const results = v.results ?? [];
@@ -183,11 +196,11 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
         <>
           <div className="mb-4 grid gap-5 sm:grid-cols-2">
             <PhotoPicker label="Ảnh Cài đặt → Pin, Giới thiệu" hint={`Tối đa ${INSPECT_IMAGES_MAX} ảnh.`} files={photos} onChange={setPhotos}
-              multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} />
-            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của bên bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} />
+              multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} onWorking={onWorking} />
+            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của bên bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" disabled={ctx.busy || !photos.length} onClick={() => {
+            <Button variant="primary" disabled={ctx.busy || packing || !photos.length} onClick={() => {
               const sizeError = checkSizes([...photos, ...unbox]);
               if (sizeError) return setLocalErr(sizeError);
               setLocalErr(null);
@@ -338,7 +351,8 @@ export function ReturningCard({ ctx }: { ctx: Ctx }) {
       </Card>
     );
   }
-  const sp: Shipment | undefined = v.shipments.find(s => s.leg === 'return');
+  const returns = v.shipments.filter(s => s.leg === 'return');
+  const sp: Shipment | undefined = returns.find(s => ['created', 'picked', 'delivering'].includes(s.status)) ?? returns[returns.length - 1];
   if (role === 'buyer') {
     return (
       <Card title={v.state === 'RETURN_SHIPPED' ? 'Chờ lấy hàng trả' : 'Hàng trả đang trên đường'} icon={<Truck className="size-5" />}>
@@ -358,6 +372,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
   const [damaged, setDamaged] = useState<boolean | null>(null);
   const [matchChoice, setMatchChoice] = useState<boolean | null>(null);
   const [retPhoto, setRetPhoto] = useState<File[]>([]);
+  const [packing, onWorking] = useWorking();
   const [note, setNote] = useState('');
   const [localErr, setLocalErr] = useState<string | null>(null);
   if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Hàng trả đã tới bên bán. Bên bán có ${fmtLeft(v.deadlines.returnReceive, v.clockNow)} để xác nhận; quá hạn thì hoàn tiền cho bên mua.`} />;
@@ -379,9 +394,9 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
         <div className="mb-2 text-sm font-semibold text-slate-900">1. Mã định danh</div>
         {id === null ? (
           <div className="space-y-3">
-            <PhotoPicker label="Ảnh mã định danh của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} />
+            <PhotoPicker label="Ảnh mã định danh của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} onWorking={onWorking} />
             <div className="flex flex-wrap gap-2">
-              <Button disabled={ctx.busy || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh để AI đọc</Button>
+              <Button disabled={ctx.busy || packing || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh để AI đọc</Button>
               <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button>
             </div>
           </div>

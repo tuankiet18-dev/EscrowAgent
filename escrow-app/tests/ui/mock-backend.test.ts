@@ -102,3 +102,30 @@ describe('MockBackend dùng máy trạng thái thật', () => {
     expect(() => m.createDeal({ chat: '' })).toThrow(/dán đoạn chat/);
   });
 });
+
+describe('đồng bộ với máy chủ thật', () => {
+  it('P3 dùng đúng sản phẩm E10: iPhone 13 128GB, 6 triệu', () => {
+    const v = mk().createDeal({ chat: '', preset: 'p3' });
+    expect(v.product).toBe('iPhone 13 128GB');
+    expect(v.price).toBe(6_000_000);
+    expect(v.terms.map(t => t.key)).toEqual(['model', 'dung_luong']);
+  });
+
+  it('hai chuyến trả có mã vận đơn khác nhau, mốc của chuyến mới không ghi vào chuyến cũ', () => {
+    const m = mk();
+    const id = toLocked(m, 'p2');
+    let v = m.ship(id, { role: 'seller', usePreset: true });
+    const out = v.shipments[0].waybill;
+    for (const status of ['picked', 'delivering', 'delivered'] as const) v = m.carrierWebhook({ waybill: out, status });
+    v = m.evidence(id, { role: 'buyer', usePreset: true });
+    for (const key of v.needsBuyer ?? []) m.answer(id, { role: 'buyer', key, verdict: 'pass' });
+    v = m.inspect(id, { role: 'buyer', buyerAccepts: false });
+    expect(v.state).toBe('DISPUTED');
+    v = m.respond(id, { role: 'seller', kind: 'refund' });
+    v = m.returnShip(id, { role: 'buyer' });
+    const first = v.shipments.find(s => s.leg === 'return')!;
+    expect(first.waybill).not.toBe(out);
+    expect(v.shipments.map(s => s.waybill)).toEqual([...new Set(v.shipments.map(s => s.waybill))]);
+  });
+});
+

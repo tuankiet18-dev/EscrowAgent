@@ -70,18 +70,15 @@ export const MOCK_PRESETS: Record<PresetId, MockPreset> = {
   },
   p3: {
     id: 'p3', title: 'Bên bán từ chối ký quỹ',
-    chat: `Mua: Bạn ơi Galaxy S22 128GB còn không?
-Bán: Còn, 9 triệu nha.
-Mua: Mình dùng app giữ tiền hộ nhé, nhận hàng xong mới nhả tiền.
-Bán: Thôi không dùng trung gian đâu, ck trước đi mình ship liền.
-Mua: Bạn cho mình thử qua giữ hộ nhé, an toàn cho cả hai.
-Bán: Không, ck trước hoặc thôi.`,
-    product: 'Samsung Galaxy S22 128GB', price: 9_000_000, deposit: null, deliveryDays: null,
+    chat: `Mua: bạn ơi mình đặt cọc qua ví ký quỹ để an toàn nha
+Bán: ôi mất công lắm, chuyển khoản thẳng luôn cho nhanh, người ta đang hỏi nhiều đó
+Mua: mình muốn dùng ký quỹ, iphone 13 128GB 6tr nha
+Bán: không dùng thì thôi, 5 phút nữa bán cho người khác`,
+    product: 'iPhone 13 128GB', price: 6_000_000, deposit: null, deliveryDays: null,
     secretCode: '4821', refusedEscrow: true,
     terms: [
-      { key: 'model', value: 'Samsung Galaxy S22', tier: 1 },
+      { key: 'model', value: 'iPhone 13', tier: 1 },
       { key: 'dung_luong', value: '128GB', tier: 1 },
-      { key: 'pin_toi_thieu_pct', value: '85', tier: 1 },
     ],
     missingInfo: [],
     warnings: ['Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ.'],
