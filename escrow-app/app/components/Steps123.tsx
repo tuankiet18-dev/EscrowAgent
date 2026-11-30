@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Banknote, CheckCircle2, FileCheck2, PackageX, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { APP_SUBTITLE } from '../../lib/config';
 import type { PresetId } from '../../lib/api-types';
@@ -7,6 +8,8 @@ import { TERM_LABEL, TEXT, TIER_BADGE, money } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { Badge, Button, Card, ErrorText, Notice, Row, cx, inputCls } from './ui';
 import type { Ctx } from './useDeal';
+
+const Vault3D = dynamic(() => import('./Vault3D'), { ssr: false });
 
 const PRESETS: { id: PresetId; label: string; desc: string; icon: typeof ShieldCheck; tone: string }[] = [
   { id: 'p1', label: 'Giao đúng hàng', desc: 'Máy đúng cam kết, tiền được nhả cho bên bán', icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-50' },
@@ -20,15 +23,25 @@ export function StartCard({ busy, error, onStart }: {
 }) {
   const [chat, setChat] = useState('');
   return (
-    <section className="overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-slate-200/80">
-      <div className="bg-gradient-to-br from-brand-700 via-brand-600 to-sky-500 px-6 py-8 text-white sm:px-8 sm:py-10">
-        <h1 className="max-w-xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{TEXT.startTitle}</h1>
-        <p className="mt-2 max-w-xl text-[15px] text-blue-50/90">{APP_SUBTITLE}</p>
-        <ul className="mt-5 flex flex-wrap gap-2 text-xs font-medium">
-          {['AI đọc chat và ảnh', 'Tiền giữ hộ đến khi đủ điều kiện', 'Hệ thống so sánh, không phải AI'].map(t => (
-            <li key={t} className="rounded-full bg-white/15 px-3 py-1 ring-1 ring-white/25 backdrop-blur">{t}</li>
-          ))}
-        </ul>
+    <section className="anim-rise overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-slate-200/70">
+      <div className="relative overflow-hidden bg-gradient-to-br from-ink-950 via-ink-900 to-ink-800 text-white">
+        <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-brand-500/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-28 right-10 size-72 rounded-full bg-vault-500/20 blur-3xl" />
+        <div className="relative grid items-center gap-2 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="stagger px-6 pb-2 pt-8 sm:px-8 sm:py-12">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-vault-400 ring-1 ring-white/15">
+              <span className="size-1.5 rounded-full bg-vault-400" />Ký quỹ cho mua bán trên chat
+            </span>
+            <h1 className="mt-4 max-w-xl text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">{TEXT.startTitle}</h1>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-slate-300">{APP_SUBTITLE}</p>
+            <ul className="mt-5 flex flex-wrap gap-2 text-xs font-medium">
+              {['AI đọc chat và ảnh', 'Tiền giữ hộ đến khi đủ điều kiện', 'Hệ thống so sánh, không phải AI'].map(t => (
+                <li key={t} className="rounded-full bg-white/10 px-3 py-1 text-slate-100 ring-1 ring-white/20 backdrop-blur">{t}</li>
+              ))}
+            </ul>
+          </div>
+          <Vault3D className="h-56 w-full sm:h-72" />
+        </div>
       </div>
       <div className="space-y-6 p-6 sm:p-8">
         <div>
@@ -54,7 +67,7 @@ export function StartCard({ busy, error, onStart }: {
           <div className="mt-1 text-right text-xs text-slate-400">{chat.length} / 6.000</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" disabled={busy} onClick={() => onStart({ chat })} className="px-5">
+          <Button variant="coral" disabled={busy} onClick={() => onStart({ chat })} className="px-5">
             <Sparkles className="size-4" />Lập hợp đồng ký quỹ
           </Button>
           {busy ? <span className="text-sm text-slate-500">AI đang đọc đoạn chat…</span> : null}

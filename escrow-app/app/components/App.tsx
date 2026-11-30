@@ -45,7 +45,7 @@ export default function App() {
       <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 text-white shadow-sm"><ShieldCheck className="size-6" /></span>
+            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-vault-500 text-white shadow-[0_6px_16px_-6px_rgb(16_185_129/0.7)]"><ShieldCheck className="size-6" /></span>
             <div className="leading-tight">
               <div className="text-lg font-bold tracking-tight text-slate-900">{APP_NAME}</div>
               <div className="hidden text-xs text-slate-500 sm:block">{APP_SUBTITLE}</div>
@@ -73,14 +73,14 @@ export default function App() {
         <StepperBar current={stepOf(v)} />
         {!ready ? <div className="py-16 text-center text-slate-500">Đang tải…</div> : null}
         {ready ? (
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className={cx('grid items-start gap-5', v && 'lg:grid-cols-[minmax(0,1fr)_22rem]')}>
             <main aria-busy={d.busy} className="min-w-0 space-y-4">
               {!v || !ctx ? (
                 <>
                   <Notice tone="info">{TEXT.handoffHint}</Notice>
                   <StartCard busy={d.busy} error={d.error} onStart={d.start} />
                 </>
-              ) : <Screen ctx={ctx} onNew={d.reset} />}
+              ) : <div key={v.state + ':' + d.role} className="anim-fade"><Screen ctx={ctx} onNew={d.reset} /></div>}
             </main>
             {v ? <Aside v={v} /> : null}
           </div>

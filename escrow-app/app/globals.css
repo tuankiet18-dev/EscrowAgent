@@ -1,17 +1,92 @@
 @import 'tailwindcss';
 
+/*
+ * Hệ thiết kế DealMate. Bảng màu riêng (không dùng màu nhận diện của MoMo, GHN, GHTK):
+ *  ink     xanh mực: nền khối két, chữ đậm
+ *  brand   xanh điện: thao tác chính, tiền đang chạy
+ *  vault   ngọc lục bảo: tiền đã được giữ hộ
+ *  coral   hồng san hô: điểm nhấn ấm (nút hero, con dấu), khác hẳn hồng MoMo
+ *  amber   mọi thứ mô phỏng (Ví Demo, vận chuyển)
+ */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
-  --color-brand-50: #eff5ff;
+  --font-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --color-brand-50: #eef4ff;
   --color-brand-100: #dbe7ff;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --color-brand-900: #172554;
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-900: #0b1b2e;
+  --color-ink-800: #12304f;
+  --color-ink-900: #0b1b2e;
+  --color-ink-950: #060f1a;
+  --color-vault-400: #34d399;
+  --color-vault-500: #10b981;
+  --color-vault-600: #059669;
+  --color-coral-400: #fb7185;
+  --color-coral-500: #f43f5e;
+  --color-coral-600: #e11d48;
+  --shadow-soft: 0 1px 2px rgb(11 27 46 / 0.04), 0 10px 30px -14px rgb(11 27 46 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(52 211 153 / 0.35), 0 10px 40px -8px rgb(16 185 129 / 0.45);
 }
 
 html { color-scheme: light; }
-body { background: #f4f6fb; color: #0f172a; -webkit-font-smoothing: antialiased; }
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgb(37 99 235 / 0.08), transparent 60%),
+    radial-gradient(900px 480px at -10% 0%, rgb(16 185 129 / 0.07), transparent 55%),
+    #f5f7fb;
+  background-attachment: fixed;
+  color: #0b1b2e;
+  -webkit-font-smoothing: antialiased;
+}
 button, [role='tab'] { cursor: pointer; }
 button:disabled { cursor: progress; }
 :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---------- Chuyển động ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes stamp {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(0.94) rotate(-9deg); opacity: 1; }
+  70% { transform: scale(1.03) rotate(-8deg); }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+@keyframes shake { 0%, 100% { transform: translate(0); } 25% { transform: translate(-2px, 1px); } 60% { transform: translate(2px, -1px); } }
+@keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
+@keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.45); } 100% { box-shadow: 0 0 0 10px rgb(37 99 235 / 0); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.anim-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-fade { animation: fade 0.35s ease-out both; }
+.anim-pop { animation: pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-stamp { animation: stamp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both; }
+.anim-shake { animation: shake 0.3s ease-in-out 0.75s 1; }
+.anim-drift { animation: drift 5s ease-in-out infinite; }
+.anim-ring { animation: ring-pulse 1.6s ease-out infinite; }
+.flow-line { stroke-dasharray: 6 6; animation: flow 0.9s linear infinite; }
+.stagger > * { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.14s; }
+.stagger > *:nth-child(4) { animation-delay: 0.21s; }
+
+/* Ánh sáng quét qua nút chính */
+.btn-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.btn-sheen::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: translateX(-120%);
+}
+.btn-sheen:hover:not(:disabled)::after { animation: sheen 0.9s ease-out; }
+
+/* Người dùng tắt chuyển động: mọi hiệu ứng về trạng thái cuối, không lặp */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+    transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+  }
+}

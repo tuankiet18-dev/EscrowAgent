@@ -4,9 +4,10 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'coral';
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-900',
+  primary: 'btn-sheen bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[0_6px_16px_-6px_rgb(37_99_235/0.7)] hover:from-brand-600 hover:to-brand-700 hover:shadow-[0_10px_22px_-8px_rgb(37_99_235/0.8)] active:translate-y-px',
+  coral: 'btn-sheen bg-gradient-to-b from-coral-400 to-coral-500 text-white shadow-[0_8px_20px_-8px_rgb(244_63_94/0.8)] hover:from-coral-500 hover:to-coral-600 active:translate-y-px',
   secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50',
   danger: 'bg-white text-rose-700 ring-1 ring-rose-300 hover:bg-rose-50',
   ghost: 'text-slate-600 hover:bg-slate-100',
@@ -18,7 +19,7 @@ export function Button({ variant = 'secondary', className, ...p }: ButtonHTMLAtt
       type="button"
       {...p}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition',
+        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200',
         'disabled:cursor-progress disabled:opacity-50', VARIANT[variant], className,
       )}
     />
@@ -29,12 +30,12 @@ export function Card({ title, sub, icon, children, className }: {
   title?: string; sub?: string; icon?: ReactNode; children?: ReactNode; className?: string;
 }) {
   return (
-    <section className={cx('rounded-2xl bg-white p-5 shadow-soft ring-1 ring-slate-200/80 sm:p-6', className)}>
+    <section className={cx('anim-rise rounded-2xl bg-white/95 p-5 shadow-soft ring-1 ring-slate-200/70 backdrop-blur sm:p-6', className)}>
       {title ? (
         <header className="mb-4 flex items-start gap-3">
-          {icon ? <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">{icon}</span> : null}
+          {icon ? <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-50 to-white text-brand-600 ring-1 ring-brand-100">{icon}</span> : null}
           <div>
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900">{title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-ink-900">{title}</h2>
             {sub ? <p className="mt-0.5 text-sm leading-relaxed text-slate-500">{sub}</p> : null}
           </div>
         </header>
