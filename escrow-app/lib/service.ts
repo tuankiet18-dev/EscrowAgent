@@ -18,6 +18,11 @@ interface DealPatch {
   carrierAt?: number;
 }
 
+interface ReturnPickup {
+  waybill: string;
+  at?: number;
+}
+
 export class DealTransaction implements LockedPresetDeal {
   constructor(readonly tx: LedgerTransaction, private row: DealRow, readonly now: number,
     private readonly observedState: DealState) {}
@@ -73,7 +78,18 @@ export class DealTransaction implements LockedPresetDeal {
     this.row = rows[0];
   }
 
-  async settleDue() {
+  async settleDue(pickup?: ReturnPickup) {
+    if (pickup && this.state === 'RETURN_SHIPPED' && this.row.return_deadline !== null) {
+      const deadline = Number(this.row.return_deadline);
+      const pickedAt = pickup.at ?? this.now;
+      if (pickedAt <= deadline && deadline <= this.now) {
+        // A valid pickup on the waiting waybill takes precedence over its uncommitted timeout.
+        const { rows } = await this.tx.query(
+          `SELECT 1 FROM shipments WHERE deal_id=$1 AND waybill=$2 AND leg='return'
+           AND status='created' AND created_at <= $3`, [this.dealId, pickup.waybill, pickedAt]);
+        if (rows.length) return false;
+      }
+    }
     let changed = false;
     while (!FINAL_STATES.some(state => state === this.state)) {
       try {
@@ -115,11 +131,12 @@ async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, of
   return new DealTransaction(tx, rows[0], Date.now() + offset, rows[0].observed_state);
 }
 
-export async function withDeal<T>(db: Db, sessionId: string, id: string, work: (deal: DealTransaction) => Promise<T>) {
+export async function withDeal<T>(db: Db, sessionId: string, id: string,
+    work: (deal: DealTransaction) => Promise<T>, pickup?: ReturnPickup) {
   const result = await db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId);
     const deal = await lockDeal(tx, sessionId, id, offset);
-    if (!(await deal.settleDue())) return { value: await work(deal) };
+    if (!(await deal.settleDue(pickup))) return { value: await work(deal) };
     // Preserve already-due settlement if the requested action is no longer legal.
     await tx.query('SAVEPOINT requested_action');
     try {

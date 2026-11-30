@@ -9,6 +9,7 @@ export async function applyCarrierEvent(db: Db, sessionId: string, waybill: stri
     [waybill, sessionId]);
   const shipment = found.rows[0];
   if (!shipment) throw notFound();
+  const returnPickup = shipment.leg === 'return' && status === 'picked' ? { waybill, at } : undefined;
   return withDeal(db, sessionId, shipment.deal_id, async deal => {
     const repeatable = status === 'delivering' || status === 'failed';
     const keyPrefix = `carrier:${waybill}:`;
@@ -45,5 +46,5 @@ export async function applyCarrierEvent(db: Db, sessionId: string, waybill: stri
     // A late delivery can start a review window that has already elapsed.
     if (status === 'delivered' && occurredAt < deal.now) await deal.settleDue();
     return deal.view();
-  });
+  }, returnPickup);
 }
