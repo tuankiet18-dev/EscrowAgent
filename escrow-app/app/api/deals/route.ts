@@ -1,41 +1,22 @@
-import { extractTerms } from '../../../lib/ai/extract';
-import { maskPii } from '../../../lib/ai/mask';
-import { requireLiveAi, reserveAiCalls } from '../../../lib/ai/quota';
 import { Bodies } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { openDb } from '../../../lib/db';
-import { HttpError, errorResponse, invalid, readBody } from '../../../lib/http';
-import { createDeal, createPresetDeal } from '../../../lib/service';
-import { attachSession, sessionCookieId, sessionResponse, startSession } from '../../../lib/session';
-
-export const maxDuration = 60;
+import { HttpError, errorResponse, readBody } from '../../../lib/http';
+import { createPresetDeal } from '../../../lib/service';
+import { sessionCookieId, sessionResponse, startSession } from '../../../lib/session';
 
 export async function POST(request: Request) {
-  let activeSession: string | undefined;
   try {
-    const { chat, chatDate, preset } = await readBody(request, Bodies.createDeal);
+    const { chat, preset } = await readBody(request, Bodies.createDeal);
     if (chat.length > CHAT_MAX_CHARS) {
       throw new HttpError(400, 'ChatTooLong', `Đoạn chat dài quá ${CHAT_MAX_CHARS.toLocaleString('vi-VN')} ký tự. Hãy giữ lại phần trao đổi về hàng và giá.`);
     }
     if (!preset) {
       if (!chat.trim()) throw new HttpError(400, 'EmptyChat', 'Hãy dán đoạn chat mua bán, hoặc chọn một kịch bản mẫu.');
-      if (chatDate && (!/^\d{4}-\d{2}-\d{2}$/.test(chatDate) || !Number.isFinite(Date.parse(chatDate)) ||
-          new Date(chatDate).toISOString().slice(0, 10) !== chatDate)) throw invalid();
-      requireLiveAi();
+      throw new HttpError(503, 'AiUnavailable', 'AI đang bận. Bạn có thể thử lại sau ít phút, hoặc chọn kịch bản mẫu để xem toàn bộ luồng.');
     }
     const db = openDb();
-    const { sessionId, clockNow } = await startSession(db, sessionCookieId(request));
-    activeSession = sessionId;
-    if (preset) return sessionResponse(await createPresetDeal(db, sessionId, preset), sessionId, 201);
-    const date = chatDate || new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).format(clockNow);
-    await reserveAiCalls(db, request, sessionId, 2);
-    const maskedChat = maskPii(chat);
-    const extract = await extractTerms(chat, date, () => reserveAiCalls(db, request, sessionId, 1));
-    return sessionResponse(await createDeal(db, sessionId, {extract, maskedChat}), sessionId, 201);
-  } catch (error) {
-    const response = errorResponse(error);
-    return activeSession ? attachSession(response, activeSession) : response;
-  }
+    const { sessionId } = await startSession(db, sessionCookieId(request));
+    return sessionResponse(await createPresetDeal(db, sessionId, preset), sessionId, 201);
+  } catch (error) { return errorResponse(error); }
 }
