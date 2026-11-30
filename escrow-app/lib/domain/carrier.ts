@@ -1,7 +1,7 @@
 import type { Db } from '../db';
 import { invalid, notFound } from '../http';
 import { withDeal } from '../service';
-import type { CarrierStatus } from './types';
+import { DomainError, type CarrierStatus, type ShipStatus } from './types';
 
 export async function applyCarrierEvent(db: Db, sessionId: string, waybill: string, status: CarrierStatus, at?: number) {
   const found = await db.query<{ deal_id: string; leg: 'out' | 'return' }>(
@@ -17,13 +17,19 @@ export async function applyCarrierEvent(db: Db, sessionId: string, waybill: stri
       const existing = await deal.tx.query('SELECT id FROM shipment_events WHERE idem_key=$1', [idemKey]);
       if (existing.rows.length) return deal.view();
     }
+    const { rows: [milestones] } = await deal.tx.query<{
+      status: ShipStatus; created_at: number | string; picked_at: number | string | null;
+    }>(
+      `SELECT s.status, s.created_at, pickup.at AS picked_at FROM shipments s
+       LEFT JOIN shipment_events pickup ON pickup.idem_key=$2 WHERE s.waybill=$1`,
+      [waybill, keyPrefix + 'picked']);
+    if (!milestones) throw notFound();
+    // Arbitration can start a new return leg. A completed waybill cannot move that leg.
+    if (['lost', 'damaged', 'returned_to_sender', 'delivered'].includes(milestones.status)) {
+      throw new DomainError('IllegalTransition');
+    }
     if (at !== undefined) {
       if (at > deal.now) throw invalid();
-      const { rows: [milestones] } = await deal.tx.query<{ created_at: number | string; picked_at: number | string | null }>(
-        `SELECT s.created_at, pickup.at AS picked_at FROM shipments s
-         LEFT JOIN shipment_events pickup ON pickup.idem_key=$2 WHERE s.waybill=$1`,
-        [waybill, keyPrefix + 'picked']);
-      if (!milestones) throw notFound();
       // Delivery attempts may reach the webhook out of order after pickup.
       const earliest = Math.max(Number(milestones.created_at), Number(milestones.picked_at ?? milestones.created_at));
       if (at < earliest) throw invalid();

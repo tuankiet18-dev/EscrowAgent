@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { InvalidSettlementAmount } from './domain/machine';
 import { DomainError, type ErrorCode } from './domain/types';
 
 export class HttpError extends Error {
@@ -19,7 +20,7 @@ const domainErrors: Record<ErrorCode, [number, string]> = {
 export function errorResponse(error: unknown) {
   if (error instanceof DomainError) {
     const [status, message] = domainErrors[error.code];
-    return Response.json({ error: error.code, message }, { status });
+    return Response.json({ error: error.code, message }, { status: error instanceof InvalidSettlementAmount ? 400 : status });
   }
   if (error instanceof HttpError) return Response.json({ error: error.code, message: error.message }, { status: error.status });
   return Response.json({ error: 'InternalError', message: 'Không thể xử lý giao dịch. Vui lòng thử lại.' }, { status: 500 });

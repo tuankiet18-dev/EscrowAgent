@@ -71,7 +71,17 @@ export function transition(state: DealState, ev: DealEvent, ctx: DealCtx): Trans
       [{ op: 'LOCK', amount: ctx.price }]);
   }
   if (state === 'LOCKED' && ev.type === 'SHIP_EVIDENCE') return move('SHIPPED', { goodsWith: 'seller' });
+  if (state === 'IN_TRANSIT' && ev.type === 'NOT_RECEIVED') {
+    requireDue(ctx.deliveryDeadline);
+    return move('ARBITER');
+  }
   if (ev.type === 'CARRIER' && ev.leg === 'out') {
+    if (state === 'SHIPPED' || state === 'IN_TRANSIT') {
+      if (ev.status === 'lost' || ev.status === 'damaged') return move('ARBITER');
+      if (ev.status === 'returned_to_sender') {
+        return move('REFUNDED', { goodsWith: 'seller' }, [{ op: 'REFUND', amount: ctx.price }]);
+      }
+    }
     if (state === 'SHIPPED' && ev.status === 'picked') {
       return move('IN_TRANSIT', { goodsWith: 'carrier', deliveryDeadline: ctx.now + NOT_RECEIVED_AFTER_MS });
     }
@@ -98,6 +108,8 @@ export function transition(state: DealState, ev: DealEvent, ctx: DealCtx): Trans
   }
   if (state === 'RETURNING' && ev.type === 'RETURN_SHIP') return move('RETURN_SHIPPED');
   if (ev.type === 'CARRIER' && ev.leg === 'return') {
+    if ((state === 'RETURN_SHIPPED' || state === 'RETURN_IN_TRANSIT') &&
+        (ev.status === 'lost' || ev.status === 'damaged')) return move('ARBITER');
     if (state === 'RETURN_SHIPPED' && ev.status === 'picked') {
       return move('RETURN_IN_TRANSIT', { goodsWith: 'carrier' });
     }
@@ -153,6 +165,10 @@ function validatePrice(amount: number) {
   if (!Number.isSafeInteger(amount) || amount < PRICE_MIN || amount > PRICE_MAX) throw new DomainError('InvalidAmount');
 }
 
+export class InvalidSettlementAmount extends DomainError {
+  constructor() { super('InvalidAmount'); }
+}
+
 function validatePartialAmount(amount: number | null, price: number): asserts amount is number {
-  if (amount === null || !Number.isSafeInteger(amount) || amount <= 0 || amount >= price) throw new DomainError('InvalidAmount');
+  if (amount === null || !Number.isSafeInteger(amount) || amount <= 0 || amount >= price) throw new InvalidSettlementAmount();
 }

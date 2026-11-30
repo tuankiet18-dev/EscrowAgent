@@ -203,3 +203,31 @@ describe('disputes and returns', () => {
       .toThrow('Forbidden');
   });
 });
+
+describe('carrier incidents', () => {
+  it.each(['lost', 'damaged'] as const)('sends %s to arbitration on either leg without moving money', status => {
+    for (const state of ['SHIPPED', 'IN_TRANSIT', 'RETURN_SHIPPED', 'RETURN_IN_TRANSIT'] as const) {
+      const leg = state.startsWith('RETURN') ? 'return' : 'out';
+      expect(transition(state, { type: 'CARRIER', actor: 'carrier', leg, status }, context()))
+        .toMatchObject({ next: 'ARBITER', effects: [] });
+    }
+  });
+
+  it('refunds only an outbound shipment returned to its sender', () => {
+    const event = {type:'CARRIER', actor:'carrier', leg:'out', status:'returned_to_sender'} as const;
+    for (const state of ['SHIPPED', 'IN_TRANSIT'] as const) {
+      expect(transition(state, event, context())).toMatchObject({
+        next:'REFUNDED', ctx:{goodsWith:'seller'}, effects:[{op:'REFUND',amount:15_000_000}],
+      });
+    }
+    expect(() => transition('RETURN_IN_TRANSIT', {...event, leg:'return'}, context())).toThrow('IllegalTransition');
+  });
+
+  it('lets the buyer report non-delivery at the deadline only by an explicit action', () => {
+    const ctx = context();
+    const event = {type:'NOT_RECEIVED',actor:'buyer'} as const;
+    expect(() => transition('IN_TRANSIT', event, {...ctx,deliveryDeadline:ctx.now+1})).toThrow('NotYet');
+    expect(transition('IN_TRANSIT', event, {...ctx,deliveryDeadline:ctx.now}))
+      .toMatchObject({next:'ARBITER',effects:[]});
+  });
+});

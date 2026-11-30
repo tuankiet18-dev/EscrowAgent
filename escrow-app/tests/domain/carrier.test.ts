@@ -35,7 +35,7 @@ async function outboundShipment() {
   await act(db, sessionId, dealId, { type: 'FUND', actor: 'buyer' });
   const waybill = await withDeal(db, sessionId, dealId, async deal => {
     await deal.act({ type: 'SHIP_EVIDENCE', actor: 'seller' });
-    return deal.createOutboundShipment();
+    return deal.createShipment('out');
   });
   return { dealId, price, waybill };
 }

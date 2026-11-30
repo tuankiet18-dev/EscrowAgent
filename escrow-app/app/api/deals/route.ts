@@ -13,9 +13,8 @@ export async function POST(request: Request) {
       if (chat.length > CHAT_MAX_CHARS) throw new HttpError(400, 'ChatTooLong', 'Đoạn chat quá dài.');
       throw new HttpError(503, 'AiUnavailable', 'AI đang bận. Bạn có thể thử lại sau ít phút, hoặc chọn kịch bản mẫu để xem toàn bộ luồng.');
     }
-    if (preset !== 'p1') throw new HttpError(503, 'PresetUnavailable', 'Kịch bản này chưa sẵn sàng. Hãy chọn kịch bản giao đúng hàng.');
     const db = openDb();
     const { sessionId } = await startSession(db, sessionCookieId(request));
-    return sessionResponse(await createPresetDeal(db, sessionId), sessionId, 201);
+    return sessionResponse(await createPresetDeal(db, sessionId, preset), sessionId, 201);
   } catch (error) { return errorResponse(error); }
 }
