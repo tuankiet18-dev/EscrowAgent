@@ -48,3 +48,41 @@ describe('giao diện chạy trên MockBackend', () => {
     expect(screen.getByText('Bảng cam kết')).toBeTruthy();
   });
 });
+
+describe('P2 qua giao diện: nhánh tranh chấp, trả hàng, hoàn tiền', () => {
+  const press = async (name: string | RegExp, nth = 0) => {
+    const list = await screen.findAllByRole('button', { name });
+    fireEvent.click(list[nth]);
+  };
+  const tab = async (name: RegExp) => fireEvent.click(await screen.findByRole('tab', { name }));
+
+  it('đi hết từ chọn kịch bản đến Đã hoàn tiền cho bên mua, ví mua về 50 triệu', async () => {
+    render(<App />);
+    await press(/^Giao sai pin/);
+    await press('Xác nhận và gửi cho bên bán');
+    await tab(/Bên bán/); await press('Xác nhận');
+    await tab(/Bên mua/); await press(/Khóa/);
+    await tab(/Bên bán/); await press('Gửi hàng và tạo vận đơn');
+    await waitFor(() => expect(screen.getByRole('tab', { name: /Vận chuyển/ })).toBeTruthy());
+    await tab(/Vận chuyển/); await press(/Giao nhanh/);
+    await screen.findByText('Kiểm hàng');
+    await tab(/Bên mua/); await press('Dùng ảnh mẫu');
+    expect((await screen.findAllByText(/Không đạt/, { selector: 'span' })).length).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < 2; i++) {
+      const before = screen.queryAllByRole('button', { name: 'Đạt' }).length;
+      await press('Đạt');
+      await waitFor(() => expect(screen.queryAllByRole('button', { name: 'Đạt' }).length).toBeLessThan(before));
+    }
+    await press('Mở tranh chấp');
+    await tab(/Bên bán/); await press('Nhận lại hàng và hoàn tiền');
+    await tab(/Bên mua/); await press('Tạo vận đơn trả');
+    await tab(/Vận chuyển/); await press(/Giao nhanh/);
+    // Lỗi từng gặp: nút đọc ảnh mã định danh không hiện vì idCheck là undefined thay vì null
+    await press(/Dùng ảnh mẫu \(đọc mã định danh\)/);
+    await screen.findByText('Đúng mã định danh');
+    fireEvent.click(screen.getByLabelText('Đúng như lúc gửi'));
+    await press('Xác nhận');
+    await screen.findByText('Đã hoàn tiền cho bên mua');
+    expect(screen.getAllByText('50.000.000đ').length).toBeGreaterThan(0);
+  });
+});
