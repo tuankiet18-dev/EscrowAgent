@@ -8,6 +8,7 @@ import { ROLE_OF } from './domain/roles';
 import { DomainError, type DealCtx, type DealEvent, type DealState, type ExtractResult, type ItemIds, type Term } from './domain/types';
 import { HttpError, notFound } from './http';
 import type { LockedPresetDeal, PresetRunner } from './preset-actions/contract';
+import { inspection } from './preset-actions/evidence';
 import { finishUpload, uploadLease } from './preset-actions/upload-lease';
 import { presets } from './presets';
 import { ownedSession, sessionOffset } from './session';
@@ -61,6 +62,10 @@ export class DealTransaction implements LockedPresetDeal {
       if (pending) {
         await this.holdInspectionOpen();
         await finishUpload(this, pending.token);
+      }
+      // Older inspections cached the identity gate before all retakes were considered.
+      if (this.shippedIds && !this.row.inspect_flags.idMismatch && (await inspection(this)).flags.idMismatch) {
+        await this.saveInspection({ ...this.row.inspect_flags, idMismatch: true });
       }
     }
     const funds = await balances(this.tx, this.dealId);
@@ -182,9 +187,9 @@ export function createPresetDeal(db: Db, sessionId: string, presetId: PresetId =
   return createDeal(db, sessionId, { preset: presetId });
 }
 
-export function createDeal(db: Db, sessionId: string, input: {preset: PresetId} | {extract: ExtractResult; maskedChat: string}) {
+export function createDeal(db: Db, sessionId: string, input: {preset: PresetId} | {extract: ExtractResult; maskedChat: string}, expectedStart?: string) {
   return db.transaction(async tx => {
-    const offset = await sessionOffset(tx, sessionId);
+    const offset = await sessionOffset(tx, sessionId, false, expectedStart);
     const now = Date.now() + offset;
     const presetId = 'preset' in input ? input.preset : null;
     const extract = 'extract' in input ? { ...input.extract, chat: input.maskedChat } : presets[input.preset].extract(now);

@@ -375,7 +375,7 @@ it('rechecks only the selected unknown criterion and preserves the new result on
   fetchProvider.mockResolvedValueOnce(providerRead({ pin_pct: 92, model: 'Different model', imei_4_cuoi: ['8824'] }));
   const makePhoto = () => retakePhoto('pin_toi_thieu_pct', 'battery');
   expect(await (await d.call(retake, makePhoto())).json()).toMatchObject({ state: 'INSPECTION',
-    gate: { noIdMismatch: true }, results: expect.arrayContaining([
+    gate: { noIdMismatch: false }, results: expect.arrayContaining([
       expect.objectContaining({ key: 'pin_toi_thieu_pct', verdict: 'pass', shown: '92', source: 'code' }),
       expect.objectContaining({ key: 'model', verdict: 'pass', shown: 'iPhone 15 Pro' }),
     ]) });
@@ -387,7 +387,39 @@ it('rechecks only the selected unknown criterion and preserves the new result on
   for (const key of ['mau', 'tinh_trang_khung']) {
     expect((await d.call(answer, { role: 'buyer', key, verdict: 'pass' })).status).toBe(200);
   }
-  expect((await d.get()).gate).toMatchObject({ noOpenIssue: true, noIdMismatch: true });
+  expect((await d.get()).gate).toMatchObject({ noOpenIssue: true, noIdMismatch: false });
+});
+
+it('holds escrow at expiry when the first readable identity comes from a battery retake', async () => {
+  const d = await enterInspection(true);
+  fetchProvider.mockResolvedValueOnce(providerRead({}));
+  expect((await d.call(evidence, upload('buyer', [['images', photo('device')]]))).status).toBe(200);
+  fetchProvider.mockResolvedValueOnce(providerRead({ pin_pct: 93, imei_4_cuoi: ['8824'] }));
+  expect((await d.call(retake, retakePhoto('pin_toi_thieu_pct', 'battery'))).status).toBe(200);
+  // A deal inspected before the fix may already have cached a clear gate.
+  await db.query("UPDATE deals SET inspect_flags=$2 WHERE id=$1",
+    [d.dealId, JSON.stringify({hasOpenIssue:false, idMismatch:false})]);
+  const before = await d.get();
+  expect.soft(before.gate).toMatchObject({noOpenIssue:true, noIdMismatch:false});
+  expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+  expect(await d.get()).toMatchObject({state:'ARBITER', balances:held});
+});
+
+it.each([
+  { tails: ['1234', '8842'], confidence: 1, needsAnswer: false },
+  { tails: ['8824'], confidence: 0.5, needsAnswer: true },
+])('keeps the identity gate clear for compatible or uncertain retakes ($confidence)', async ({tails, confidence, needsAnswer}) => {
+  const d = await enterInspection(true);
+  fetchProvider.mockResolvedValueOnce(providerRead({}));
+  expect((await d.call(evidence, upload('buyer', [['images', photo('device')]]))).status).toBe(200);
+  fetchProvider.mockResolvedValueOnce(providerRead({pin_pct:93, imei_4_cuoi:tails, do_tin_cay:confidence}));
+  const retaken = await d.call(retake, retakePhoto('pin_toi_thieu_pct', 'battery'));
+  expect(await retaken.json()).toMatchObject({gate:{noIdMismatch:true, noOpenIssue:!needsAnswer}});
+  if (needsAnswer) {
+    expect((await d.call(answer, {role:'buyer', key:'pin_toi_thieu_pct', verdict:'pass'})).status).toBe(200);
+  }
+  expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+  expect(await d.get()).toMatchObject({state:'RELEASED', balances:{escrow:0, seller:15_000_000}});
 });
 
 it('limits each key to two accepted retakes and leaves the deal unlocked while OCR runs', async () => {

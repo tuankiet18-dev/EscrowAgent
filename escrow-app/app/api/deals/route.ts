@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       requireLiveAi();
     }
     const db = openDb();
-    const { sessionId, clockNow } = await startSession(db, sessionCookieId(request));
+    const { sessionId, clockNow, started } = await startSession(db, sessionCookieId(request));
     activeSession = sessionId;
     if (preset) return sessionResponse(await createPresetDeal(db, sessionId, preset), sessionId, 201);
     const date = chatDate || new Intl.DateTimeFormat('en-CA', {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     await reserveAiCalls(db, request, sessionId, 2);
     const maskedChat = maskPii(chat);
     const extract = await extractTerms(chat, date, () => reserveAiCalls(db, request, sessionId, 1));
-    return sessionResponse(await createDeal(db, sessionId, {extract, maskedChat}), sessionId, 201);
+    return sessionResponse(await createDeal(db, sessionId, {extract, maskedChat}, started), sessionId, 201);
   } catch (error) {
     const response = errorResponse(error);
     return activeSession ? attachSession(response, activeSession) : response;

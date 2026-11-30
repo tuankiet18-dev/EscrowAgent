@@ -3,6 +3,8 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { POST as create } from '../../app/api/deals/route';
 import { GET as reload } from '../../app/api/deals/[id]/route';
+import { POST as session } from '../../app/api/session/route';
+import { startSession } from '../../lib/session';
 import * as database from '../../lib/db';
 
 const db = new PGlite();
@@ -71,4 +73,25 @@ it('accepts a chat at the input limit even when a redaction marker is longer tha
   vi.stubGlobal('fetch', vi.fn(async () => reply(extraction)));
   const chat = 'a@b.co máy điện thoại '.padEnd(CHAT_MAX_CHARS, 'x');
   expect((await create(post({ chat }))).status).toBe(201);
+});
+
+it('discards extraction that crossed a reset while preserving quota and accepting fresh requests', async () => {
+  enable();
+  const { sessionId } = await startSession(db, null);
+  const cookie = 'sid=' + sessionId;
+  let notify!: () => void;
+  let resume!: () => void;
+  const started = new Promise<void>(resolve => { notify = resolve; });
+  const waiting = new Promise<void>(resolve => { resume = resolve; });
+  vi.stubGlobal('fetch', vi.fn(async () => { notify(); await waiting; return reply(extraction); }));
+  const pending = create(post({ chat }, cookie));
+  try {
+    await Promise.race([started, pending.then(r => { throw new Error('Extraction did not start: ' + r.status); })]);
+    const reset = await session(post({reset:true}, cookie));
+    expect(await reset.json()).toEqual({sessionId, clockNow:expect.any(Number)});
+  } finally { resume(); }
+  expect((await pending).status).toBe(409);
+  expect((await db.query('SELECT id FROM deals WHERE session_id=$1', [sessionId])).rows).toEqual([]);
+  expect((await db.query('SELECT ai_calls FROM sessions WHERE id=$1', [sessionId])).rows).toEqual([{ai_calls:2}]);
+  expect((await create(post({chat}, cookie))).status).toBe(201);
 });

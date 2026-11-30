@@ -87,31 +87,25 @@ function valueFor(term: Term, reads: ReadValue[]): { verdict: Verdict; shown: st
   return { verdict: compareTerm(term, observed), shown: Array.isArray(value) ? value.join(', ') || null : String(value) };
 }
 
-function mismatch(shipped: ItemIds | null, reads: ReadValue[], retakes: Map<string, ReadValue>): boolean {
-  const confident = reads.filter(r => r.do_tin_cay >= CONF_MIN);
-  const imei = retakes.get(retakeKind('imei_4_so_cuoi'));
-  const serial = retakes.get(retakeKind('serial_cuoi'));
-  const imeiRead = imei && imei.do_tin_cay >= CONF_MIN && imei.imei_4_cuoi.length ? imei : undefined;
-  const serialRead = serial && serial.do_tin_cay >= CONF_MIN && serial.serial_cuoi ? serial : undefined;
-  const mostConfident = imeiRead ?? serialRead ?? confident[0];
-  if (!mostConfident) return false;
-  const combined = {
-    ...mostConfident,
-    imei_4_cuoi: imeiRead?.imei_4_cuoi ?? [...new Set(confident.flatMap(r => r.imei_4_cuoi))],
-    serial_cuoi: serialRead?.serial_cuoi ?? confident.find(r => r.serial_cuoi)?.serial_cuoi ?? null,
-  };
-  return sameItem(shipped, combined) === 'mismatch';
+function initialIdentityMismatch(shipped: ItemIds | null, reads: ReadValue[]): boolean {
+  const confident = reads.filter(read => read.do_tin_cay >= CONF_MIN);
+  if (!confident.length) return false;
+  return sameItem(shipped, {
+    ...confident[0],
+    imei_4_cuoi: [...new Set(confident.flatMap(read => read.imei_4_cuoi))],
+    serial_cuoi: confident.find(read => read.serial_cuoi)?.serial_cuoi ?? null,
+  }) === 'mismatch';
 }
 
 export async function inspection(deal: Pick<LockedPresetDeal, 'tx' | 'dealId' | 'terms' | 'shippedIds'>) {
   const { rows } = await deal.tx.query<{ kind: string; read_value: ReadValue }>(
-    "SELECT kind, read_value FROM evidence WHERE deal_id=$1 AND stage=2 AND (kind='inspect' OR kind LIKE 'retake:%') ORDER BY at, id",
+    "SELECT kind, read_value FROM evidence WHERE deal_id=$1 AND stage=2 AND (kind IN ('inspect','unbox') OR kind LIKE 'retake:%') ORDER BY at, id",
     [deal.dealId]);
   const reads: ReadValue[] = [];
   const retakes = new Map<string, ReadValue>();
   for (const { kind, read_value } of rows) {
     if (kind === 'inspect') reads.push(read_value);
-    else retakes.set(kind, read_value);
+    else if (kind !== 'unbox') retakes.set(kind, read_value);
   }
   reads.sort((a, b) => b.do_tin_cay - a.do_tin_cay);
   const answers = await deal.tx.query<Answer>('SELECT key, verdict, source, note FROM answers WHERE deal_id=$1', [deal.dealId]);
@@ -129,7 +123,8 @@ export async function inspection(deal: Pick<LockedPresetDeal, 'tx' | 'dealId' | 
   });
   const flags = {
     hasOpenIssue: reads.length > 0 && results.some(r => r.verdict !== 'pass'),
-    idMismatch: mismatch(deal.shippedIds, reads, retakes),
+    idMismatch: initialIdentityMismatch(deal.shippedIds, reads) ||
+      rows.some(({ kind, read_value }) => kind !== 'inspect' && sameItem(deal.shippedIds, read_value) === 'mismatch'),
   };
   const gate = { delivered: true, noDispute: true, noOpenIssue: !flags.hasOpenIssue, noIdMismatch: !flags.idMismatch };
   return { results, flags, gate, needsBuyer: results.filter(r => r.verdict === 'unknown').map(r => r.key), hasReads: reads.length > 0 };
