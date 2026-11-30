@@ -2,7 +2,7 @@ import { DealResponseSchema, type DealResponse, type Shipment, type PresetId } f
 import { balances, type LedgerTransaction } from './domain/ledger';
 import type { Actor, DealCtx, DealState, ExtractResult, ItemIds, Term } from './domain/types';
 import { returnIdentity } from './preset-actions/return-identity';
-import { inspection } from './preset-actions/evidence';
+import { inspection, photoWarnings } from './preset-actions/evidence';
 
 type SqlNumber = number | string | null;
 export function numeric(value: SqlNumber): number | null {
@@ -54,10 +54,12 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
            WHEN type='RETURN_RECEIVED' THEN payload->>'note'
            WHEN type='ARBITER_DECIDE' THEN payload->>'reason' END AS note
     FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
-  const warnings: string[] = [];
+  const warnings = await photoWarnings(tx, row.id, row.secret_code, row.shipped_ids, inspected.hasReads);
   if (row.extract.tu_choi_ky_quy) warnings.push('Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ.');
+  if (row.extract.can_xem_ky.includes('gia_vnd')) warnings.push('Giá trong đoạn chat cần được hai bên kiểm tra lại trước khi xác nhận.');
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
-  if (ctx.inspect.idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
+  const idMismatch = ctx.inspect.idMismatch || inspected.flags.idMismatch;
+  if (idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
   const idCheck = row.return_receive_deadline === null ? undefined : await returnIdentity(tx, row.id, row.shipped_ids);
   return DealResponseSchema.parse({
     idCheck,
@@ -77,7 +79,7 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     goodsWith: ctx.goodsWith, discountOffer: ctx.discountOffer,
     deadlines: { ship: ctx.shipDeadline, delivery: ctx.deliveryDeadline, inspection: ctx.inspectionDeadline,
       dispute: ctx.disputeDeadline, offer: ctx.offerDeadline, return: ctx.returnDeadline, returnReceive: ctx.returnReceiveDeadline },
-    gate: row.state === 'INSPECTION' ? { delivered: true, noDispute: true, noOpenIssue: !ctx.inspect.hasOpenIssue, noIdMismatch: !ctx.inspect.idMismatch } : null,
+    gate: row.state === 'INSPECTION' ? { delivered: true, noDispute: true, noOpenIssue: !ctx.inspect.hasOpenIssue, noIdMismatch: !idMismatch } : null,
     shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined, note: e.note ?? undefined })), clockNow: now,
   });
 }

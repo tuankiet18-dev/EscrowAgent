@@ -5,9 +5,11 @@ import { openDb, type Db } from './db';
 import { applyEffect, balances, createWallets, type LedgerTransaction } from './domain/ledger';
 import { transition } from './domain/machine';
 import { ROLE_OF } from './domain/roles';
-import { DomainError, type DealCtx, type DealEvent, type DealState, type ItemIds, type Term } from './domain/types';
+import { DomainError, type DealCtx, type DealEvent, type DealState, type ExtractResult, type ItemIds, type Term } from './domain/types';
 import { HttpError, notFound } from './http';
 import type { LockedPresetDeal, PresetRunner } from './preset-actions/contract';
+import { inspection } from './preset-actions/evidence';
+import { finishUpload, uploadLease } from './preset-actions/upload-lease';
 import { presets } from './presets';
 import { ownedSession, sessionOffset } from './session';
 import { buildView, domainContext, type DealRow } from './view';
@@ -50,9 +52,23 @@ export class DealTransaction implements LockedPresetDeal {
     if (edit && (event.type !== 'EDIT_TERMS' || edit.termsVersion !== this.row.terms_version)) {
       throw new DomainError('StaleTerms');
     }
-    const funds = await balances(this.tx, this.dealId);
     const previous = this.state;
     const occurredAt = event.type === 'CARRIER' ? patch.carrierAt ?? this.now : this.now;
+    if (previous === 'INSPECTION' && event.type === 'TICK' && this.row.inspection_deadline !== null &&
+        occurredAt >= Number(this.row.inspection_deadline)) {
+      const pending = await uploadLease(this, 'evidence');
+      // Give an initial upload accepted before the deadline time to complete its OCR.
+      if (pending?.active) throw new DomainError('NotYet');
+      if (pending) {
+        await this.holdInspectionOpen();
+        await finishUpload(this, pending.token);
+      }
+      // Older inspections cached the identity gate before all retakes were considered.
+      if (this.shippedIds && !this.row.inspect_flags.idMismatch && (await inspection(this)).flags.idMismatch) {
+        await this.saveInspection({ ...this.row.inspect_flags, idMismatch: true });
+      }
+    }
+    const funds = await balances(this.tx, this.dealId);
     const result = transition(previous, event, domainContext(this.row, occurredAt, funds.buyer));
     for (const effect of result.effects) {
       const key = event.type === 'TICK' ? 'tick:' + this.dealId + ':' + previous
@@ -120,6 +136,12 @@ export class DealTransaction implements LockedPresetDeal {
     await this.tx.query('UPDATE deals SET inspect_flags=$2 WHERE id=$1', [this.dealId, JSON.stringify(flags)]);
     this.row.inspect_flags = flags;
   }
+
+  async holdInspectionOpen() {
+    if (!this.row.inspect_flags.hasOpenIssue) {
+      await this.saveInspection({ ...this.row.inspect_flags, hasOpenIssue: true });
+    }
+  }
 }
 
 async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, offset: number) {
@@ -161,18 +183,23 @@ export function act(db: Db, sessionId: string, id: string, event: DealEvent, pat
 export const withLockedPresetDeal: PresetRunner = (request, id, work) =>
   withDeal(openDb(), ownedSession(request), id, work);
 
-export async function createPresetDeal(db: Db, sessionId: string, presetId: PresetId = 'p1') {
+export function createPresetDeal(db: Db, sessionId: string, presetId: PresetId = 'p1') {
+  return createDeal(db, sessionId, { preset: presetId });
+}
+
+export function createDeal(db: Db, sessionId: string, input: {preset: PresetId} | {extract: ExtractResult; maskedChat: string}, expectedStart?: string) {
   return db.transaction(async tx => {
-    const offset = await sessionOffset(tx, sessionId);
+    const offset = await sessionOffset(tx, sessionId, false, expectedStart);
     const now = Date.now() + offset;
-    const preset = presets[presetId];
-    const extract = preset.extract(now);
+    const presetId = 'preset' in input ? input.preset : null;
+    const extract = 'extract' in input ? { ...input.extract, chat: input.maskedChat } : presets[input.preset].extract(now);
+    const code = presetId ? presets[presetId].code : String(randomInt(10_000)).padStart(4, '0');
     const id = randomUUID();
     const { rows } = await tx.query<DealRow>(
       `INSERT INTO deals(id, session_id, state, preset, extract, terms, price, deposit, agreed_deadline, secret_code)
        VALUES ($1,$2,'DRAFT',$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
       [id, sessionId, presetId, JSON.stringify(extract), JSON.stringify(extract.tieu_chi), extract.gia_vnd, extract.coc_vnd,
-        extract.han_ban_giao === null ? null : Date.parse(extract.han_ban_giao), preset.code]);
+        extract.han_ban_giao === null ? null : Date.parse(extract.han_ban_giao), code]);
     await createWallets(tx, sessionId, id);
     await tx.query("INSERT INTO events(deal_id,at,actor,type) VALUES ($1,$2,'system','DEAL_CREATED')", [id, now]);
     return buildView(tx, rows[0], now);

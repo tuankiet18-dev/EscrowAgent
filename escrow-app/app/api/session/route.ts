@@ -6,7 +6,7 @@ import { sessionCookieId, sessionResponse, startSession } from '../../../lib/ses
 export async function POST(request: Request) {
   try {
     const { reset } = await readBody(request, Bodies.session);
-    const session = await startSession(openDb(), sessionCookieId(request), reset);
-    return sessionResponse(session, session.sessionId);
+    const { sessionId, clockNow } = await startSession(openDb(), sessionCookieId(request), reset);
+    return sessionResponse({ sessionId, clockNow }, sessionId);
   } catch (error) { return errorResponse(error); }
 }

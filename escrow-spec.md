@@ -297,7 +297,7 @@ Hai trạng thái chờ vận chuyển (`IN_TRANSIT`, `RETURN_IN_TRANSIT`) **kh�
 
 `match` và `damaged` của `RETURN_RECEIVED` do **route** ghép: `match` lấy từ code so mã định danh khi đọc được ở cả `shippedIds` và ảnh hàng trả, ngược lại lấy lựa chọn của bên bán; `damaged` luôn là lựa chọn của bên bán. Máy trạng thái chỉ nhận hai giá trị boolean.
 
-`inspect` trong ngữ cảnh do route `/evidence` và `/answer` cập nhật: `hasOpenIssue` đúng khi bên mua đã tải ít nhất một ảnh kiểm hàng **và** còn tiêu chí có kết quả `fail` hoặc `unknown`; `idMismatch` đúng khi `sameItem(shippedIds, ảnh kiểm hàng) === 'mismatch'`. Bên mua không tải ảnh nào thì cả hai là `false`.
+`inspect` trong ngữ cảnh do route `/evidence` và `/answer` cập nhật: `hasOpenIssue` đúng khi bên mua đã tải ít nhất một ảnh kiểm hàng **và** còn tiêu chí có kết quả `fail` hoặc `unknown`; `idMismatch` đúng khi `sameItem(shippedIds, ảnh kiểm hàng) === 'mismatch'`. Khi máy chủ đã nhận và bắt đầu đọc lô ảnh kiểm đầu tiên, `hasOpenIssue` giữ giá trị `true` cho đến khi có kết quả. Bên mua không tải ảnh nào thì cả hai là `false`.
 
 Sự kiện `CARRIER` trùng (cùng vận đơn, cùng `status`) bị bỏ qua ở route (khóa chống lặp `carrier:{waybill}:{status}`), vì webhook thật có thể gửi lại. Riêng `failed` và `delivering` được ghi nhiều lần (giao lại nhiều lượt), nhưng không đổi trạng thái.
 
@@ -308,6 +308,8 @@ Sự kiện `CARRIER` trùng (cùng vận đơn, cùng `status`) bị bỏ qua �
 ### 5.3 Xét hết hạn
 
 `settleDue(dealId)` chạy ở đầu mọi route chạm tới deal và sau `POST /api/session/advance`. Nó gửi `TICK` lặp lại cho tới khi không còn hạn nào đã qua. Khi `TICK` mở một hạn mới, hạn mới tính **từ thời điểm hạn cũ**, không từ `now`. Ví dụ tua 96 giờ từ `DISPUTED` đi `DISPUTED → RETURNING → RELEASED` (bên bán im lặng thì phải nhận hàng trả, nhưng bên mua cũng im lặng không trả thì tiền về bên bán). Tua bao lâu ở `LOCKED`, `SHIPPED`, `IN_TRANSIT`, `RETURN_IN_TRANSIT`, `ARBITER` cũng không đổi trạng thái. Khóa chống lặp của hiệu ứng tiền khi hết hạn: `tick:{dealId}:{state}`.
+
+Nếu máy chủ nhận lô ảnh kiểm đầu tiên trước hạn và OCR đang chạy lúc hết giờ, máy chủ giữ tiền tới khi có kết quả để xét cổng. Sau tối đa 90 giây kể từ lúc nhận xử lý, nếu yêu cầu đã bị gián đoạn, lần xét hạn tiếp theo chuyển sang người xử lý. Nếu nhà cung cấp báo lỗi sau khi bắt đầu đọc, bên mua có thể thử lại trong hạn. Khi hết hạn mà ảnh vẫn chưa có kết quả, tiền tiếp tục ở ký quỹ. Yêu cầu bị từ chối vì AI tắt hoặc hết lượt trước khi bắt đầu đọc giữ nguyên cổng.
 
 Khi webhook `picked` của vận đơn trả đang chờ lấy và việc nhả tiền do hết hạn cùng được xét trong một giao dịch, máy chủ dùng mốc lấy hàng để phân xử. Nếu mốc hợp lệ theo mục 10.1 và thời điểm lấy hàng không muộn hơn `returnDeadline`, ghi nhận `RETURN_IN_TRANSIT` và giữ tiền ký quỹ, kể cả khi webhook đến sau hạn. Nếu thiếu `at`, dùng giờ phiên lúc xử lý. Nếu hàng được lấy sau hạn, áp dụng quy tắc nhả tiền cho bên bán. Nếu một yêu cầu trước đã ghi sổ nhả tiền, webhook hợp lệ báo mốc lấy hàng lần đầu trả `409` và giữ nguyên bút toán.
 
@@ -424,7 +426,7 @@ Tất cả JSON, trừ route tải ảnh (multipart). Vai gửi trong body `{rol
 | `POST /api/session` | `{reset?:true}` | `{sessionId, clockNow}` | |
 | `POST /api/session/advance` | `{hours}` | `{clockNow}` | 1–72; chạy `settleDue` cho deal của phiên |
 | `POST /api/deals` | `{chat, chatDate?, preset?}` | `201 {dealId, ...DealView}` | `preset` là `p1|p2|p3` |
-| `GET /api/deals/:id` | – | `DealView` | |
+| `GET /api/deals/:id` | – | `DealView` | Ở màn hình người xử lý, thêm `?role=arbiter` để lấy `disputeSummary` khi deal thật đang ở `ARBITER`. Nếu AI bận hoặc hết lượt, API vẫn trả bảng tiêu chí và dòng thời gian. |
 | `POST /api/deals/:id/terms` | `{role, termsVersion, terms, price, deadline}` | `DealView` | `EDIT_TERMS` |
 | `POST /api/deals/:id/confirm` | `{role, termsVersion}` | `DealView` | |
 | `POST /api/deals/:id/decline` | `{role:'seller'}` | `DealView` | |
@@ -444,7 +446,7 @@ Tất cả JSON, trừ route tải ảnh (multipart). Vai gửi trong body `{rol
 | `POST /api/deals/:id/return-ship` | `{role:'buyer'}` | `{waybill, ...DealView}` | `RETURN_SHIP`, tạo vận đơn chiều trả |
 | `POST /api/deals/:id/return-receive` | multipart `image` hoặc `{usePreset:true}` để so mã; rồi `{role:'seller', match?:boolean, damaged:boolean, note?}` để chốt | `{idCheck:'match'|'mismatch'|'unknown', ...DealView}` | chỉ ở `RETURN_DELIVERED`. Lần gọi có ảnh chỉ so mã, chưa chuyển trạng thái. Lần chốt: `match` bỏ qua được khi code đã so ra `match`/`mismatch`; `match:false` hoặc `damaged:true` mà thiếu `note` thì `400` |
 
-**Tải ảnh thật (giao diện đã làm, máy chủ chưa nhận):** `multipart/form-data`, mỗi yêu cầu có trường `role` cùng các tệp. `POST /ship`: `role=seller`, `image` (ảnh gói hàng), `idImage?`. `POST /evidence`: `role=buyer`, `images` (lặp trường, 1–4 ảnh), `unboxImage?`. `POST /return-receive`: `role=seller`, `image`. Trình duyệt đã thu nhỏ về cạnh dài tối đa 1.600 px và nén JPEG, mỗi ảnh dưới 3 MB, **tổng cả yêu cầu dưới 4 MB** (Vercel từ chối khoảng 4,5 MB, đã đo ở `docs/platform-limits.md`). Máy chủ vẫn phải kiểm lại loại tệp (PNG, JPEG), 3 MB mỗi ảnh và trả `413` hoặc `415` theo mục dưới. Không có `usePreset` trong loại yêu cầu này.
+**Tải ảnh thật.** `multipart/form-data`, mỗi yêu cầu có trường `role` cùng các tệp. `POST /ship`: `role=seller`, `image` (ảnh gói hàng), `idImage?`. `POST /evidence`: `role=buyer`, `images` (lặp trường, 1–4 ảnh), `unboxImage?`. `POST /return-receive`: `role=seller`, `image`. `POST /evidence/retake` nhận `role=buyer`, `key` và một tệp `image`. Trình duyệt thu nhỏ về cạnh dài tối đa 1.600 px và nén JPEG, mỗi ảnh dưới 3 MB, **tổng cả yêu cầu dưới 4 MB** (Vercel từ chối khoảng 4,5 MB, đã đo ở `docs/platform-limits.md`). Máy chủ vẫn phải kiểm lại loại tệp (PNG, JPEG), 3 MB mỗi ảnh và trả `413` hoặc `415` theo mục dưới. Không có `usePreset` trong loại yêu cầu này.
 
 `gate` là `{delivered:true, noDispute:true, noOpenIssue:boolean, noIdMismatch:boolean}`, để giao diện vẽ dòng "Cổng nhả tiền".
 
