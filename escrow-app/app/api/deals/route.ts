@@ -8,9 +8,11 @@ import { sessionCookieId, sessionResponse, startSession } from '../../../lib/ses
 export async function POST(request: Request) {
   try {
     const { chat, preset } = await readBody(request, Bodies.createDeal);
+    if (chat.length > CHAT_MAX_CHARS) {
+      throw new HttpError(400, 'ChatTooLong', `Đoạn chat dài quá ${CHAT_MAX_CHARS.toLocaleString('vi-VN')} ký tự. Hãy giữ lại phần trao đổi về hàng và giá.`);
+    }
     if (!preset) {
       if (!chat.trim()) throw new HttpError(400, 'EmptyChat', 'Hãy dán đoạn chat mua bán, hoặc chọn một kịch bản mẫu.');
-      if (chat.length > CHAT_MAX_CHARS) throw new HttpError(400, 'ChatTooLong', 'Đoạn chat quá dài.');
       throw new HttpError(503, 'AiUnavailable', 'AI đang bận. Bạn có thể thử lại sau ít phút, hoặc chọn kịch bản mẫu để xem toàn bộ luồng.');
     }
     const db = openDb();

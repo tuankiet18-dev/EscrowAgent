@@ -15,7 +15,7 @@ import { POST as ship } from '../../app/api/deals/[id]/ship/route';
 import { POST as webhook } from '../../app/api/carrier/webhook/route';
 import { GET as get } from '../../app/api/deals/[id]/route';
 import { POST as advance } from '../../app/api/session/advance/route';
-import { HOUR } from '../../lib/config';
+import { CHAT_MAX_CHARS, HOUR } from '../../lib/config';
 
 const db = new PGlite();
 beforeAll(async () => {
@@ -27,6 +27,15 @@ function request(body: unknown, cookie = '') {
   return new Request('https://example.test/api', {method:'POST', headers:{ 'content-type':'application/json', cookie }, body:JSON.stringify(body)});
 }
 const params = (id: string) => ({ params: Promise.resolve({id}) });
+
+it('enforces the chat length limit before creating a preset deal', async () => {
+  const chat = 'a'.repeat(CHAT_MAX_CHARS);
+  const oversized = await create(request({preset:'p3',chat:chat + 'a'}));
+  expect(oversized.status).toBe(400);
+  expect(await oversized.json()).toMatchObject({error:'ChatTooLong'});
+  expect(oversized.headers.get('set-cookie')).toBeNull();
+  expect((await create(request({preset:'p3',chat}))).status).toBe(201);
+});
 
 it('creates a session on first use, isolates deals and only resets the requesting session', async () => {
   const response = await create(request({preset:'p1',chat:''}));
