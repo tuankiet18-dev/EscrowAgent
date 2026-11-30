@@ -12,13 +12,10 @@ export function ownedSession(request: Request): string {
   return id;
 }
 export function sessionResponse(value: unknown, sid: string, status = 200) {
-  return attachSession(Response.json(value, { status }), sid);
-}
-
-export function attachSession(response: Response, sid: string) {
-  response.headers.set('Set-Cookie', `sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Secure`);
-  response.headers.set('Cache-Control', 'private, no-store');
-  return response;
+  return Response.json(value, { status, headers: {
+    'Set-Cookie': `sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Secure`,
+    'Cache-Control': 'private, no-store',
+  } });
 }
 
 export async function sessionOffset(tx: LedgerTransaction, id: string, exclusive = false) {
