@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import './globals.css';
 import { APP_NAME, APP_SUBTITLE } from '../lib/config';
 
 export const metadata: Metadata = { title: `${APP_NAME}: ${APP_SUBTITLE}`, description: APP_SUBTITLE };
