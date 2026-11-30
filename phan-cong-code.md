@@ -68,7 +68,7 @@ Nhánh theo task, pull request, **Trí xem rồi merge**.
 | 1 | **`lib/api-types.ts`** (DealView, lỗi, body từng route, `zod`) từ spec mục 10 | 0,5 | Trí đọc xác nhận |
 | 2 | **T0 hạ tầng:** Neon, Vercel, `/api/health`, `scripts/migrate.ts`, **đo giới hạn** (route chờ 30 giây, ảnh 3 MB) → `docs/platform-limits.md` | 2 | Link `*.vercel.app` mở được bằng điện thoại |
 | 3 | **`lib/client/api.ts`** (một hàm gọi mỗi route, kiểm bằng `zod`, biến `API_MODE=mock\|real`) và **`MockBackend`** (trong bộ nhớ, **dùng `transition` thật** của Trí, số dư đơn giản, dữ liệu preset) | 2,5 | Giao diện chạy được khi chưa có máy chủ |
-| 4 | **Giao diện bước 1–3** (dán chat, xác nhận, khóa tiền) theo mockup `docs/mockups/van-chuyen-mo-phong.html` | 4 | P1 đến bước khóa tiền trên `MockBackend` |
+| 4 | **Giao diện bước 1–3** (dán chat, xác nhận, khóa tiền) (bố cục tạm bằng Tailwind; **thiết kế đồ họa do Kiệt làm lại sau**, không lấy mockup HTML làm mẫu) | 4 | P1 đến bước khóa tiền trên `MockBackend` |
 | 5 | **Giao diện bước 4–5**: gửi hàng, theo dõi vận đơn, **bảng vận chuyển mô phỏng**, kiểm hàng, cổng nhả tiền, giảm giá, trả hàng, người xử lý | 8 | P1 và P2 đến trạng thái cuối trên `MockBackend` |
 | 6 | **Chế độ giám khảo:** nút kịch bản mẫu, Giao nhanh, đặt lại, tua đồng hồ, câu chữ (spec 4.3); điện thoại 360 px | 3 | Ba kịch bản bấm trọn bằng chuột |
 | 7 | **README**, ảnh chụp cho slide, hỗ trợ quay video, `source.zip`, nộp bài | | Plan T13–T15 |

@@ -219,7 +219,7 @@ Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **b
 
 ### 4.4 Bảng vận chuyển mô phỏng và thẻ theo dõi vận đơn
 
-Mockup: `docs/mockups/van-chuyen-mo-phong.html`.
+Mockup minh họa luồng (không phải mẫu thiết kế đồ họa): `docs/mockups/van-chuyen-mo-phong.html`.
 
 - **Thẻ "Theo dõi vận đơn"** (mọi vai, cột phải dưới số dư, từ lúc có vận đơn): mã vận đơn, nhãn chặng (**Giao đi** / **Trả về**), thanh tiến trình 4 mốc `Chờ lấy` → `Đã lấy` → `Đang giao` → `Đã giao`, dưới là danh sách mốc có giờ mô phỏng. Sự cố hiện thành mốc màu đỏ. Mỗi mốc có nhãn nhỏ `mô phỏng`.
 - **Bảng vận chuyển** (chỉ vai "Vận chuyển (mô phỏng)"): dải vàng nhãn ở mục 4.3 luôn hiện trên cùng; thẻ vận đơn đang chạy (người gửi, người nhận theo vai, không có địa chỉ thật); **một nút chính** là bước kế tiếp hợp lệ ("Đã lấy hàng" / "Đang giao" / "Giao thành công"); nút phụ **"Giao nhanh"**; menu **"Sự cố"** (giao không thành công, thất lạc, hư hỏng, hoàn về người gửi; mục cuối chỉ ở chiều đi). Bên dưới: dòng chú thích "Mỗi nút gửi một sự kiện tới `/api/carrier/webhook`, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi."
