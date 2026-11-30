@@ -10,6 +10,7 @@ import { INSPECT_IMAGES_MAX } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
 import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
 import { PhotoPicker, useWorking } from './PhotoPicker';
+import { AnimatedMoney } from './MoneyRail';
 import type { Ctx } from './useDeal';
 
 // ---------- Bước 4: gửi hàng ----------
@@ -44,7 +45,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
       sub="Viết mã lên giấy, đặt cạnh gói hàng rồi chụp. Chụp thêm màn hình Cài đặt → Giới thiệu để ghi mã định danh.">
       <div className="mb-4 rounded-2xl bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
         <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Mã xác thực của giao dịch</div>
-        <div className="mt-1 text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã xác thực">{v.secretCode}</div>
+        <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã xác thực">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">
         <PhotoPicker label="Ảnh gói hàng có mã xác thực" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
@@ -461,10 +462,10 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
 
 // ---------- Kết quả ----------
 const RESULT = {
-  RELEASED: { title: 'Đã chuyển tiền cho bên bán', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2 },
-  REFUNDED: { title: 'Đã hoàn tiền cho bên mua', tone: 'text-brand-600 bg-brand-50', icon: Undo2 },
-  PARTIAL_RELEASE: { title: 'Đã chia tiền theo thỏa thuận', tone: 'text-emerald-600 bg-emerald-50', icon: Scale },
-  CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-slate-600 bg-slate-100', icon: CircleSlash },
+  RELEASED: { title: 'Đã chuyển tiền cho bên bán', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2, stamp: 'ĐÃ NHẢ TIỀN', stampTone: 'border-vault-500 text-vault-600' },
+  REFUNDED: { title: 'Đã hoàn tiền cho bên mua', tone: 'text-brand-600 bg-brand-50', icon: Undo2, stamp: 'ĐÃ HOÀN TIỀN', stampTone: 'border-brand-600 text-brand-600' },
+  PARTIAL_RELEASE: { title: 'Đã chia tiền theo thỏa thuận', tone: 'text-emerald-600 bg-emerald-50', icon: Scale, stamp: 'ĐÃ CHIA TIỀN', stampTone: 'border-vault-500 text-vault-600' },
+  CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-slate-600 bg-slate-100', icon: CircleSlash, stamp: 'ĐÃ HỦY', stampTone: 'border-coral-500 text-coral-600' },
 } as const;
 
 export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
@@ -474,9 +475,12 @@ export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
   const auto = v.events[v.events.length - 1]?.type === 'TICK';
   return (
     <Card>
-      <div className="flex flex-col items-center gap-3 py-4 text-center">
-        <span className={cx('grid size-16 place-items-center rounded-full', r.tone)}><r.icon className="size-8" /></span>
+      <div className="relative flex flex-col items-center gap-3 py-4 text-center">
+        <span className={cx('anim-pop grid size-16 place-items-center rounded-full', r.tone)}><r.icon className="size-8" /></span>
         <h2 className="big-result text-2xl font-bold tracking-tight">{r.title}</h2>
+        <div aria-hidden className="anim-stamp anim-shake pointer-events-none absolute -right-1 top-2 hidden select-none sm:block">
+          <span className={cx('block rounded-lg border-[3px] bg-white/70 px-3 py-1 font-mono text-sm font-bold tracking-widest', r.stampTone)}>{r.stamp}</span>
+        </div>
       </div>
       {v.state === 'CANCELLED' ? <Notice tone="info">{v.confirmed.buyer && v.confirmed.seller ? 'Giao dịch đã hủy.' : TEXT.declined}</Notice> : null}
       {last?.note ? <Notice tone="ok">Người xử lý: {last.note}</Notice> : null}
@@ -485,7 +489,7 @@ export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
         {[['Bên mua', v.balances.buyer, ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50'], ['Bên bán', v.balances.seller, '']].map(([l, n, c]) => (
           <div key={String(l)} className={cx('rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-slate-200', c as string)}>
             <div className="text-xs text-slate-500">{l}</div>
-            <div className="text-sm font-bold text-slate-900 sm:text-base">{money(n as number)}</div>
+            <div className="text-sm font-bold text-slate-900 sm:text-base"><AnimatedMoney value={n as number} /></div>
           </div>
         ))}
       </div>
