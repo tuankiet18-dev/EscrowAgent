@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { CONF_MIN } from '../config';
-import { idsOf, tierOf } from '../domain/terms';
+import { tierOf } from '../domain/terms';
 import type { TermKey } from '../domain/types';
 import { HttpError as PresetHttpError, errorResponse, invalid } from '../http';
 export { HttpError as PresetHttpError } from '../http';
 import type { LockedPresetDeal, PresetRunner } from './contract';
-import { recordEvidence, inspection, saveCodeResults } from './evidence';
+import { inspection } from './evidence';
+import { ensurePresetBatch, inspectPhotos, shipPhotos } from './photo-actions';
+import { hasLiveUpload, uploadBusy } from './upload-lease';
 
 const roles = { ship: 'seller', evidence: 'buyer', answer: 'buyer', inspect: 'buyer' } as const;
 type Action = keyof typeof roles;
@@ -16,36 +17,18 @@ const inspectBody = z.object({ role: z.string(), buyerAccepts: z.boolean() }).st
 function conflict() { return new PresetHttpError(409, 'IllegalTransition', 'Hành động chưa phù hợp với trạng thái giao dịch.'); }
 async function ship(deal: LockedPresetDeal) {
   if (deal.state !== 'LOCKED' || !deal.presetEvidence) throw conflict();
+  if (await hasLiveUpload(deal, 'ship')) throw uploadBusy();
   const assets = deal.presetEvidence.filter(a => a.stage === 1 && (a.kind === 'package' || a.kind === 'id'));
-  const label = assets.find(a => a.kind === 'package')?.cachedRead;
-  if (!label) throw conflict();
-  const identity = assets.find(a => a.kind === 'id')?.cachedRead;
-  const codeFound = label.do_tin_cay >= CONF_MIN && label.ma_xac_thuc === deal.secretCode;
-  const shippedIds = identity ? idsOf(identity) : null;
-  const warnings: string[] = [];
-  if (!codeFound) warnings.push('Chưa thấy mã xác thực trong ảnh. Hãy đặt mã cạnh sản phẩm và chụp lại.');
-  if (!shippedIds) warnings.push('Chưa ghi nhận mã nhận diện sản phẩm (IMEI hoặc serial nếu có). Hãy bổ sung để đối chiếu khi giao và trả hàng.');
-  await recordEvidence(deal, 1, assets);
-  const waybill = await deal.createShipment('out');
-  await deal.act({ type: 'SHIP_EVIDENCE', actor: 'seller' }, { shippedIds });
-  const view = await deal.view();
-  return { ...view, codeFound, shippedIds, waybill, warnings: [...new Set([...view.warnings, ...warnings])] };
+  return shipPhotos(deal, assets);
 }
 
 async function evidence(deal: LockedPresetDeal) {
   if (deal.state !== 'INSPECTION' || !deal.presetEvidence) throw conflict();
+  if (await hasLiveUpload(deal, 'evidence')) throw uploadBusy();
   const assets = deal.presetEvidence.filter(a => a.stage === 2 && (a.kind === 'inspect' || a.kind === 'unbox'));
   if (!assets.some(a => a.kind === 'inspect')) throw conflict();
-  await recordEvidence(deal, 2, assets);
-  const { results, gate, needsBuyer, flags } = await inspection(deal);
-  const warnings: string[] = [];
-  if (!assets.some(a => a.kind === 'unbox' && a.cachedRead.do_tin_cay >= CONF_MIN && a.cachedRead.ma_xac_thuc === deal.secretCode))
-    warnings.push('Chưa thấy mã xác thực trong ảnh mở hộp.');
-  if (flags.idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
-  await saveCodeResults(deal, results);
-  await deal.saveInspection(flags);
-  const view = await deal.view();
-  return { ...view, results, needsBuyer, gate, warnings: [...new Set([...view.warnings, ...warnings])] };
+  await ensurePresetBatch(deal, 2, assets);
+  return inspectPhotos(deal, assets);
 }
 
 async function answer(deal: LockedPresetDeal, body: z.infer<typeof answerBody>) {
