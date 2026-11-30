@@ -1,0 +1,124 @@
+// Cổng gọi API duy nhất của giao diện. `NEXT_PUBLIC_API_MODE=mock` dùng MockBackend trong trình duyệt;
+// `real` gọi máy chủ thật. Mọi phản hồi đều qua zod: máy chủ trả sai hình dạng DealView thì báo ngay, không vẽ bừa.
+import { z } from 'zod';
+import { ApiErrorSchema, Bodies, DealResponseSchema, type DealResponse } from '../api-types';
+import { ApiException, MockBackend } from './mock/backend';
+
+export { ApiException };
+type Body<K extends keyof typeof Bodies> = z.infer<(typeof Bodies)[K]>;
+
+export interface Api {
+  mode: 'mock' | 'real';
+  reset(): Promise<void>;
+  advance(hours: number): Promise<void>;
+  createDeal(b: Body<'createDeal'>): Promise<DealResponse>;
+  getDeal(id: string): Promise<DealResponse>;
+  editTerms(id: string, b: Body<'terms'>): Promise<DealResponse>;
+  confirm(id: string, b: Body<'confirm'>): Promise<DealResponse>;
+  decline(id: string, b: Body<'decline'>): Promise<DealResponse>;
+  fund(id: string, b: Body<'fund'>): Promise<DealResponse>;
+  cancel(id: string, b: Body<'cancel'>): Promise<DealResponse>;
+  ship(id: string, b: Body<'ship'>): Promise<DealResponse>;
+  receive(id: string, b: Body<'receive'>): Promise<DealResponse>;
+  notReceived(id: string, b: Body<'notReceived'>): Promise<DealResponse>;
+  evidence(id: string, b: Body<'evidence'>): Promise<DealResponse>;
+  answer(id: string, b: Body<'answer'>): Promise<DealResponse>;
+  inspect(id: string, b: Body<'inspect'>): Promise<DealResponse>;
+  respond(id: string, b: Body<'respond'>): Promise<DealResponse>;
+  discountAnswer(id: string, b: Body<'discountAnswer'>): Promise<DealResponse>;
+  decide(id: string, b: Body<'decide'>): Promise<DealResponse>;
+  returnShip(id: string, b: Body<'returnShip'>): Promise<DealResponse>;
+  returnReceive(id: string, b: Body<'returnReceive'>): Promise<DealResponse>;
+  carrierWebhook(b: Body<'carrierWebhook'>): Promise<DealResponse>;
+}
+
+/** Chạy một hàm đồng bộ của mock như một lời gọi bất đồng bộ; lỗi vẫn là ApiException. */
+const later = async <T>(fn: () => T): Promise<T> => fn();
+
+export function createMockApi(mock = new MockBackend()): Api & { backend: MockBackend } {
+  return {
+    mode: 'mock', backend: mock,
+    reset: () => later(() => mock.reset()),
+    advance: h => later(() => { mock.advance(h); }),
+    createDeal: b => later(() => mock.createDeal(b)),
+    getDeal: id => later(() => mock.getDeal(id)),
+    editTerms: (id, b) => later(() => mock.editTerms(id, b)),
+    confirm: (id, b) => later(() => mock.confirm(id, b)),
+    decline: (id, b) => later(() => mock.decline(id, b)),
+    fund: (id, b) => later(() => mock.fund(id, b)),
+    cancel: (id, b) => later(() => mock.cancel(id, b)),
+    ship: (id, b) => later(() => mock.ship(id, b)),
+    receive: (id, b) => later(() => mock.receive(id, b)),
+    notReceived: (id, b) => later(() => mock.notReceived(id, b)),
+    evidence: (id, b) => later(() => mock.evidence(id, b)),
+    answer: (id, b) => later(() => mock.answer(id, b)),
+    inspect: (id, b) => later(() => mock.inspect(id, b)),
+    respond: (id, b) => later(() => mock.respond(id, b)),
+    discountAnswer: (id, b) => later(() => mock.discountAnswer(id, b)),
+    decide: (id, b) => later(() => mock.decide(id, b)),
+    returnShip: (id, b) => later(() => mock.returnShip(id, b)),
+    returnReceive: (id, b) => later(() => mock.returnReceive(id, b)),
+    carrierWebhook: b => later(() => mock.carrierWebhook(b)),
+  };
+}
+
+async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method, headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiException(0, 'Network', 'Mất kết nối. Dữ liệu vẫn được lưu, hãy tải lại trang.');
+  }
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = ApiErrorSchema.safeParse(data);
+    throw new ApiException(res.status, err.success ? err.data.error : 'Error', err.success ? err.data.message : 'Có lỗi xảy ra. Hãy thử lại.');
+  }
+  return data;
+}
+
+async function deal(method: 'GET' | 'POST', path: string, body?: unknown): Promise<DealResponse> {
+  const parsed = DealResponseSchema.safeParse(await request(method, path, body));
+  if (!parsed.success) {
+    // Hình dạng khác DealView: lỗi hợp đồng giữa giao diện và máy chủ, báo rõ để sửa ở buổi ghép.
+    throw new ApiException(502, 'ContractMismatch', 'Máy chủ trả dữ liệu không đúng định dạng DealView. ' + parsed.error.issues[0]?.path.join('.'));
+  }
+  return parsed.data;
+}
+
+export function createRealApi(): Api {
+  const post = (id: string, route: string, b: unknown) => deal('POST', `/api/deals/${id}/${route}`, b);
+  return {
+    mode: 'real',
+    reset: async () => { await request('POST', '/api/session', { reset: true }); },
+    advance: async hours => { await request('POST', '/api/session/advance', { hours }); },
+    createDeal: b => deal('POST', '/api/deals', b),
+    getDeal: id => deal('GET', `/api/deals/${id}`),
+    editTerms: (id, b) => post(id, 'terms', b),
+    confirm: (id, b) => post(id, 'confirm', b),
+    decline: (id, b) => post(id, 'decline', b),
+    fund: (id, b) => post(id, 'fund', b),
+    cancel: (id, b) => post(id, 'cancel', b),
+    ship: (id, b) => post(id, 'ship', b),
+    receive: (id, b) => post(id, 'receive', b),
+    notReceived: (id, b) => post(id, 'not-received', b),
+    evidence: (id, b) => post(id, 'evidence', b),
+    answer: async (id, b) => post(id, 'answer', b),
+    inspect: (id, b) => post(id, 'inspect', b),
+    respond: (id, b) => post(id, 'respond', b),
+    discountAnswer: (id, b) => post(id, 'discount-answer', b),
+    decide: (id, b) => post(id, 'decide', b),
+    returnShip: (id, b) => post(id, 'return-ship', b),
+    returnReceive: (id, b) => post(id, 'return-receive', b),
+    carrierWebhook: b => deal('POST', '/api/carrier/webhook', b),
+  };
+}
+
+let singleton: Api | null = null;
+export function getApi(): Api {
+  if (!singleton) singleton = process.env.NEXT_PUBLIC_API_MODE === 'real' ? createRealApi() : createMockApi();
+  return singleton;
+}
