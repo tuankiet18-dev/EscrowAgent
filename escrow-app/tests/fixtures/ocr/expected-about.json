@@ -1,0 +1,54 @@
+[
+  {
+    "id": "A01",
+    "file": "A01.png",
+    "claim": {
+      "model": "iPhone 15 Pro",
+      "dung_luong": "256 GB"
+    },
+    "truth": {
+      "model": "iPhone 15 Pro",
+      "dung_luong_gb": 256
+    },
+    "expect_match": true
+  },
+  {
+    "id": "A02",
+    "file": "A02.png",
+    "claim": {
+      "model": "iPhone 14 Pro",
+      "dung_luong": "1 TB"
+    },
+    "truth": {
+      "model": "iPhone 14 Pro Max",
+      "dung_luong_gb": 1024
+    },
+    "expect_match": false
+  },
+  {
+    "id": "A03",
+    "file": "A03.png",
+    "claim": {
+      "model": "Galaxy S24 Ultra",
+      "dung_luong": "256 GB"
+    },
+    "truth": {
+      "model": "Galaxy S24 Ultra",
+      "dung_luong_gb": 512
+    },
+    "expect_match": false
+  },
+  {
+    "id": "A04",
+    "file": "A04.png",
+    "claim": {
+      "model": "Pixel 8 Pro",
+      "dung_luong": "256 GB"
+    },
+    "truth": {
+      "model": "Pixel 8 Pro",
+      "dung_luong_gb": 128
+    },
+    "expect_match": false
+  }
+]
