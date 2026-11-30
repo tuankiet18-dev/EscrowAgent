@@ -115,3 +115,20 @@ describe('ô chọn ảnh', () => {
     expect(screen.getByRole('button', { name: 'Dùng ảnh mẫu' })).toBeTruthy();
   });
 });
+
+describe('bên mua khi bên bán quá hạn gửi hàng', () => {
+  it('ở LOCKED chỉ hiện nút hủy và hoàn tiền sau khi quá hạn gửi', async () => {
+    const press = async (name: string | RegExp) => fireEvent.click((await screen.findAllByRole('button', { name }))[0]);
+    const tab = async (name: RegExp) => fireEvent.click(await screen.findByRole('tab', { name }));
+    render(<App />);
+    await press(/^Giao đúng hàng/);
+    await press('Xác nhận và gửi cho bên bán');
+    await tab(/Bên bán/); await press('Xác nhận');
+    await tab(/Bên mua/); await press(/Khóa/);
+    await screen.findByText('Chờ bên bán gửi hàng');
+    expect(screen.queryByRole('button', { name: 'Hủy và hoàn tiền' })).toBeNull();
+    for (let i = 0; i < 3; i++) await press(/Tua nhanh/);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Hủy và hoàn tiền' })).toBeTruthy());
+  });
+});
+

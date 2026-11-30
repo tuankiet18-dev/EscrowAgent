@@ -292,7 +292,8 @@ export class MockBackend {
     d.events.push({ at: this.s.clock, actor, type, ...(note ? { note } : {}), ...(simulated ? { source: 'simulated' as const } : {}) });
   }
   private newShipment(d: MockDeal, leg: 'out' | 'return'): Shipment {
-    const waybill = leg === 'out' ? 'VD-48213' : 'VD-50927';
+    // Mã duy nhất cho từng vận đơn: chuyến trả thay thế phải có mã khác chuyến đã đóng, để mốc không ghi nhầm.
+    const waybill = (leg === 'out' ? 'VD-48213' : 'VD-50927').replace(/\d+$/, n => String(Number(n) + d.shipments.filter(s => s.leg === leg).length));
     return { leg, waybill, carrier: 'simulated', status: 'created', history: [{ status: 'created', at: this.s.clock, source: 'simulated' }] };
   }
 

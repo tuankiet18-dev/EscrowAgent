@@ -1,13 +1,20 @@
 'use client';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Camera, ImagePlus, X } from 'lucide-react';
 import { IMAGE_MAX_BYTES } from '../../lib/config';
 import { ACCEPTED_TYPES, ImageError, fmtBytes, prepareImages } from '../../lib/client/image';
 import { cx } from './ui';
 
+/** Theo dõi các ô chọn ảnh đang nén, để khóa nút gửi cho tới khi nén xong. */
+export function useWorking(): [boolean, (working: boolean) => void] {
+  const [n, setN] = useState(0);
+  const onWorking = useCallback((w: boolean) => setN(c => Math.max(0, c + (w ? 1 : -1))), []);
+  return [n > 0, onWorking];
+}
+
 /** Ô chọn ảnh: tự thu nhỏ và nén JPEG ở trình duyệt, kiểm loại tệp và dung lượng, hiện ảnh nhỏ và nút bỏ ảnh. */
-export function PhotoPicker({ label, hint, files, onChange, multiple = false, max = 1, disabled = false }: {
-  label: string; hint?: string; files: File[]; onChange(files: File[]): void; multiple?: boolean; max?: number; disabled?: boolean;
+export function PhotoPicker({ label, hint, files, onChange, multiple = false, max = 1, disabled = false, onWorking }: {
+  label: string; hint?: string; files: File[]; onChange(files: File[]): void; multiple?: boolean; max?: number; disabled?: boolean; onWorking?: (working: boolean) => void;
 }) {
   const inputId = useId();
   const ref = useRef<HTMLInputElement>(null);
@@ -19,7 +26,7 @@ export function PhotoPicker({ label, hint, files, onChange, multiple = false, ma
 
   async function pick(list: FileList | null) {
     if (!list || !list.length) return;
-    setError(null); setWorking(true);
+    setError(null); setWorking(true); onWorking?.(true);
     try {
       const room = multiple ? max - files.length : 1;
       const chosen = Array.from(list).slice(0, Math.max(room, 0));
@@ -29,7 +36,7 @@ export function PhotoPicker({ label, hint, files, onChange, multiple = false, ma
     } catch (e) {
       setError(e instanceof ImageError ? e.message : 'Không xử lý được ảnh. Hãy thử ảnh khác.');
     } finally {
-      setWorking(false);
+      setWorking(false); onWorking?.(false);
       if (ref.current) ref.current.value = '';
     }
   }
