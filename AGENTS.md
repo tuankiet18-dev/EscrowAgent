@@ -7,7 +7,7 @@ Dự án: **DealMate** (tên mã `EscrowAgent`, thư mục ứng dụng `escrow-
 1. [escrow-spec.md](escrow-spec.md): **nguồn đúng duy nhất** về hành vi (30 quyết định, máy trạng thái, API, dữ liệu, câu chữ).
 2. [escrow-plan.md](escrow-plan.md): kế hoạch, "Hợp đồng chung" (S0), từng task với test cụ thể và tiêu chí "xong khi".
 3. [phan-cong-code.md](phan-cong-code.md): **ai sở hữu file nào, thứ tự làm, bàn giao**. Chỉ làm task của người đang giao việc cho bạn; không sửa file của người kia.
-4. [docs/luong-he-thong.md](docs/luong-he-thong.md) (sơ đồ) và [docs/mockups/van-chuyen-mo-phong.html](docs/mockups/van-chuyen-mo-phong.html) (mẫu giao diện bấm thử).
+4. [docs/luong-he-thong.md](docs/luong-he-thong.md) (sơ đồ) và [docs/mockups/van-chuyen-mo-phong.html](docs/mockups/van-chuyen-mo-phong.html) (chỉ minh họa luồng vận chuyển mô phỏng; **không phải mẫu thiết kế giao diện**, giao diện sẽ do Kiệt thiết kế lại).
 
 Spec và plan lệch nhau thì theo spec và báo người giao việc. Muốn đổi một quyết định: **không tự đổi**, hỏi trước.
 

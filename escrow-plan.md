@@ -10,7 +10,7 @@
 
 | Có rồi | Chưa có |
 |---|---|
-| Spec (30 quyết định), plan này, sơ đồ luồng, mockup bấm thử, bộ thử AI ở `spike/`. **Trên `main`: code của Trí** (PR #2): kiểu dữ liệu, bảng quyền theo sự kiện, máy trạng thái cấp 1 (đường P1), sổ cái chống lặp, so sánh tiêu chí, 4 route preset, 32 test xanh | **Khung ứng dụng** (`package.json`, `lib/config.ts`, `lib/schema.sql`), `lib/service.ts` (`act`), giao diện, mọi route còn lại, AI, deploy, đo giới hạn Vercel, bộ 30 chat của Yến, proposal bản cuối của Yến |
+| Spec (30 quyết định), plan này, sơ đồ luồng, mockup HTML (chỉ minh họa luồng, không phải mẫu thiết kế), bộ thử AI ở `spike/`. **Trên `main`: code của Trí** (PR #2): kiểu dữ liệu, bảng quyền theo sự kiện, máy trạng thái cấp 1 (đường P1), sổ cái chống lặp, so sánh tiêu chí, 4 route preset, 32 test xanh | **Khung ứng dụng** (`package.json`, `lib/config.ts`, `lib/schema.sql`), `lib/service.ts` (`act`), giao diện, mọi route còn lại, AI, deploy, đo giới hạn Vercel, bộ 30 chat của Yến, proposal bản cuối của Yến |
 
 Còn khoảng 50 giờ đến **freeze 12:00 ngày 02/12**. Cách làm cho kịp: **mỗi người tự code trọn một phía, nối nhau bằng một đường API, ghép ba lần** (mục dưới). Ai làm gì, từng việc, giờ ước lượng: [phan-cong-code.md](phan-cong-code.md).
 
@@ -474,7 +474,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 **Files:** Create `app/page.tsx`, `app/components/Stepper.tsx`, `RoleSwitch.tsx`, `TermsTable.tsx`, `WalletBadge.tsx`, `DemoBanner.tsx`; Test `tests/ui/flow1.test.tsx`.
 
-**Interfaces:** Consumes API qua `lib/client/api.ts` (chạy `MockBackend` hoặc máy chủ thật tùy `API_MODE`; chi tiết ở [phan-cong-code.md](phan-cong-code.md)). Văn bản giao diện theo Phụ lục A1 và spec 4.3. Tên và slogan lấy từ `lib/config.ts` (`APP_NAME`, `APP_TAGLINE`), **không viết cứng**. Đầu trang là **DealMate** và phụ đề; chân trang có slogan và dòng "Sản phẩm dự thi MoMo Tech Contest 2026…". Phong cách và bố cục tham khảo `docs/mockups/van-chuyen-mo-phong.html` (màu nhấn xanh `#1d4ed8`, chip vai, thẻ có viền, dải vàng cảnh báo).
+**Interfaces:** Consumes API qua `lib/client/api.ts` (chạy `MockBackend` hoặc máy chủ thật tùy `API_MODE`; chi tiết ở [phan-cong-code.md](phan-cong-code.md)). Văn bản giao diện theo Phụ lục A1 và spec 4.3. Tên và slogan lấy từ `lib/config.ts` (`APP_NAME`, `APP_TAGLINE`), **không viết cứng**. Đầu trang là **DealMate** và phụ đề; chân trang có slogan và dòng "Sản phẩm dự thi MoMo Tech Contest 2026…". **Giao diện dùng React + Tailwind** (`app/components/ui.tsx` có các thành phần chung). Bố cục hiện tại là **tạm để chạy luồng**; thiết kế đồ họa sẽ do Kiệt làm lại, nên mọi kiểu dáng đặt ở `ui.tsx` và `app/globals.css`, không rải trong logic.
 
 - [ ] **Step 1: Test thành phần (phải thất bại).**
   - `Stepper` với `current=2` đánh dấu bước 2, 5 nhãn đúng thứ tự (A1).
@@ -526,7 +526,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ## Task 9: Giao diện bước 4–5 (Kiệt, 01/12)
 
-**Files:** Create `app/components/ShipPanel.tsx`, `InspectPanel.tsx`, `GateChecklist.tsx`, `ResultPanel.tsx`, `DiscountOffer.tsx`, `ReturnPanel.tsx`, `Timeline.tsx`; Test `tests/ui/flow2.test.tsx`. (`ShipmentCard.tsx` và `CarrierPanel.tsx` thuộc Task 10b.) Mẫu giao diện: `docs/mockups/van-chuyen-mo-phong.html`.
+**Files:** Create `app/components/ShipPanel.tsx`, `InspectPanel.tsx`, `GateChecklist.tsx`, `ResultPanel.tsx`, `DiscountOffer.tsx`, `ReturnPanel.tsx`, `Timeline.tsx`; Test `tests/ui/flow2.test.tsx`. (`ShipmentCard.tsx` và `CarrierPanel.tsx` thuộc Task 10b.) Giao diện React + Tailwind; bố cục tạm, thiết kế đồ họa làm lại sau.
 
 - [ ] **Step 1: Test (phải thất bại).** `InspectPanel` hiển thị bảng đạt/không đạt; dòng `unknown` có hai nút "Đạt" và "Không đạt"; chọn "Không đạt" hiện ô ghi chú bắt buộc; nút "Xác nhận kết quả" **bị vô hiệu** đến khi mọi dòng `unknown` đã được trả lời. `GateChecklist` nhận `gate` và vẽ 4 dòng ✓/✗ đúng thứ tự spec quyết định 24. `ResultPanel` ở trạng thái `RELEASED` hiện "Đã chuyển tiền cho bên bán (mô phỏng)"; ở `DISPUTED` liệt kê các tiêu chí lệch. `DiscountOffer` ở `DISCOUNT_OFFERED` (vai bên mua) hiện số tiền đề nghị, hai nút "Đồng ý, giữ hàng" / "Từ chối" và dòng "coi như chấp nhận sau 24 giờ". `ReturnPanel` ở `RETURNING` (vai bên mua) có nút "Tạo vận đơn trả"; ở `RETURN_DELIVERED` (vai bên bán) có ô tải ảnh mã định danh, mục 1 "Mã định danh" (tích sẵn khi code so được) và mục 2 "Tình trạng hàng"; chọn sai ở mục nào cũng hiện ô ghi chú bắt buộc.
 - [ ] **Step 2:** Dựng: bên bán thấy mã 4 chữ số, tải ảnh đóng gói và **ảnh mã định danh** rồi bấm "Gửi hàng" (chặng 1, hiện "Đã ghi mã định danh: IMEI đuôi …" và mã vận đơn); bên mua thấy thẻ theo dõi vận đơn, ở `IN_TRANSIT` có "Tôi đã nhận hàng" và (sau 3 ngày) "Chưa nhận được hàng"; khi giao thành công: tải 1–4 ảnh bằng chứng và **ảnh mở hộp**, xem bảng, cảnh báo và cổng nhả tiền, trả lời dòng cần xác nhận. Bước trả hàng (spec 3, bước 5b) hiện trong khung bước 5 với đồng hồ đếm ngược. Cột phải: số dư ví, thẻ theo dõi vận đơn, dòng thời gian (sự kiện mô phỏng có nhãn `mô phỏng`).
