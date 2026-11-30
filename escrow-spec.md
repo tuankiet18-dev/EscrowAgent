@@ -371,7 +371,7 @@ Trước mọi lần gửi model, `maskPii` thay: số điện thoại Việt Na
 
 | Khóa | Mức | So sánh (code) với `ReadValue` |
 |---|---|---|
-| `model` | 1 | Chuẩn hóa (chữ thường, bỏ khoảng trắng và dấu) rồi kiểm tra chuỗi cam kết nằm trong chuỗi đọc được hoặc ngược lại |
+| `model` | 1 | So toàn bộ tên máy sau khi chuyển về chữ thường, bỏ khoảng trắng và dấu. Hai tên phải bằng nhau. Ví dụ cam kết `iPhone 15 Pro` mà ảnh đọc `iPhone 15` thì không đạt. |
 | `dung_luong` | 1 | Số GB đầu tiên trong cam kết bằng `dung_luong_gb` (1TB = 1024) |
 | `pin_toi_thieu_pct` | 1 | `pin_pct ≥ ngưỡng` |
 | `imei_4_so_cuoi` | 1 | Đuôi cam kết (bỏ khoảng trắng) có trong `imei_4_cuoi` |
