@@ -1,6 +1,7 @@
-import { DealResponseSchema, type DealResponse, type Shipment } from './api-types';
+import { DealResponseSchema, type DealResponse, type Shipment, type PresetId } from './api-types';
 import { balances, type LedgerTransaction } from './domain/ledger';
 import type { Actor, DealCtx, DealState, ExtractResult, ItemIds, Term } from './domain/types';
+import { returnIdentity } from './preset-actions/return-identity';
 import { inspection } from './preset-actions/evidence';
 
 type SqlNumber = number | string | null;
@@ -8,7 +9,7 @@ export function numeric(value: SqlNumber): number | null {
   return value === null ? null : Number(value);
 }
 export interface DealRow {
-  id: string; preset: string | null; state: DealState; terms_version: number; terms: Term[];
+  id: string; preset: PresetId | null; state: DealState; terms_version: number; terms: Term[];
   price: SqlNumber; deposit: SqlNumber; agreed_deadline: SqlNumber; ship_deadline: SqlNumber;
   delivery_deadline: SqlNumber; inspection_deadline: SqlNumber; dispute_deadline: SqlNumber;
   offer_deadline: SqlNumber; return_deadline: SqlNumber; return_receive_deadline: SqlNumber;
@@ -49,12 +50,17 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     at: number | string; actor: Actor; type: string; source: string | null; note: string | null;
   }>(`
     SELECT at, actor, type, payload->>'source' AS source,
-      CASE WHEN type='CARRIER' THEN payload->>'status' END AS note
+      CASE WHEN type='CARRIER' THEN payload->>'status'
+           WHEN type='RETURN_RECEIVED' THEN payload->>'note'
+           WHEN type='ARBITER_DECIDE' THEN payload->>'reason' END AS note
     FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
   const warnings: string[] = [];
+  if (row.extract.tu_choi_ky_quy) warnings.push('Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ.');
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
   if (ctx.inspect.idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
+  const idCheck = row.return_receive_deadline === null ? undefined : await returnIdentity(tx, row.id, row.shipped_ids);
   return DealResponseSchema.parse({
+    idCheck,
     dealId: row.id, preset: row.preset, state: row.state, termsVersion: ctx.termsVersion,
     product: row.extract.san_pham, price: numeric(row.price), deposit: numeric(row.deposit),
     deadline: ctx.agreedDeadline === null ? null : new Date(ctx.agreedDeadline).toISOString(),

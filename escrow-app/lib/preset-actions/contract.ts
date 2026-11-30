@@ -19,7 +19,7 @@ export interface LockedPresetDeal {
   secretCode: string;
   presetEvidence: readonly PresetAsset[] | null;
   act(event: DealEvent, patch?: { shippedIds: ItemIds | null }): Promise<void>;
-  createOutboundShipment(): Promise<string>;
+  createShipment(leg: 'out' | 'return'): Promise<string>;
   saveInspection(flags: DealCtx['inspect']): Promise<void>;
   view(): Promise<{ warnings: string[] }>;
 }

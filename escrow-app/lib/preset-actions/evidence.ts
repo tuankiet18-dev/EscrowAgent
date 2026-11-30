@@ -3,7 +3,7 @@ import { compareTerm, sameItem, tierOf } from '../domain/terms';
 import type { ItemIds, ReadValue, Term, TermKey, Verdict } from '../domain/types';
 import type { LockedPresetDeal, PresetAsset } from './contract';
 
-export async function recordEvidence(deal: LockedPresetDeal, stage: 1 | 2, assets: readonly PresetAsset[]) {
+export async function recordEvidence(deal: LockedPresetDeal, stage: PresetAsset['stage'], assets: readonly PresetAsset[]) {
   for (const { kind, imageSha256, cachedRead } of assets) {
     if (!/^[a-f0-9]{64}$/i.test(imageSha256)) throw new Error('Invalid preset image digest');
     // A retry of the same photographic evidence must not create a second item.

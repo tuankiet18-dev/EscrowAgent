@@ -26,7 +26,7 @@ async function ship(deal: LockedPresetDeal) {
   if (!codeFound) warnings.push('Chưa thấy mã xác thực trong ảnh. Hãy đặt mã cạnh sản phẩm và chụp lại.');
   if (!shippedIds) warnings.push('Chưa ghi nhận mã nhận diện sản phẩm (IMEI hoặc serial nếu có). Hãy bổ sung để đối chiếu khi giao và trả hàng.');
   await recordEvidence(deal, 1, assets);
-  const waybill = await deal.createOutboundShipment();
+  const waybill = await deal.createShipment('out');
   await deal.act({ type: 'SHIP_EVIDENCE', actor: 'seller' }, { shippedIds });
   const view = await deal.view();
   return { ...view, codeFound, shippedIds, waybill, warnings: [...new Set([...view.warnings, ...warnings])] };

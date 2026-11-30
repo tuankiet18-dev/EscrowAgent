@@ -59,7 +59,7 @@ it('settles the complete preset using server reads, recorded answers, transition
         if (patch) shippedIds = patch.shippedIds;
         await tx.query('UPDATE deals SET state=$2, shipped_ids=$3 WHERE id=$1', [id, state, JSON.stringify(shippedIds)]);
       },
-      async createOutboundShipment() {
+      async createShipment() {
         const waybill = 'VD-10001';
         await tx.query("INSERT INTO shipments(waybill,deal_id,leg,status,created_at) VALUES ($1,$2,'out','created',$3)", [waybill, id, ctx.now]);
         return waybill;

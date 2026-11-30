@@ -6,14 +6,14 @@ import { ownedSession } from './session';
 
 type Context = { params: Promise<{ id: string }> };
 
-export function dealPost<T>(schema: z.ZodType<T>, execute: (deal: DealTransaction, body: T) => Promise<void>) {
+export function dealPost<T>(schema: z.ZodType<T>, execute: (deal: DealTransaction, body: T) => Promise<void | { waybill: string }>) {
   return async (request: Request, context: Context) => {
     try {
       const id = (await context.params).id;
       const raw = await readJson(request);
       const view = await withDeal(openDb(), ownedSession(request), id, async deal => {
-        await execute(deal, parseBody(raw, schema));
-        return deal.view();
+        const extras = await execute(deal, parseBody(raw, schema));
+        return { ...await deal.view(), ...extras };
       });
       return Response.json(view);
     } catch (error) { return errorResponse(error); }

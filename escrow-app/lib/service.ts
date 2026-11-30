@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { FINAL_STATES, type DealView } from './api-types';
+import { FINAL_STATES, type DealView, type PresetId } from './api-types';
 import { HOUR } from './config';
 import { openDb, type Db } from './db';
 import { applyEffect, balances, createWallets, type LedgerTransaction } from './domain/ledger';
@@ -8,7 +8,7 @@ import { ROLE_OF } from './domain/roles';
 import { DomainError, type DealCtx, type DealEvent, type DealState, type ItemIds, type Term } from './domain/types';
 import { HttpError, notFound } from './http';
 import type { LockedPresetDeal, PresetRunner } from './preset-actions/contract';
-import { p1Code, p1Evidence, p1Extract } from './presets/p1';
+import { presets } from './presets';
 import { ownedSession, sessionOffset } from './session';
 import { buildView, domainContext, type DealRow } from './view';
 
@@ -16,6 +16,11 @@ interface DealPatch {
   shippedIds?: ItemIds | null;
   edit?: { termsVersion: number; terms: Term[]; price: number | null; deadline: number | null };
   carrierAt?: number;
+}
+
+interface ReturnPickup {
+  waybill: string;
+  at?: number;
 }
 
 export class DealTransaction implements LockedPresetDeal {
@@ -26,7 +31,7 @@ export class DealTransaction implements LockedPresetDeal {
   get secretCode() { return this.row.secret_code; }
   get shippedIds() { return this.row.shipped_ids; }
   get terms() { return this.row.terms; }
-  get presetEvidence() { return this.row.preset === 'p1' ? p1Evidence : null; }
+  get presetEvidence() { return this.row.preset ? presets[this.row.preset].evidence : null; }
   view() { return buildView(this.tx, this.row, this.now); }
 
   async act(event: DealEvent, patch: DealPatch = {}) {
@@ -73,7 +78,18 @@ export class DealTransaction implements LockedPresetDeal {
     this.row = rows[0];
   }
 
-  async settleDue() {
+  async settleDue(pickup?: ReturnPickup) {
+    if (pickup && this.state === 'RETURN_SHIPPED' && this.row.return_deadline !== null) {
+      const deadline = Number(this.row.return_deadline);
+      const pickedAt = pickup.at ?? this.now;
+      if (pickedAt <= deadline && deadline <= this.now) {
+        // A valid pickup on the waiting waybill takes precedence over its uncommitted timeout.
+        const { rows } = await this.tx.query(
+          `SELECT 1 FROM shipments WHERE deal_id=$1 AND waybill=$2 AND leg='return'
+           AND status='created' AND created_at <= $3`, [this.dealId, pickup.waybill, pickedAt]);
+        if (rows.length) return false;
+      }
+    }
     let changed = false;
     while (!FINAL_STATES.some(state => state === this.state)) {
       try {
@@ -87,12 +103,12 @@ export class DealTransaction implements LockedPresetDeal {
     return changed;
   }
 
-  async createOutboundShipment() {
+  async createShipment(leg: 'out' | 'return') {
     for (let attempt = 0; attempt < 10; attempt++) {
       const waybill = 'VD-' + String(randomInt(100_000)).padStart(5, '0');
       const inserted = await this.tx.query(
-        "INSERT INTO shipments(waybill,deal_id,leg,created_at) VALUES ($1,$2,'out',$3) ON CONFLICT DO NOTHING RETURNING waybill",
-        [waybill, this.dealId, this.now]);
+        "INSERT INTO shipments(waybill,deal_id,leg,created_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING waybill",
+        [waybill, this.dealId, leg, this.now]);
       if (!inserted.rows.length) continue;
       await this.tx.query("INSERT INTO shipment_events(waybill,status,at,source) VALUES ($1,'created',$2,'simulated')",
         [waybill, this.now]);
@@ -115,11 +131,12 @@ async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, of
   return new DealTransaction(tx, rows[0], Date.now() + offset, rows[0].observed_state);
 }
 
-export async function withDeal<T>(db: Db, sessionId: string, id: string, work: (deal: DealTransaction) => Promise<T>) {
+export async function withDeal<T>(db: Db, sessionId: string, id: string,
+    work: (deal: DealTransaction) => Promise<T>, pickup?: ReturnPickup) {
   const result = await db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId);
     const deal = await lockDeal(tx, sessionId, id, offset);
-    if (!(await deal.settleDue())) return { value: await work(deal) };
+    if (!(await deal.settleDue(pickup))) return { value: await work(deal) };
     // Preserve already-due settlement if the requested action is no longer legal.
     await tx.query('SAVEPOINT requested_action');
     try {
@@ -144,17 +161,18 @@ export function act(db: Db, sessionId: string, id: string, event: DealEvent, pat
 export const withLockedPresetDeal: PresetRunner = (request, id, work) =>
   withDeal(openDb(), ownedSession(request), id, work);
 
-export async function createPresetDeal(db: Db, sessionId: string) {
+export async function createPresetDeal(db: Db, sessionId: string, presetId: PresetId = 'p1') {
   return db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId);
     const now = Date.now() + offset;
-    const extract = p1Extract(now);
+    const preset = presets[presetId];
+    const extract = preset.extract(now);
     const id = randomUUID();
     const { rows } = await tx.query<DealRow>(
       `INSERT INTO deals(id, session_id, state, preset, extract, terms, price, deposit, agreed_deadline, secret_code)
-       VALUES ($1,$2,'DRAFT','p1',$3,$4,$5,$6,$7,$8) RETURNING *`,
-      [id, sessionId, JSON.stringify(extract), JSON.stringify(extract.tieu_chi), extract.gia_vnd, extract.coc_vnd,
-        Date.parse(extract.han_ban_giao!), p1Code]);
+       VALUES ($1,$2,'DRAFT',$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+      [id, sessionId, presetId, JSON.stringify(extract), JSON.stringify(extract.tieu_chi), extract.gia_vnd, extract.coc_vnd,
+        extract.han_ban_giao === null ? null : Date.parse(extract.han_ban_giao), preset.code]);
     await createWallets(tx, sessionId, id);
     await tx.query("INSERT INTO events(deal_id,at,actor,type) VALUES ($1,$2,'system','DEAL_CREATED')", [id, now]);
     return buildView(tx, rows[0], now);

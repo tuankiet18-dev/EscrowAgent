@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import * as database from '../../lib/db';
 import { DealResponseSchema } from '../../lib/api-types';
-import { p1Evidence } from '../../lib/presets/p1';
+import { presets } from '../../lib/presets';
 import { POST as session } from '../../app/api/session/route';
 import { POST as create } from '../../app/api/deals/route';
 import { POST as edit } from '../../app/api/deals/[id]/terms/route';
@@ -15,7 +15,7 @@ import { POST as ship } from '../../app/api/deals/[id]/ship/route';
 import { POST as webhook } from '../../app/api/carrier/webhook/route';
 import { GET as get } from '../../app/api/deals/[id]/route';
 import { POST as advance } from '../../app/api/session/advance/route';
-import { HOUR } from '../../lib/config';
+import { CHAT_MAX_CHARS, HOUR } from '../../lib/config';
 
 const db = new PGlite();
 beforeAll(async () => {
@@ -27,6 +27,15 @@ function request(body: unknown, cookie = '') {
   return new Request('https://example.test/api', {method:'POST', headers:{ 'content-type':'application/json', cookie }, body:JSON.stringify(body)});
 }
 const params = (id: string) => ({ params: Promise.resolve({id}) });
+
+it('enforces the chat length limit before creating a preset deal', async () => {
+  const chat = 'a'.repeat(CHAT_MAX_CHARS);
+  const oversized = await create(request({preset:'p3',chat:chat + 'a'}));
+  expect(oversized.status).toBe(400);
+  expect(await oversized.json()).toMatchObject({error:'ChatTooLong'});
+  expect(oversized.headers.get('set-cookie')).toBeNull();
+  expect((await create(request({preset:'p3',chat}))).status).toBe(201);
+});
 
 it('creates a session on first use, isolates deals and only resets the requesting session', async () => {
   const response = await create(request({preset:'p1',chat:''}));
@@ -66,7 +75,7 @@ it('invalidates previous confirmations on edit, rejects stale edits, and enforce
 });
 
 it('binds cached observations to the shipped preset images', () => {
-  for (const asset of p1Evidence) {
+  for (const asset of Object.values(presets).flatMap(preset => preset.evidence)) {
     const image = readFileSync(new URL('../../lib/presets/images/' + asset.file, import.meta.url));
     expect(createHash('sha256').update(image).digest('hex')).toBe(asset.imageSha256);
   }
@@ -116,4 +125,26 @@ it('reloads the last shipment progress alongside failed attempts in the timeline
     history: ['created', ...milestones],
     timeline: milestones.map(note => ({ note, source: 'simulated' })),
   });
+});
+
+it('creates the refusal preset from the agreed chat and cancels without a transfer', async () => {
+  const response = await create(request({preset:'p3',chat:''}));
+  expect(response.status).toBe(201);
+  const view = DealResponseSchema.parse(await response.json());
+  expect(view).toMatchObject({preset:'p3', product:'iPhone 13', price:6_000_000, deposit:null, deadline:null, refusedEscrow:true});
+  const closed = await decline(request({role:'seller'}, response.headers.get('set-cookie')!.split(';')[0]), params(view.dealId));
+  expect(await closed.json()).toMatchObject({state:'CANCELLED',balances:{buyer:50_000_000,escrow:0,seller:0}});
+});
+
+it('stores the wrong-device preset with the original agreement and the actual shipped identity', async () => {
+  const response = await create(request({preset:'p2',chat:''}));
+  expect(response.status).toBe(201);
+  const view = DealResponseSchema.parse(await response.json());
+  expect(view.terms.find(term => term.key === 'imei_4_so_cuoi')?.value).toBe('8842');
+  const cookie = response.headers.get('set-cookie')!.split(';')[0];
+  const ctx = params(view.dealId);
+  for (const role of ['buyer','seller']) await confirm(request({role,termsVersion:1},cookie),ctx);
+  await fund(request({role:'buyer'},cookie),ctx);
+  const sent = await ship(request({role:'seller',usePreset:true},cookie),ctx);
+  expect(await sent.json()).toMatchObject({state:'SHIPPED', shippedIds:{imei_4_cuoi:['8824']}});
 });

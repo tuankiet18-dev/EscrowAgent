@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import type { DealView } from '../../lib/api-types';
-import { HOUR, INSPECT_MS, NOT_RECEIVED_AFTER_MS, RETURN_RECEIVE_MS } from '../../lib/config';
+import { HOUR, INSPECT_MS, NOT_RECEIVED_AFTER_MS, RETURN_MS, RETURN_RECEIVE_MS } from '../../lib/config';
 import { applyCarrierEvent } from '../../lib/domain/carrier';
 import type { CarrierStatus } from '../../lib/domain/types';
 import { act, createPresetDeal, withDeal } from '../../lib/service';
@@ -35,7 +35,7 @@ async function outboundShipment() {
   await act(db, sessionId, dealId, { type: 'FUND', actor: 'buyer' });
   const waybill = await withDeal(db, sessionId, dealId, async deal => {
     await deal.act({ type: 'SHIP_EVIDENCE', actor: 'seller' });
-    return deal.createOutboundShipment();
+    return deal.createShipment('out');
   });
   return { dealId, price, waybill };
 }
@@ -128,18 +128,79 @@ it('records repeated failures and delivery attempts while keeping the shipment a
   expect(delivered).toMatchObject({ state: 'INSPECTION', shipments: [{ status: 'delivered' }] });
 });
 
-it('uses the occurrence time of a return delivery to start the seller confirmation window', async () => {
+async function returnShipment() {
   const { dealId, waybill } = await outboundShipment();
   await applyCarrierEvent(db, sessionId, waybill, 'picked');
   await applyCarrierEvent(db, sessionId, waybill, 'delivered');
   await act(db, sessionId, dealId, { type: 'INSPECT_RESULT', actor: 'buyer', buyerAccepts: false, failedKeys: ['model'] });
-  await act(db, sessionId, dealId, { type: 'SELLER_REFUND', actor: 'seller' });
-  const returnWaybill = 'return-shipment';
+  const returning = await act(db, sessionId, dealId, { type: 'SELLER_REFUND', actor: 'seller' });
+  const returnWaybill = await withDeal(db, sessionId, dealId, async deal => {
+    await deal.act({ type: 'RETURN_SHIP', actor: 'buyer' });
+    return deal.createShipment('return');
+  });
+  return { dealId, returnWaybill, deadline: returning.deadlines.return! };
+}
+
+it.each([['before', -HOUR], ['at', 0]] as const)(
+  'keeps escrow when a delayed return pickup occurred %s the deadline', async (_when, delta) => {
+    const { dealId, returnWaybill, deadline } = await returnShipment();
+    setSessionClock(deadline + HOUR);
+    const pickedAt = deadline + delta;
+    const picked = await applyCarrierEvent(db, sessionId, returnWaybill, 'picked', pickedAt);
+    expect(picked).toMatchObject({
+      state: 'RETURN_IN_TRANSIT', goodsWith: 'carrier', clockNow: deadline + HOUR,
+      balances: { buyer: 35_000_000, escrow: 15_000_000, seller: 0 },
+    });
+    expectCarrierRecord(picked, returnWaybill, 'picked', pickedAt);
+    expect(await applyCarrierEvent(db, sessionId, returnWaybill, 'picked', pickedAt)).toEqual(picked);
+    expect(await withDeal(db, sessionId, dealId, deal => deal.view())).toEqual(picked);
+  });
+
+it('leaves a committed release intact when the return pickup was on time', async () => {
+  const { dealId, returnWaybill, deadline } = await returnShipment();
+  setSessionClock(deadline + HOUR);
+  const reload = () => withDeal(db, sessionId, dealId, deal => deal.view());
+  const ledger = () => db.query('SELECT * FROM ledger WHERE deal_id=$1 ORDER BY id', [dealId]);
+  const released = await reload();
+  expect(released).toMatchObject({ state: 'RELEASED', balances: { escrow: 0, seller: 15_000_000 } });
+  const entries = await ledger();
+  await expect(applyCarrierEvent(db, sessionId, returnWaybill, 'picked', deadline - HOUR))
+    .rejects.toMatchObject({ code: 'IllegalTransition' });
+  expect(await ledger()).toEqual(entries);
+  expect(await reload()).toEqual(released);
+});
+
+it.each([
+  ['late', sessionStart + RETURN_MS + 1, 'IllegalTransition'],
+  ['missing', undefined, 'IllegalTransition'],
+  ['before shipment creation', sessionStart - 1, 'InvalidInput'],
+] as const)('commits overdue release for a return pickup with a %s timestamp', async (_label, at, code) => {
+  const { dealId, returnWaybill, deadline } = await returnShipment();
+  setSessionClock(deadline + HOUR);
+  await expect(applyCarrierEvent(db, sessionId, returnWaybill, 'picked', at)).rejects.toMatchObject({ code });
+  // Inspect the ledger before a subsequent GET can settle the deal.
+  expect((await db.query("SELECT id FROM ledger WHERE deal_id=$1 AND kind='RELEASE'", [dealId])).rows).toHaveLength(1);
+});
+
+it('settles the current return when the delayed pickup names a closed waybill', async () => {
+  const { dealId, returnWaybill } = await returnShipment();
+  await applyCarrierEvent(db, sessionId, returnWaybill, 'damaged');
+  const replacement = await act(db, sessionId, dealId, {
+    type: 'ARBITER_DECIDE', actor: 'arbiter', outcome: 'refund', reason: 'Send a replacement return shipment',
+  });
   await withDeal(db, sessionId, dealId, async deal => {
     await deal.act({ type: 'RETURN_SHIP', actor: 'buyer' });
-    await deal.tx.query("INSERT INTO shipments(waybill, deal_id, leg, created_at) VALUES ($1, $2, 'return', $3)",
-      [returnWaybill, dealId, deal.now]);
+    await deal.createShipment('return');
   });
+  const deadline = replacement.deadlines.return!;
+  setSessionClock(deadline + HOUR);
+  await expect(applyCarrierEvent(db, sessionId, returnWaybill, 'picked', deadline - HOUR))
+    .rejects.toMatchObject({ code: 'IllegalTransition' });
+  expect((await db.query("SELECT id FROM ledger WHERE deal_id=$1 AND kind='RELEASE'", [dealId])).rows).toHaveLength(1);
+});
+
+it('uses the occurrence time of a return delivery to start the seller confirmation window', async () => {
+  const { returnWaybill } = await returnShipment();
   await applyCarrierEvent(db, sessionId, returnWaybill, 'picked');
 
   const deliveredAt = sessionStart + HOUR;

@@ -309,6 +309,8 @@ Sự kiện `CARRIER` trùng (cùng vận đơn, cùng `status`) bị bỏ qua �
 
 `settleDue(dealId)` chạy ở đầu mọi route chạm tới deal và sau `POST /api/session/advance`. Nó gửi `TICK` lặp lại cho tới khi không còn hạn nào đã qua. Khi `TICK` mở một hạn mới, hạn mới tính **từ thời điểm hạn cũ**, không từ `now`. Ví dụ tua 96 giờ từ `DISPUTED` đi `DISPUTED → RETURNING → RELEASED` (bên bán im lặng thì phải nhận hàng trả, nhưng bên mua cũng im lặng không trả thì tiền về bên bán). Tua bao lâu ở `LOCKED`, `SHIPPED`, `IN_TRANSIT`, `RETURN_IN_TRANSIT`, `ARBITER` cũng không đổi trạng thái. Khóa chống lặp của hiệu ứng tiền khi hết hạn: `tick:{dealId}:{state}`.
 
+Khi webhook `picked` của vận đơn trả đang chờ lấy và việc nhả tiền do hết hạn cùng được xét trong một giao dịch, máy chủ dùng mốc lấy hàng để phân xử. Nếu mốc hợp lệ theo mục 10.1 và thời điểm lấy hàng không muộn hơn `returnDeadline`, ghi nhận `RETURN_IN_TRANSIT` và giữ tiền ký quỹ, kể cả khi webhook đến sau hạn. Nếu thiếu `at`, dùng giờ phiên lúc xử lý. Nếu hàng được lấy sau hạn, áp dụng quy tắc nhả tiền cho bên bán. Nếu một yêu cầu trước đã ghi sổ nhả tiền, webhook hợp lệ báo mốc lấy hàng lần đầu trả `409` và giữ nguyên bút toán.
+
 `CANCEL_LATE` và `NOT_RECEIVED` không tự chạy: bên mua phải bấm, vì bên mua có thể muốn chờ thêm.
 
 ## 6. AI

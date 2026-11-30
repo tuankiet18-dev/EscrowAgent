@@ -19,17 +19,27 @@ export function p1Extract(now: number): ExtractResult {
     ],
   };
 }
-function read(values: Partial<ReadValue>): ReadValue {
+export function cachedRead(values: Partial<ReadValue>): ReadValue {
   return { model: null, dung_luong_gb: null, pin_pct: null, imei_4_cuoi: [], serial_cuoi: null,
     chu_ky_sac: null, ma_xac_thuc: null, mo_ta: null, do_tin_cay: 1, ...values };
 }
 
-const device = { file: 'device.png', imageSha256: '555bf2f39948fedb7ccfd5528d2f7a236a8afddbf5935c8fc27c5a083f492e69',
-  cachedRead: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, imei_4_cuoi: ['8842'] }) };
-export const p1Evidence: (PresetAsset & { file: string })[] = [
-  { stage: 1, kind: 'package', file: 'parcel.png', imageSha256: '89317bf05b0f60cb6dd2e9a41c961c7354ced317b440e193a987cd735a573ef9', cachedRead: read({ ma_xac_thuc: p1Code }) },
-  { stage: 1, kind: 'id', ...device },
-  { stage: 2, kind: 'inspect', ...device },
-  { stage: 2, kind: 'inspect', file: 'battery.png', imageSha256: '095e59c19eb99cfaa883d9c7f01a6412a4e76dbadd627accabf116af22b7eb32', cachedRead: read({ pin_pct: 92 }) },
-  { stage: 2, kind: 'unbox', file: 'unboxing.png', imageSha256: '4700207573fcb4b09d2f670f7e5109d384fc8aa670d9da72b14ed935fe66d44d', cachedRead: read({ ma_xac_thuc: p1Code }) },
-];
+type Photo = { file: string; imageSha256: string; cachedRead: ReadValue };
+
+export function phoneEvidence(device: Photo, battery: Photo): (PresetAsset & {file:string})[] {
+  return [
+    { stage: 1, kind: 'package', file: 'parcel.png', imageSha256: '89317bf05b0f60cb6dd2e9a41c961c7354ced317b440e193a987cd735a573ef9', cachedRead: cachedRead({ ma_xac_thuc: p1Code }) },
+    { stage: 1, kind: 'id', ...device },
+    { stage: 2, kind: 'inspect', ...device },
+    { stage: 2, kind: 'inspect', ...battery },
+    { stage: 2, kind: 'unbox', file: 'unboxing.png', imageSha256: '4700207573fcb4b09d2f670f7e5109d384fc8aa670d9da72b14ed935fe66d44d', cachedRead: cachedRead({ ma_xac_thuc: p1Code }) },
+    { stage: 3, kind: 'return', ...device },
+  ];
+}
+
+export const p1Evidence = phoneEvidence(
+  { file: 'device.png', imageSha256: '555bf2f39948fedb7ccfd5528d2f7a236a8afddbf5935c8fc27c5a083f492e69',
+    cachedRead: cachedRead({ model:'iPhone 15 Pro', dung_luong_gb:256, imei_4_cuoi:['8842'] }) },
+  { file: 'battery.png', imageSha256: '095e59c19eb99cfaa883d9c7f01a6412a4e76dbadd627accabf116af22b7eb32',
+    cachedRead: cachedRead({ pin_pct:92 }) },
+);
