@@ -21,12 +21,12 @@
 
 | Người | Vai | Phụ trách trong `escrow-plan.md` | Sở hữu |
 |---|---|---|---|
-| **Trí** (IT) | AI và logic tiền | S0 (cùng Kiệt), T2 máy trạng thái (đầu tiên), T3 sổ cái, T1 khóa và so sánh, T4 lớp gọi model, T5 trích xuất, T8 đọc ảnh, T10 tranh chấp và hết hạn | `lib/domain/`, `lib/ai/`, `scripts/eval-*`, prompt và model, số liệu đo cho slide |
-| **Kiệt** (IT) | **Trưởng nhóm, người nộp bài.** Hạ tầng, API, giao diện | S0 (cùng Trí), T0 dựng và deploy, T6 API, `act` và phiên, T7 giao diện bước 1–3, **T10b vận chuyển mô phỏng**, T9 giao diện bước 4–5, T11 chế độ giám khảo và kịch bản mẫu, T14 đóng gói zip | `app/`, `lib/session.ts`, `lib/presets/`, Vercel, Neon, biến môi trường và key trên server, README, N1, N2, N6, quyết định cắt tính năng |
+| **Trí** (IT) | **Động cơ (toàn bộ máy chủ)** | `act`, `db`, `session`, `view`, mọi route API, máy trạng thái, sổ cái, vận chuyển phía máy chủ, dữ liệu preset, AI (`llm`, `mask`, `extract`, `readEvidence`, `summary`), `smoke` | `lib/domain/`, `lib/ai/`, `lib/service.ts`, `lib/view.ts`, `lib/session.ts`, `lib/presets/`, `app/api/`, `scripts/eval-*`, `scripts/smoke.ts` |
+| **Kiệt** (IT) | **Trưởng nhóm, người nộp bài. Mặt tiền (người dùng, hạ tầng)** | Khung ứng dụng, `config.ts`, `api-types.ts`, T0 deploy, `MockBackend`, toàn bộ giao diện, bảng vận chuyển, chế độ giám khảo, README, T14 đóng gói | `app/page.tsx`, `app/components/`, `lib/client/`, `lib/api-types.ts`, `lib/config.ts`, `package.json`, Vercel, Neon, biến môi trường và key trên server, README, N1, N2, N6, quyết định cắt tính năng |
 | **Yến** (Biz) | Dữ liệu, người dùng, câu chuyện | T12 dữ liệu và phỏng vấn, **QA 25 test nghiệp vụ**, T14 slide, video, hướng dẫn | `tests/fixtures/chats.json` và `expected.json`, `docs/interview-notes.md`, `docs/user-test-60s.md`, N3, N4, N5 |
 | Cả hai IT | Kiểm tra cuối | T13 chất lượng và bảo mật, T15 ngày nộp | |
 
-**Chỗ hai IT gặp nhau:** Kiệt gọi các hàm của Trí qua giao diện hàm đã ghi trong plan (`transition`, `applyEffect`, `extractTerms`, `readEvidence`, `compareTerm`). Trong lúc chờ, Kiệt dùng **bản giả** trả dữ liệu của kịch bản mẫu P1, nên không phải đợi Trí xong mới dựng giao diện.
+**Chỗ hai IT gặp nhau:** chỉ **một đường: API HTTP và kiểu `DealView`** (`lib/api-types.ts`). Mỗi người test được phía mình (Trí bằng PGlite và `npm run smoke`; Kiệt bằng `MockBackend` dùng `transition` thật của Trí), rồi **ghép ba lần** (xem [phan-cong-code.md](phan-cong-code.md)).
 
 ## 3. Lịch theo ngày
 
@@ -40,18 +40,19 @@ Chưa có dòng code nào; việc 29/11 chủ yếu là spec, rà proposal của
 
 | Người | Việc theo thứ tự | Cuối ngày phải có |
 |---|---|---|
-| Cả hai | **S0**: hợp đồng chung (kiểu dữ liệu, schema, cấu hình, stub), 90 phút | `types.ts`, `schema.sql`, `config.ts`, stubs trên `main` |
-| Trí | **T2 máy trạng thái trước** (cấp 1 lên `main` trước trưa) → T3 sổ cái → T1 so sánh → T4 llm + mask | T2, T3 trên `main`; `npm run check` xanh |
-| Kiệt | T0 (deploy, đo giới hạn) + dữ liệu preset P1–P3 → T6 API, `act` → T7 giao diện bước 1–3 | **Lát cắt A:** P1 từ giao diện đến `RELEASED` trên link `*.vercel.app` |
-| Yến | Proposal bản cuối (hạn 18:00); 15 chat đầu; phỏng vấn 5–10 người; ảnh thật; dàn ý slide và kịch bản video (vận chuyển ghi là mô phỏng); tra nhãn hiệu DealMate | Chat, ghi chú phỏng vấn, ảnh, dàn ý |
-| Họp 22:00 (C1) | Trí: T2, T3 xong chưa? Kiệt: lát cắt A chạy chưa? Chốt quyết định 22–30 với Yến | |
+| Kiệt | Khung ứng dụng và `config.ts` (45 phút) → `api-types.ts` → T0 deploy, đo giới hạn → `lib/client/api.ts` + `MockBackend` → giao diện bước 1–3 | `main` có khung, `check` xanh; giao diện bước 1–3 chạy trên `MockBackend`; link `*.vercel.app` |
+| Trí | `act`, `db`, `session`, `view` → route của P1 → máy trạng thái cấp 2 → dữ liệu preset → `smoke` P1 | Máy chủ chạy P1 đến `RELEASED` qua HTTP |
+| Cả hai | **Ghép 1** (45 phút) trước họp 22:00 | P1 từ giao diện qua máy chủ thật đến `RELEASED` |
+| Yến | Proposal bản cuối (18:00); 15 chat đầu; phỏng vấn 5–10 người; ảnh thật; dàn ý slide và kịch bản video (vận chuyển ghi là mô phỏng); tra nhãn hiệu DealMate | Chat, ghi chú phỏng vấn, ảnh, dàn ý |
+| Họp 22:00 (C1) | Ghép 1 xong chưa? Chốt quyết định 22–30 với Yến | |
 
 ### 01/12
 
 | Người | Việc theo thứ tự | Cuối ngày phải có |
 |---|---|---|
-| Trí | T5 trích xuất + `eval:extract` (sáng sớm nếu chưa xong) → T8 đọc ảnh, `eval:ocr` → T10 tranh chấp, giảm giá hai chiều, hết hạn, tóm tắt | Eval đạt cổng, nhả nhầm = 0; T8, T10 trên `main` trước 14:00 |
-| Kiệt | **T10b vận chuyển mô phỏng (sáng)** → T9 giao diện bước 4–5 → T11 chế độ giám khảo, preset, đặt lại, tua → README nháp. **18:00 (C3): quyết có cắt bảng vận chuyển không** | **Lát cắt B:** P2 đến `REFUNDED`; deploy bản gần cuối; gửi Yến link trước 17:00 |
+| Kiệt | Giao diện bước 4–5, bảng vận chuyển, người xử lý → chế độ giám khảo, Giao nhanh, đặt lại, tua, 360 px → README nháp | Ba kịch bản bấm trọn trên `MockBackend` và sau Ghép 2, 3 trên máy chủ thật |
+| Trí | Route còn lại, máy trạng thái cấp 3, carrier, `smoke` P2, P3 → AI: `extract` + `eval-extract` → `readEvidence` + `eval-ocr` → route AI | P1, P2, P3 qua HTTP; eval đạt cổng, nhả nhầm = 0 |
+| Cả hai | **Ghép 2** ~14:00, **Ghép 3** ~18:00 (C3: quyết có cắt bảng vận chuyển không) | Ba kịch bản và Live AI qua máy chủ thật; deploy bản gần cuối; gửi Yến link trước 17:00 |
 | Yến | Bài thử 60 giây; **từ 17:00 chạy 25 test nghiệp vụ** (plan, Phụ lục B), gửi lỗi trước 21:00; slide bản nháp 1 | Kết quả thử 60 giây; danh sách lỗi QA; slide nháp |
 | Họp 22:00 (C4) | Lỗi QA nào nghiêm trọng? Chat tự dán và ảnh tự tải gọi AI thật được chưa? | |
 
@@ -123,8 +124,8 @@ Chưa có dòng code nào; việc 29/11 chủ yếu là spec, rà proposal của
 
 ## 8. Khi có người kẹt
 
-- **Trí trễ phần AI:** Kiệt làm tiếp giao diện bằng bản giả; cắt theo thứ tự trong `escrow-plan.md` (người xử lý → giảm giá → trích xuất hai lần → …). Kiệt quyết định cắt cùng Trí, ghi vào buổi họp tối.
-- **Kiệt trễ giao diện:** Trí nhận T11 (kịch bản mẫu) sau khi xong T8.
+- **Trí trễ phần AI:** Kiệt nhận `llm.ts`, `mask.ts`, `extract.ts` và tiếp tục giao diện trên `MockBackend`; cắt theo thứ tự trong `escrow-plan.md` (người xử lý → giảm giá → trích xuất hai lần → …). Kiệt quyết định cắt cùng Trí, ghi vào buổi họp tối.
+- **Kiệt trễ giao diện:** Trí đã xong máy chủ thì nhận bảng vận chuyển và thẻ theo dõi (T10b phía giao diện); không cắt gì trước khi hỏi Kiệt.
 - **Bảng vận chuyển mô phỏng chưa xong lúc 18:00 ngày 01/12:** bỏ vai vận chuyển, dùng hai nút của bên mua ("Tôi đã nhận hàng", "Chưa nhận được hàng"); quy tắc "không có hẹn giờ nào đẩy sang kiểm hàng" vẫn giữ; slide nói vận chuyển là hướng tích hợp (spec mục 15, dòng 9).
 - **Yến thiếu người phỏng vấn:** phỏng vấn 3 người là tối thiểu, ghi đúng số; không bịa số liệu. Thiếu ảnh thật thì dùng ảnh mô phỏng và ghi rõ trên slide.
 - **Ai đó ốm ngày 02–03/12:** mọi file nộp nằm trong Drive chung từ tối 02/12, người khác xuất được.

@@ -6,13 +6,13 @@
 >
 > **Quy tắc khi lệch:** spec đúng hơn plan; plan đúng hơn code. Thấy spec và plan lệch nhau thì sửa plan theo spec ngay trong buổi họp, ghi vào commit.
 
-## Tình trạng lúc viết (00:30 ngày 30/11)
+## Tình trạng lúc viết (cập nhật 30/11, sau khi merge PR #2 của Trí)
 
 | Có rồi | Chưa có |
 |---|---|
-| `escrow-spec.md` (30 quyết định), plan này, sơ đồ luồng `docs/luong-he-thong.md`, mockup bấm thử `docs/mockups/van-chuyen-mo-phong.html`, bộ thử AI ở `spike/` (10 chat, 12 ảnh, prompt trích xuất, điểm số), repo GitHub | **Chưa có dòng code nào, chưa có `escrow-app/`**, chưa deploy, chưa đo giới hạn Vercel, chưa có bộ 30 chat của Yến, proposal bản cuối của Yến |
+| Spec (30 quyết định), plan này, sơ đồ luồng, mockup bấm thử, bộ thử AI ở `spike/`. **Trên `main`: code của Trí** (PR #2): kiểu dữ liệu, bảng quyền theo sự kiện, máy trạng thái cấp 1 (đường P1), sổ cái chống lặp, so sánh tiêu chí, 4 route preset, 32 test xanh | **Khung ứng dụng** (`package.json`, `lib/config.ts`, `lib/schema.sql`), `lib/service.ts` (`act`), giao diện, mọi route còn lại, AI, deploy, đo giới hạn Vercel, bộ 30 chat của Yến, proposal bản cuối của Yến |
 
-Lịch cũ đặt T0–T3 vào 29/11 nên **đã trễ khoảng một ngày**. Plan này sắp xếp lại để vẫn kịp **freeze 12:00 ngày 02/12** (còn khoảng 59 giờ). Điều làm cho kịp là **làm lát cắt dọc trước** (mục "Đường găng"), không làm xong từng lớp rồi mới ghép.
+Còn khoảng 50 giờ đến **freeze 12:00 ngày 02/12**. Cách làm cho kịp: **mỗi người tự code trọn một phía, nối nhau bằng một đường API, ghép ba lần** (mục dưới). Ai làm gì, từng việc, giờ ước lượng: [phan-cong-code.md](phan-cong-code.md).
 
 **Mục tiêu:** một web app online để giám khảo tự thử: dán chat mua bán → AI lập bảng tiêu chí → bên kia xác nhận → khóa tiền ví demo → bên bán gửi hàng, vận chuyển (mô phỏng) → kiểm hàng bằng ảnh → nhả tiền hoặc tranh chấp, trả hàng, hoàn tiền.
 
@@ -22,43 +22,36 @@ Lịch cũ đặt T0–T3 vào 29/11 nên **đã trễ khoảng một ngày**. P
 
 **Spec:** `escrow-spec.md` là nguồn đúng duy nhất. Phụ lục A cuối file này là bản rút gọn để tra nhanh. Bối cảnh ở `escrow-build-plan.md`, `phan-tich-escrowagent-vs-mandatevault.md`; dữ liệu và prompt thử ở `spike/`.
 
-## Đường găng và thứ tự làm (đọc phần này trước)
+## Hai phía, một đường nối
 
-Ba việc quyết định kịp hay không:
+| | **Trí: Động cơ (máy chủ)** | **Kiệt: Mặt tiền (người dùng, hạ tầng)** |
+|---|---|---|
+| Task | T1, T2, T3, T4, T5, T6 (API và `act`), T8, T10, T10b (phía máy chủ), dữ liệu preset (T11 phần dữ liệu), `smoke` | S0 khung, T0, T7, T9, T10b (bảng vận chuyển), T11 (chế độ giám khảo), `MockBackend`, T13 (cùng Trí), T14, T15 |
+| Test bằng | PGlite, gọi thẳng hàm route, `npm run smoke` | `MockBackend` (dùng `transition` thật của Trí), Vitest cho thành phần |
 
-1. **Máy trạng thái (T2) là xương sống.** API, giao diện, vận chuyển, hết hạn đều dựa vào nó. Trí **làm T2 đầu tiên** (trước T1, T3), xong trong buổi sáng 30/11 và đẩy lên `main`.
-2. **Lát cắt dọc A (hết 30/11): P1 chạy từ giao diện đến `RELEASED` không cần AI**, với máy trạng thái thật, sổ cái thật, ảnh mẫu lưu sẵn. Đây là bản demo tối thiểu; có nó rồi thì mọi thứ còn lại là thêm nhánh.
-3. **Lát cắt dọc B (18:00 01/12): P2 chạy đến `REFUNDED`** qua tranh chấp, trả hàng, vận chuyển hai chiều. Chưa xong thì áp dụng cắt (mục "Điểm quyết định").
+**Đường nối duy nhất:** API HTTP ở spec mục 10 và `lib/api-types.ts` (`DealView`, `zod`). Máy chủ phải trả đúng `DealView`; giao diện chỉ đọc `DealView`. Đổi một trong hai thì nhắn người kia trước.
 
-```
-S0 hợp đồng chung (cả hai, 90 phút)
-  ├─ Trí:  T2 máy trạng thái ─► T3 sổ cái ─► T1 so sánh ─► T4 llm+mask ─► T5 trích xuất ─► T8 đọc ảnh ─► T10 tranh chấp, hết hạn
-  └─ Kiệt: T0 deploy + đo giới hạn ─► presets (dữ liệu) ─► T6 API (cần T2, T3) ─► T7 UI 1–3 ─► T10b vận chuyển ─► T9 UI 4–5 ─► T11 chế độ giám khảo
-                                          └─ trong lúc chờ T2: dùng máy trạng thái giả 5 dòng
-```
-
-**Tại sao Kiệt không phải đợi Trí:** S0 chốt kiểu dữ liệu và hàm; Kiệt dùng bản giả (`lib/stubs/`) cho tới khi hàm thật của Trí về `main`, rồi đổi một dòng import.
+**Ba lần ghép** (cả hai ngồi cùng, khoảng 45 phút mỗi lần; chi tiết và quy tắc ai sửa ở [phan-cong-code.md](phan-cong-code.md)): **Ghép 1** tối 30/11 (P1 đến `RELEASED`), **Ghép 2** 01/12 khoảng 14:00 (P1, P2, vận chuyển hai chiều), **Ghép 3** 01/12 khoảng 18:00 (ba kịch bản và Live AI). Bài thi ghép nối: `npm run smoke -- <địa chỉ>` chạy P1, P2, P3 qua HTTP.
 
 ## Điểm quyết định (họp 15 phút, ngay khi tới giờ)
 
 | Mốc | Câu hỏi | Nếu trễ thì |
 |---|---|---|
-| **C1 30/11 22:00** (họp tối) | T2 và T3 đã trên `main`? Lát cắt A (P1 đến `RELEASED`) chạy trên bản online chưa? | Hoãn T5 (trích xuất) sang sáng 01/12; Trí giúp Kiệt xong lát cắt A trước |
-| **C2 01/12 12:00** | T5 xong và đạt cổng? T8 đang chạy? T10b có bảng vận chuyển? | Cắt dòng (3) trích xuất hai lần, (4) dòng "AI thấy" |
-| **C3 01/12 18:00** | P2 chạy đến `REFUNDED` chưa? | Cắt theo spec mục 15: (8) vận chuyển chiều trả, rồi (9) vai vận chuyển → dùng hai nút của bên mua, rồi (10) bước trả hàng |
+| **C1 30/11 22:00** (họp tối, sau Ghép 1) | P1 chạy từ giao diện qua máy chủ thật đến `RELEASED` chưa? | Ghép 1 dời sang sáng 01/12; Kiệt nhận `llm.ts`, `mask.ts`, `extract.ts` của Trí |
+| **C2 01/12 12:00** | Trí xong `act`, route, máy trạng thái cấp 2, 3? Kiệt xong bước 4–5 trên `MockBackend`? | Cắt dòng (3) trích xuất hai lần, (4) dòng "AI thấy" |
+| **C3 01/12 18:00** (sau Ghép 3) | P2 chạy đến `REFUNDED` chưa? | Cắt theo spec mục 15: (8) vận chuyển chiều trả, rồi (9) vai vận chuyển → dùng hai nút của bên mua, rồi (10) bước trả hàng |
 | **C4 01/12 22:00** | Chat tự dán và ảnh tự tải gọi AI thật được chưa? 25 test của Yến có lỗi nghiêm trọng nào? | Chỉ sửa lỗi nghiêm trọng; không thêm tính năng |
 | **C5 02/12 09:00** | Còn lỗi nghiêm trọng nào? | Sau 12:00 chỉ sửa khi cả hai IT đồng ý |
 | **02/12 12:00** | **Freeze tính năng** | |
 
 ## Làm việc hằng ngày
 
-- **Họp 22:00, 15 phút:** mỗi người nói xong gì, mai làm gì, đang kẹt gì. Kiệt ghi quyết định vào spec hoặc plan.
-- **Nhánh:** `main` luôn deploy được (Vercel tự deploy `main`). Mỗi task một nhánh (`t2-machine`, `t6-api`), pull request, **người còn lại xem rồi merge**. Việc gấp của chính mình: tự merge nếu `npm run check` xanh, báo trong nhóm.
-- **`npm run check`** = `tsc --noEmit` + `vitest run`. Chạy trước mỗi lần push. Kiệt thêm script này ở T0.
-- **Commit:** một thay đổi một commit, tiếng Anh ngắn (`feat: state machine`, `fix: gate on unknown`), **không thêm dòng đồng tác giả hay "generated with"**.
-- **Key OpenAI:** mỗi người đặt trong biến môi trường của mình; **không dán vào chat, không ghi vào file, không commit `.env`**. Trên PowerShell đọc mỗi lệnh: `$env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User')`. Khi thử dùng model rẻ (`gpt-5.4-mini` hoặc nhỏ hơn).
+- **Họp 22:00, 15 phút:** xong gì, mai làm gì, kẹt gì, lần ghép tiếp theo còn thiếu gì. Kiệt ghi quyết định vào spec hoặc plan.
+- **Nhánh:** `main` luôn deploy được (Vercel tự deploy `main`). Mỗi task một nhánh, pull request, **người kia xem rồi merge**. Việc gấp của chính mình: tự merge nếu `npm run check` xanh, báo trong nhóm.
+- **`npm run check`** = `tsc --noEmit` + `vitest run`; chạy trước mỗi lần push.
+- **Commit:** tiếng Anh ngắn, một thay đổi một commit, **không dòng đồng tác giả, không "generated with"**.
+- **Key OpenAI:** biến môi trường của mỗi người; **không dán vào chat, không ghi vào file, không commit `.env`**. PowerShell đọc mỗi lệnh: `$env:OPENAI_API_KEY = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY','User')`. Thử bằng model rẻ.
 - **Yến** gửi file (chat, ảnh, lỗi QA) cho Trí hoặc Kiệt, hoặc đẩy lên `docs/`, `tests/fixtures/` qua GitHub web.
-- **Chia việc theo người** (xem [phan-cong-team.md](phan-cong-team.md)): Trí `lib/domain/`, `lib/ai/`, `scripts/eval-*`; Kiệt `app/`, `lib/session.ts`, `lib/service.ts`, `lib/view.ts`, `lib/presets/`, `lib/domain/carrier.ts`.
 
 ## Ràng buộc chung (mọi task đều phải tuân thủ)
 
@@ -155,7 +148,7 @@ escrow-app/
   lib/api-types.ts                      DealView, ApiError (S0)
   lib/service.ts                        act(): khóa dòng, settleDue, transition, ledger, ghi sự kiện
   lib/view.ts                           buildView: dựng DealView từ cơ sở dữ liệu
-  lib/stubs/                            máy trạng thái giả và AI giả cho Kiệt dùng trước khi hàm thật về
+  lib/client/                           (Kiệt) api.ts gọi API có kiểm zod, MockBackend dùng transition thật
   .env.example                          tên biến môi trường, không có giá trị
   lib/session.ts                        phiên, đồng hồ, giới hạn gọi
   tests/                                phản chiếu cấu trúc trên
@@ -165,56 +158,29 @@ escrow-app/
 
 ---
 
-## S0: Hợp đồng chung (cả hai, 30/11 buổi sáng, khoảng 90 phút)
+## S0: Hợp đồng chung (đã làm một phần)
 
-Làm **cùng nhau trước khi tách ra**, vì đây là chỗ hai người gặp nhau. Một người gõ, một người đọc; xong thì commit lên `main` và từ đó **không đổi tên hay kiểu nếu chưa báo người kia**.
+Chỉ còn **hai thứ dùng chung**; mọi thứ khác mỗi người tự làm trong phía của mình.
 
-**Files:** Create `escrow-app/lib/domain/types.ts`, `lib/domain/roles.ts`, `lib/api-types.ts`, `lib/schema.sql`, `lib/config.ts`, `.env.example`, `lib/stubs/machine.ts`, `lib/stubs/ai.ts`.
-
-- [ ] **Step 1: `lib/domain/types.ts`** (chép từ đây, bổ sung từ spec 10 và 6.2):
+- [x] **`lib/domain/types.ts`, `lib/domain/roles.ts`**: Trí đã làm, đã trên `main` (PR #2). Có cả `DomainError` và `ReviewKey`.
+- [ ] **`lib/api-types.ts`** (Kiệt, 30 phút): chép từ spec mục 10 và dưới đây; `zod` cho mọi body gửi lên và cho `DealView`. Trí đọc xác nhận. **Từ đó đổi phải nhắn người kia.**
 
 ```ts
-export type DealState = 'DRAFT'|'AWAITING_FUNDS'|'LOCKED'|'SHIPPED'|'IN_TRANSIT'|'INSPECTION'|'DISPUTED'|'DISCOUNT_OFFERED'
-  |'RETURNING'|'RETURN_SHIPPED'|'RETURN_IN_TRANSIT'|'RETURN_DELIVERED'|'ARBITER'|'RELEASED'|'REFUNDED'|'PARTIAL_RELEASE'|'CANCELLED';
-export type Actor = 'buyer'|'seller'|'carrier'|'system'|'arbiter';
-export type CarrierStatus = 'picked'|'delivering'|'delivered'|'failed'|'lost'|'damaged'|'returned_to_sender';
-export type ShipStatus = 'created' | CarrierStatus;
-export type TermKey = 'model'|'mau'|'dung_luong'|'pin_toi_thieu_pct'|'imei_4_so_cuoi'|'serial_cuoi'|'chu_ky_sac_toi_da'
-  |'tinh_trang_khung'|'tinh_trang_man_hinh'|'phu_kien_kem'|'bao_hanh'|'giao_file'|'so_lan_chinh_sua'|'khac';
-export type Tier = 1|2|3;
-export interface Term { key: TermKey; value: string; tier: Tier }
-export interface ReadValue { model:string|null; dung_luong_gb:number|null; pin_pct:number|null; imei_4_cuoi:string[];
-  serial_cuoi:string|null; chu_ky_sac:number|null; ma_xac_thuc:string|null; mo_ta:string|null; do_tin_cay:number }
-export interface ItemIds { imei_4_cuoi: string[]; serial_cuoi: string|null }
-export type Effect = {op:'LOCK'|'RELEASE'|'REFUND'; amount:number} | {op:'SPLIT'; toSeller:number; toBuyer:number};
-export type DealEvent = ( {type:'CONFIRM';party:'buyer'|'seller';termsVersion:number} | {type:'EDIT_TERMS'} | {type:'DECLINE'} | {type:'CANCEL'}
-  | {type:'FUND'} | {type:'SHIP_EVIDENCE'} | {type:'CARRIER';leg:'out'|'return';status:CarrierStatus} | {type:'RECEIVE'} | {type:'NOT_RECEIVED'}
-  | {type:'INSPECT_RESULT';failedKeys:TermKey[];buyerAccepts:boolean} | {type:'SELLER_REFUND'} | {type:'SELLER_DISCOUNT';amount:number}
-  | {type:'SELLER_CONTEST'} | {type:'BUYER_DISCOUNT';accept:boolean}
-  | {type:'ARBITER_DECIDE';outcome:'release'|'refund'|{split:number};reason:string} | {type:'TICK'} | {type:'CANCEL_LATE'}
-  | {type:'RETURN_SHIP'} | {type:'RETURN_RECEIVED';match:boolean;damaged:boolean;note?:string} ) & { actor: Actor };
-export interface DealCtx { price:number; termsVersion:number; confirmed:{buyer:boolean;seller:boolean}; buyerBalance:number; now:number;
-  agreedDeadline:number|null; shipDeadline:number|null; deliveryDeadline:number|null; inspectionDeadline:number|null;
-  disputeDeadline:number|null; offerDeadline:number|null; discountOffer:number|null; returnDeadline:number|null; returnReceiveDeadline:number|null;
-  goodsWith:'seller'|'carrier'|'buyer'|null; inspect:{hasOpenIssue:boolean; idMismatch:boolean} }
-export type ErrorCode = 'IllegalTransition'|'StaleTerms'|'InsufficientFunds'|'InvalidAmount'|'NotYet'|'Forbidden'|'MissingNote';
-export interface ExtractResult { san_pham:string; gia_vnd:number|null; coc_vnd:number|null; han_ban_giao:string|null;
-  tieu_chi:Term[]; thong_tin_con_thieu:string[]; tu_choi_ky_quy:boolean; can_xem_ky:TermKey[] }
+// DealView: giao diện chỉ đọc kiểu này; máy chủ trả đúng kiểu này (spec mục 10).
+// Thêm trường mới: chỉ thêm trường TÙY CHỌN, rồi nhắn người kia.
+export interface ApiError { error: string; message: string }
+// ... DealView, ShipStatus, body của từng route: xem spec mục 10.
 ```
 
-- [ ] **Step 2: `lib/domain/roles.ts`**: `ROLE_OF: Record<DealEvent['type'], Actor[]>` (ai được gửi sự kiện nào; ví dụ `FUND: ['buyer']`, `CARRIER: ['carrier']`, `TICK: ['system']`, `ARBITER_DECIDE: ['arbiter']`, `CONFIRM: ['buyer','seller']`, `SELLER_*: ['seller']`, `BUYER_DISCOUNT, RECEIVE, NOT_RECEIVED, CANCEL_LATE, RETURN_SHIP, INSPECT_RESULT: ['buyer']`, `RETURN_RECEIVED, SHIP_EVIDENCE: ['seller']`). Máy trạng thái dùng bảng này để ném `Forbidden`; route dùng để trả `403`.
-- [ ] **Step 3: `lib/api-types.ts`**: kiểu `DealView` (chép từ spec mục 10, có `shipments`, `gate`, `goodsWith`, `discountOffer`, `deadlines.offer`) và `ApiError = {error: string; message: string}`. **Giao diện chỉ đọc `DealView`**, không đọc bảng cơ sở dữ liệu.
-- [ ] **Step 4: `lib/schema.sql`**: chép từ spec mục 12 (bảng `sessions`, `rate_ip`, `deals`, `evidence`, `answers`, `events`, `ledger`, `shipments`, `shipment_events`). `deals.state` có `CHECK` bằng đúng 17 trạng thái ở trên.
-- [ ] **Step 5: `lib/config.ts`**: `APP_NAME = 'DealMate'`, `APP_TAGLINE = 'Giao dịch an tâm, kết nối xứng tầm.'`, `APP_SUBTITLE = 'Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.'`, và các hằng số ở Phụ lục A6 (`CONF_MIN`, `HOUR`, `DAY`, `INSPECT_MS`, `DISPUTE_MS`, `OFFER_MS`, `RETURN_MS`, `NOT_RECEIVED_AFTER_MS`, `START_BALANCE`, `PRICE_MIN`, `PRICE_MAX`). **Không viết số 24, 72, 3 ngày ở chỗ khác.**
-- [ ] **Step 6: `.env.example`** (không có giá trị thật): `DATABASE_URL=`, `OPENAI_API_KEY=`, `LLM_MODEL=gpt-5.4-mini`, `LLM_FALLBACK_MODEL=gpt-5.5`, `IP_SALT=`, `LLM_DISABLED=`.
-- [ ] **Step 7: `lib/stubs/`** cho Kiệt dùng trước khi hàm thật về: `stubs/machine.ts` xuất `transition` giả chỉ biết các sự kiện của P1 (`CONFIRM`, `FUND`, `SHIP_EVIDENCE`, `CARRIER`, `INSPECT_RESULT`); `stubs/ai.ts` xuất `extractTerms`, `readEvidence` trả dữ liệu từ `lib/presets`. Cả hai đúng chữ ký ở T2, T5, T8 để đổi bằng một dòng import.
-- [ ] **Step 8: Hàm điều phối `act`** (Kiệt viết ở T6, Trí duyệt); chữ ký chốt ở đây để Trí biết `transition` được gọi thế nào:
+- [ ] **Khung ứng dụng** (Kiệt, 45 phút, đẩy lên `main` trước tiên vì `main` chưa có `package.json`): `package.json` (script `check`, `dev`, `build`, `smoke`, `db:migrate`), `tsconfig.json` strict, `vitest.config.ts`, `.gitignore`, `.env.example`, `lib/schema.sql` (chép từ spec mục 12).
+- [ ] **`lib/config.ts`** (Kiệt, trong khung): **đúng tên Trí đã dùng trong code:** `DEFAULT_SHIP_MS`, `NOT_RECEIVED_AFTER_MS`, `INSPECT_MS`, `DISPUTE_MS`, `OFFER_MS`, `RETURN_MS`, `CONF_MIN`, `START_BALANCE`, `PRICE_MIN`, `PRICE_MAX`; thêm `APP_NAME = 'DealMate'`, `APP_TAGLINE = 'Giao dịch an tâm, kết nối xứng tầm.'`, `APP_SUBTITLE = 'Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.'`. Giá trị ở Phụ lục A6. **Không viết số 24, 72, 3 ngày ở chỗ khác.**
+
+**Hàm điều phối `act`** (Trí viết ở `lib/service.ts`; Kiệt không cần biết bên trong): một giao dịch Postgres cho mỗi lần gọi.
 
 ```ts
-// lib/service.ts. Một giao dịch Postgres cho mỗi lần gọi.
 export async function act(db: Db, sessionId: string, dealId: string, ev: DealEvent, patch?: DealPatch): Promise<DealView>
-// 1. BEGIN; SELECT ... FROM deals WHERE id=$1 AND session_id=$2 FOR UPDATE   (khóa dòng: hai yêu cầu cùng lúc xếp hàng)
-// 2. settleDue: vòng lặp { thử transition(TICK); nếu NotYet thì dừng; nếu không thì làm bước 4-6 }  (không cần hàm riêng của Trí)
+// 1. BEGIN; SELECT ... FROM deals WHERE id=$1 AND session_id=$2 FOR UPDATE   (hai yêu cầu cùng lúc xếp hàng)
+// 2. settleDue: vòng lặp { thử transition(TICK); nếu NotYet thì dừng; nếu không thì làm bước 4-6 }
 // 3. kiểm ROLE_OF[ev.type].includes(ev.actor) nếu không thì Forbidden
 // 4. { next, effects, ctx } = transition(state, ev, ctx)
 // 5. cho từng effect: applyEffect(db, dealId, effect, idemKey)   (idemKey theo spec mục 8)
@@ -222,38 +188,39 @@ export async function act(db: Db, sessionId: string, dealId: string, ev: DealEve
 // 7. COMMIT; trả buildView(db, dealId)
 ```
 
-**Xong khi:** `npm run check` chạy được trên `main` (kể cả khi chưa có test nào), hai người đọc cùng một `types.ts`, và Trí thấy `act` ở bước 8 là cách hợp lý để gọi `transition`.
+**Xong khi:** `npm run check` chạy được trên `main` với 32 test của Trí; `api-types.ts` có và Trí xác nhận.
 
 ---
 
 ## Lịch theo ngày và việc từng người
 
-**Người thực hiện:** Trí (AI và logic tiền), Kiệt (trưởng nhóm, hạ tầng, API, giao diện, người nộp bài), Yến (Biz). Ước lượng giờ để cắt cho đúng, không phải để canh giờ.
+Ước lượng giờ để cắt cho đúng, không phải để canh giờ. Chi tiết từng việc và giờ: [phan-cong-code.md](phan-cong-code.md).
 
 ### 30/11 (hôm nay)
 
-| Người | Việc theo thứ tự | Giờ | Cuối ngày phải có |
-|---|---|---|---|
-| **Cả hai** | **S0** hợp đồng chung | 1,5 | `types.ts`, `schema.sql`, `config.ts`, stubs trên `main` |
-| **Trí** | T2 máy trạng thái (viết test trước, theo Phụ lục A3) → T3 sổ cái → T1 so sánh → T4 llm + mask | 2 + 1,5 + 1,5 + 1,5 | T2, T3 trên `main` trước **trưa**; `npm run check` xanh |
-| **Kiệt** | T0 (dựng, deploy, đo giới hạn; dùng hết thời gian chờ để viết `lib/presets/` P1–P3 phần dữ liệu) → T6 API (dùng stub tới khi T2 về) → T7 giao diện bước 1–3 | 2 + 4 + 3 | **Lát cắt A:** từ giao diện, P1 đi đến `RELEASED` trên link `*.vercel.app` |
-| **Yến** | Gửi proposal bản cuối (18:00); 15 chat đầu; phỏng vấn 5–10 người; ảnh thật từ điện thoại; dàn ý slide + kịch bản video (nhớ ghi vận chuyển là mô phỏng) | | Chat, ghi chú phỏng vấn, ảnh, dàn ý |
-| **Họp 22:00 (C1)** | | | |
+| Người | Việc theo thứ tự | Cuối ngày phải có |
+|---|---|---|
+| **Kiệt** | Khung ứng dụng và `config.ts` (45 phút) → `api-types.ts` → T0 hạ tầng, deploy, đo giới hạn → `lib/client/api.ts` + `MockBackend` → giao diện bước 1–3 | `main` có khung, `check` xanh; giao diện bước 1–3 chạy trên `MockBackend`; link `*.vercel.app` mở được |
+| **Trí** | `act`, `db`, `session`, `view` → route của P1 → máy trạng thái cấp 2 → dữ liệu preset → `smoke` P1 | Máy chủ chạy P1 đến `RELEASED` qua HTTP; `smoke` P1 xanh |
+| **Cả hai** | **Ghép 1** (45 phút) trước họp 22:00 | P1 từ giao diện qua máy chủ thật đến `RELEASED` |
+| **Yến** | Proposal bản cuối (18:00); 15 chat đầu; phỏng vấn; ảnh thật; dàn ý slide + kịch bản video (vận chuyển ghi là mô phỏng); tra nhãn hiệu DealMate | Chat, ghi chú phỏng vấn, ảnh, dàn ý |
+| **Họp 22:00 (C1)** | | |
 
 ### 01/12
 
-| Người | Việc theo thứ tự | Giờ | Cuối ngày phải có |
-|---|---|---|---|
-| **Trí** | T5 trích xuất (nếu chưa xong, sáng sớm) + chạy `eval:extract` → T8 đọc ảnh, cổng cờ `inspect_flags` → T10 tranh chấp, giảm giá hai chiều, hết hạn, đồng hồ, tóm tắt | 3 + 4 + 4 | Bộ thử đạt cổng; T8, T10 trên `main` **trước 14:00** để Kiệt ghép |
-| **Kiệt** | T10b vận chuyển mô phỏng (sáng) → T9 giao diện bước 4–5 (cổng nhả tiền, giảm giá, trả hàng) → T11 chế độ giám khảo, kịch bản mẫu, đặt lại, tua → README bản nháp | 3 + 5 + 3 + 1 | **Lát cắt B (18:00):** P2 đến `REFUNDED`; 3 kịch bản chạy không cần AI; deploy bản gần cuối |
-| **Yến** | Bài thử 60 giây; **từ 17:00 chạy bộ 25 test** trên bản xem trước (Phụ lục B), gửi lỗi trước 21:00; slide bản nháp 1 | | Danh sách lỗi QA, kết quả thử 60 giây |
-| **Họp 22:00 (C4)** | | | |
+| Người | Việc theo thứ tự | Cuối ngày phải có |
+|---|---|---|
+| **Kiệt** | Giao diện bước 4–5 + bảng vận chuyển + người xử lý (trên `MockBackend`) → chế độ giám khảo, Giao nhanh, đặt lại, tua, 360 px → README nháp | Ba kịch bản bấm trọn trên `MockBackend`; sau Ghép 2 và 3 trên máy chủ thật |
+| **Trí** | Route còn lại + máy trạng thái cấp 3 + carrier + `smoke` P2, P3 → AI: `llm`, `mask`, `extract` + `eval-extract` → `readEvidence` + `eval-ocr` → route AI | Máy chủ chạy P1, P2, P3; eval đạt cổng; nhả nhầm = 0 |
+| **Cả hai** | **Ghép 2** ~14:00, **Ghép 3** ~18:00 (C3) | Ba kịch bản và Live AI qua máy chủ thật; deploy bản gần cuối |
+| **Yến** | Bài thử 60 giây; **từ 17:00 chạy 25 test** (Phụ lục B), gửi lỗi trước 21:00; slide bản nháp 1 | Danh sách lỗi QA, kết quả thử 60 giây |
+| **Họp 22:00 (C4)** | | |
 
 ### 02/12 (freeze 12:00)
 
 | Giờ | Trí | Kiệt | Yến |
 |---|---|---|---|
-| Đến 12:00 | Sửa lỗi logic từ QA; chạy lại bộ thử, ghi `docs/eval-final.md` | Sửa lỗi giao diện từ QA | Hoàn thiện slide trừ số liệu, gắn nguồn số liệu thị trường |
+| Đến 12:00 | Sửa lỗi logic từ QA; chạy lại eval, ghi `docs/eval-final.md` | Sửa lỗi giao diện từ QA | Hoàn thiện slide trừ số liệu, gắn nguồn số liệu thị trường |
 | **12:00** | **Freeze.** Chỉ sửa lỗi nghiêm trọng, cả hai IT đồng ý mới merge | | |
 | 12:00–18:00 | Gửi Yến số liệu đo; T13 (3 phiên song song, quét key) | T13 (bảo mật, khởi động nguội, 360 px); **quay video** trên bản freeze | Dẫn quay, dựng video ≤ 3 phút |
 | 18:00–22:00 | Đọc lại slide từng câu kỹ thuật | T14 (README, zip, giải nén chạy `npm ci && npm test`) | Hướng dẫn 1 trang; xuất slide PDF |
@@ -269,19 +236,20 @@ Theo Task 15. Nộp **trước 20:00**.
 
 | Rủi ro | Dấu hiệu | Cách xử |
 |---|---|---|
-| Máy trạng thái lớn hơn dự kiến (17 trạng thái, hơn 60 test) | T2 chưa xong trưa 30/11 | Trí viết test theo bảng A3 từng nhóm (cấp 1: đường hạnh phúc P1; cấp 2: tranh chấp, trả hàng; cấp 3: sự cố). Đẩy cấp 1 lên `main` trước để Kiệt dùng |
+| Hai phía lệch nhau ở lần ghép | `npm run smoke` xanh nhưng giao diện hỏng, hoặc ngược lại | `DealView` là luật; `smoke` kiểm máy chủ, `MockBackend` kiểm giao diện; lệch thì sửa `api-types.ts` trước (phan-cong-code.md, mục "Quy tắc khi lệch") |
+| Máy trạng thái lớn hơn dự kiến (17 trạng thái, hơn 60 test) | Cấp 2 chưa xong trưa 01/12 | Trí viết test theo bảng A3 từng nhóm; đẩy từng cấp lên `main` để `MockBackend` của Kiệt nhận nhánh mới ngay |
 | Vercel cắt route chờ AI 30 giây hoặc từ chối ảnh 3 MB | Kết quả đo ở T0 | Chuyển Render gói trả phí (Task 0) |
-| Model đọc `model`, `dung_luong_gb` kém | Eval ở T8 dưới 80% | Hạ hai khóa xuống mức 2 (sửa `tierOf` và spec) |
-| Hai yêu cầu cùng lúc làm hai trạng thái mâu thuẫn (TC21 của Yến) | Test `act` đồng thời | `FOR UPDATE` trong `act` (S0 bước 8) và test hai `Promise.all` |
-| Kiệt chờ Trí | Import từ `lib/stubs/` quá lâu | Trí đẩy T2 cấp 1 trước trưa; Kiệt không chờ, đổi một dòng import khi về |
+| Model đọc `model`, `dung_luong_gb` kém, hoặc so tên máy chặt gây **Không đạt oan** (PR #2 so tên bằng nhau toàn bộ) | Eval T5, T8 | Bỏ dung lượng khỏi chuỗi so tên máy; hạ hai khóa xuống mức 2 nếu dưới 80% (sửa `tierOf` và spec) |
+| Hai yêu cầu đồng thời làm hai trạng thái mâu thuẫn (TC21 của Yến) | Test `act` đồng thời | `FOR UPDATE` trong `act`; test hai `Promise.all` |
+| Trí quá tải phía AI | C1 chưa có `extract` | Kiệt nhận `llm.ts`, `mask.ts`, `extract.ts`, `eval-extract` |
 | Proposal bản cuối của Yến đổi nghiệp vụ | Bản cuối khác bản 29/11 | Họp 22:00 30/11 chốt; sửa spec trước, plan sau; **không code theo thay đổi chưa vào spec** |
-| Làm không kịp đo AI | Eval chưa chạy tối 01/12 | Ưu tiên T5 eval và T8 eval hơn mọi việc làm đẹp giao diện |
+| Chưa đo AI kịp | Eval chưa chạy tối 01/12 | Ưu tiên eval hơn mọi việc làm đẹp giao diện |
 
 ---
 
-## Task 0: Khởi tạo, triển khai bản "hello world" (Kiệt, 30/11 sau S0)
+## Task 0: Khởi tạo, triển khai bản "hello world" (Kiệt, 30/11)
 
-> **Thêm so với bản cũ:** `package.json` có script `check` = `tsc --noEmit && vitest run`; `.env.example` đã có từ S0; deploy nhanh trước, đo giới hạn sau. Trong lúc chờ Vercel, viết **dữ liệu preset** P1–P3 (`lib/presets/*.json`, ảnh trong `lib/presets/images/`) để lát cắt A có cái dùng.
+> **Thêm so với bản cũ:** `package.json` có script `check` = `tsc --noEmit && vitest run`, `smoke`, `db:migrate`; **khung ứng dụng và `lib/config.ts` (đúng tên Trí đã dùng) đẩy lên `main` trước tiên** vì `main` chưa có `package.json` (xem S0). Deploy nhanh trước, đo giới hạn sau.
 
 **Files:** Create `escrow-app/` (qua `npx create-next-app@latest escrow-app --typescript --app --no-tailwind`), `escrow-app/app/api/health/route.ts`, `escrow-app/vitest.config.ts`, `escrow-app/.gitignore`, `escrow-app/scripts/db-ping.ts`, `escrow-app/app/api/slow/route.ts` và `escrow-app/app/api/size/route.ts` (hai route tạm chỉ để đo giới hạn, **xóa trước khi nộp**), `docs/platform-limits.md`.
 
@@ -290,7 +258,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 - [ ] **Step 1:** `git init` ở thư mục dự án; `.gitignore` chứa `.env*`, `node_modules/`, `.next/`, `.vercel/`, `.superpowers/`. Commit đầu.
 - [ ] **Step 2:** Cài `vitest`, `zod`, `postgres`, `@electric-sql/pglite`. Viết test `tests/health.test.ts`: gọi handler `GET` của `/api/health`, assert `status === 200` và body `{ ok: true }`. Chạy `npm test` → xanh.
-- [ ] **Step 3: Cơ sở dữ liệu.** Tạo một dự án Postgres miễn phí trên **Neon** (hoặc Supabase), lấy chuỗi kết nối `DATABASE_URL` (dạng pooled). Chạy `scripts/db-ping.ts` từ máy bạn: chạy `select 1` và in `1`.
+- [ ] **Step 3: Cơ sở dữ liệu: dùng Neon** (đã chốt 30/11; Supabase dùng được nhưng gói miễn phí có thể tạm dừng cả dự án sau một tuần không hoạt động, rủi ro cho yêu cầu chạy đến hết 11/12). Tạo dự án Postgres miễn phí ở vùng **Singapore**; lấy chuỗi kết nối **pooled** (tên máy chủ có `-pooler`) làm `DATABASE_URL`. Trong `lib/db.ts` mở kết nối bằng `postgres(url, { prepare: false })`. Đặt hàm Vercel cùng vùng (`sin1`, trong `vercel.json`) để mỗi lần `act` không mất thêm độ trễ xuyên lục địa. Chạy `scripts/db-ping.ts` từ máy bạn: chạy `select 1` và in `1`; rồi `npm run db:migrate` để tạo bảng từ `lib/schema.sql`.
 - [ ] **Step 4: Vercel.** Đẩy repo lên GitHub (kho riêng tư), nhập dự án vào Vercel với thư mục gốc là `escrow-app`, đặt biến môi trường `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL` cho cả Preview và Production (tuyệt đối không đặt tên bắt đầu bằng `NEXT_PUBLIC_`). Deploy.
 - [ ] **Step 5: Kiểm tra.** `curl https://<app>.vercel.app/api/health` → `{"ok":true}`; mở bằng điện thoại và mạng khác.
 - [ ] **Step 6: Đo giới hạn nền tảng (khoảng 10 phút, quan trọng).** Thêm hai route tạm: `GET /api/slow?ms=N` (chờ N ms rồi trả `{"ok":true}`, có `export const maxDuration = 60`) và `POST /api/size` (trả số byte nhận được). Chạy `curl -m 70 "https://<app>.vercel.app/api/slow?ms=30000"` và POST tệp 3 MB rồi 5 MB tới `/api/size`. **Ghi kết quả vào `docs/platform-limits.md`:** chờ 30 giây có bị cắt không; tệp nào bị từ chối. Tiêu chí đạt: chờ 30 giây trả 200 **và** tệp 3 MB được nhận. Không đạt thì chuyển sang **phương án dự phòng** bên dưới. Xóa hai route tạm khi xong.
@@ -302,7 +270,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 1: Khóa, mức kiểm chứng, so sánh (Trí, 30/11, làm sau T2 và T3)
+## Task 1: Khóa, mức kiểm chứng, so sánh (Trí; đã merge ở PR #2, còn mở rộng nếu eval đòi)
 
 **Files:** Create `lib/domain/terms.ts`; Test `tests/domain/terms.test.ts`.
 
@@ -333,7 +301,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 2: Máy trạng thái thuần (Trí, 30/11 **việc đầu tiên**)
+## Task 2: Máy trạng thái thuần (Trí; cấp 1 đã merge ở PR #2, còn cấp 2, 3)
 
 > **Chia ba đợt để Kiệt dùng sớm:** (1) **cấp 1, đường hạnh phúc:** `DRAFT → … → LOCKED → SHIPPED → IN_TRANSIT → INSPECTION → RELEASED` và `DECLINE`, `CANCEL`, `CANCEL_LATE`: đẩy lên `main` trước **trưa**; (2) **cấp 2, tranh chấp và trả hàng:** `DISPUTED`, `DISCOUNT_OFFERED`, `RETURNING` đến `RETURN_DELIVERED`, `ARBITER`; (3) **cấp 3, sự cố vận chuyển và cổng:** `lost`, `damaged`, `returned_to_sender`, `NOT_RECEIVED`, `TICK` qua cổng. Mỗi đợt có test riêng xanh mới merge. Bảng `ROLE_OF` ở `lib/domain/roles.ts` do S0 tạo; máy trạng thái ném `Forbidden` dựa vào đó.
 
@@ -380,7 +348,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 3: Sổ cái và ví demo (Trí, 30/11, ngay sau T2)
+## Task 3: Sổ cái và ví demo (Trí; đã merge ở PR #2)
 
 **Files:** Create `lib/domain/ledger.ts`, `lib/schema.sql`, `lib/db.ts`; Test `tests/domain/ledger.test.ts`.
 
@@ -460,11 +428,11 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 6: API, hàm điều phối `act`, phiên (Kiệt, 30/11)
+## Task 6: API, hàm điều phối `act`, phiên (Trí, 30/11 đến 01/12)
 
 **Files:** Create `lib/session.ts`, `lib/service.ts` (`act`), `lib/view.ts` (`buildView`), `lib/http.ts` (lỗi miền → mã HTTP), các route `app/api/session`, `app/api/deals/**`; Test `tests/api/deals.test.ts`, `tests/service/act.test.ts`.
 
-**Làm theo thứ tự:** (1) `act` + `buildView` với stub máy trạng thái (S0 bước 7, 8); (2) route tạo deal bằng preset (không AI); (3) route xác nhận, khóa tiền; (4) đổi import sang `transition` thật của Trí khi T2 về; (5) route có AI (chat tự dán) khi T5 về. Nhờ vậy lát cắt A không chờ AI.
+**Làm theo thứ tự:** (1) `act`, `db`, `session`, `view`, `http` và xuất `withLockedPresetDeal` cho 4 route preset đã có ở PR #2; (2) route của P1 (tạo deal từ preset, xác nhận, khóa tiền, vận chuyển, nhận hàng); (3) route còn lại cùng máy trạng thái cấp 2, 3; (4) `npm run smoke` chạy P1–P3 qua HTTP; (5) route có AI khi T5, T8 về. Giao diện của Kiệt không chờ gì trong lúc này: nó chạy trên `MockBackend`.
 
 **Interfaces:**
 - Consumes: `extractTerms`, `transition`, `applyEffect`, `openDb`.
@@ -502,11 +470,11 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 7: Giao diện bước 1–3 (Kiệt, 30/11 chiều)
+## Task 7: Giao diện bước 1–3 (Kiệt, 30/11)
 
 **Files:** Create `app/page.tsx`, `app/components/Stepper.tsx`, `RoleSwitch.tsx`, `TermsTable.tsx`, `WalletBadge.tsx`, `DemoBanner.tsx`; Test `tests/ui/flow1.test.tsx`.
 
-**Interfaces:** Consumes các route của Task 6. Văn bản giao diện theo Phụ lục A1 và spec 4.3. Tên và slogan lấy từ `lib/config.ts` (`APP_NAME`, `APP_TAGLINE`), **không viết cứng**. Đầu trang là **DealMate** và phụ đề; chân trang có slogan và dòng "Sản phẩm dự thi MoMo Tech Contest 2026…". Phong cách và bố cục tham khảo `docs/mockups/van-chuyen-mo-phong.html` (màu nhấn xanh `#1d4ed8`, chip vai, thẻ có viền, dải vàng cảnh báo).
+**Interfaces:** Consumes API qua `lib/client/api.ts` (chạy `MockBackend` hoặc máy chủ thật tùy `API_MODE`; chi tiết ở [phan-cong-code.md](phan-cong-code.md)). Văn bản giao diện theo Phụ lục A1 và spec 4.3. Tên và slogan lấy từ `lib/config.ts` (`APP_NAME`, `APP_TAGLINE`), **không viết cứng**. Đầu trang là **DealMate** và phụ đề; chân trang có slogan và dòng "Sản phẩm dự thi MoMo Tech Contest 2026…". Phong cách và bố cục tham khảo `docs/mockups/van-chuyen-mo-phong.html` (màu nhấn xanh `#1d4ed8`, chip vai, thẻ có viền, dải vàng cảnh báo).
 
 - [ ] **Step 1: Test thành phần (phải thất bại).**
   - `Stepper` với `current=2` đánh dấu bước 2, 5 nhãn đúng thứ tự (A1).
@@ -594,7 +562,7 @@ Theo Task 15. Nộp **trước 20:00**.
 
 ---
 
-## Task 10b: Vận chuyển mô phỏng (Kiệt, 01/12 sáng)
+## Task 10b: Vận chuyển mô phỏng (Trí: phía máy chủ; Kiệt: bảng và thẻ theo dõi, 01/12)
 
 Spec quyết định 22, mục 4.4, 10.1. Làm sau Task 6 (cần bảng `deals`), trước Task 9 bước 2 (giao diện cần thẻ vận đơn). Nếu 18:00 ngày 01/12 chưa xong: cắt theo spec mục 15, dòng (9).
 
@@ -626,7 +594,7 @@ Spec quyết định 22, mục 4.4, 10.1. Làm sau Task 6 (cần bảng `deals`)
 
 ---
 
-## Task 11: Chế độ giám khảo và kịch bản mẫu (Kiệt, 01/12 chiều; dữ liệu preset viết từ 30/11)
+## Task 11: Chế độ giám khảo (Kiệt) và dữ liệu kịch bản mẫu (Trí), 30/11 đến 01/12
 
 **Files:** Create `lib/presets/{p1-giao-dung,p2-giao-sai,p3-tu-choi}.json`, `lib/presets/images/*`, `lib/presets/index.ts`; Test `tests/presets/presets.test.ts`.
 
@@ -861,13 +829,16 @@ Bộ 25 test do Yến soạn trong proposal. Yến chạy tay trên bản xem tr
 
 ## Phụ lục C: Danh sách tick nhanh cho từng người
 
-**Trí**
-- [ ] S0 (cùng Kiệt) · [ ] T2 cấp 1 trên `main` trước trưa 30/11 · [ ] T2 cấp 2, 3 · [ ] T3 · [ ] T1 · [ ] T4 · [ ] T5 + `eval:extract` đạt cổng
-- [ ] T8 + `eval:ocr` đạt cổng (nhả nhầm = 0) · [ ] T10 · [ ] giúp Kiệt ghép `transition` thật vào `act` · [ ] số liệu đo gửi Yến trước 14:00 02/12 · [ ] T13 · [ ] đọc lại slide từng câu kỹ thuật
+**Trí (Động cơ)**
+- [x] S0 kiểu dữ liệu, máy trạng thái cấp 1, sổ cái, so sánh, 4 route preset (PR #2)
+- [ ] `act`, `db`, `session`, `view`, `http` · [ ] route của P1 · [ ] route còn lại · [ ] máy trạng thái cấp 2, 3 · [ ] `carrier.ts` + webhook · [ ] dữ liệu preset P1–P3 · [ ] `smoke` P1–P3 xanh
+- [ ] AI: `llm`, `mask`, `extract` + `eval-extract` đạt cổng · [ ] `readEvidence` + `eval-ocr` đạt cổng (nhả nhầm = 0) · [ ] `summary` · [ ] route AI (ảnh và chat tự tải)
+- [ ] **Ghép 1, 2, 3** (cùng Kiệt) · [ ] số liệu đo gửi Yến trước 14:00 02/12 · [ ] T13 · [ ] đọc lại slide từng câu kỹ thuật
 
-**Kiệt**
-- [ ] S0 · [ ] T0 (deploy + đo giới hạn, `docs/platform-limits.md`) · [ ] dữ liệu preset P1–P3 · [ ] T6 (`act`, `buildView`, route) · [ ] T7 · [ ] **lát cắt A** trên link online (30/11)
-- [ ] T10b · [ ] T9 · [ ] T11 · [ ] **lát cắt B** (18:00 01/12) · [ ] gửi Yến link bản xem trước trước 17:00 01/12 · [ ] T13 · [ ] quay video trên bản freeze · [ ] T14 · [ ] nộp trước 20:00 03/12
+**Kiệt (Mặt tiền)**
+- [ ] Khung ứng dụng + `config.ts` trên `main` (45 phút) · [ ] `api-types.ts` · [ ] T0 (deploy, `docs/platform-limits.md`, `db:migrate`) · [ ] `lib/client/api.ts` + `MockBackend`
+- [ ] Giao diện bước 1–3 · [ ] bước 4–5 + bảng vận chuyển + người xử lý · [ ] chế độ giám khảo, Giao nhanh, đặt lại, tua, 360 px
+- [ ] **Ghép 1, 2, 3** (cùng Trí) · [ ] gửi Yến link xem trước trước 17:00 01/12 · [ ] T13 · [ ] quay video trên bản freeze · [ ] README, zip · [ ] nộp trước 20:00 03/12
 
 **Yến** (xem Task 12 và [phan-cong-team.md](phan-cong-team.md))
 - [ ] proposal bản cuối 18:00 30/11 · [ ] 30 chat · [ ] phỏng vấn · [ ] ảnh thật · [ ] bài thử 60 giây · [ ] **25 test nghiệp vụ từ 17:00 01/12** · [ ] gắn nguồn số liệu thị trường · [ ] tra nhãn hiệu DealMate · [ ] slide, video, hướng dẫn 1 trang (vận chuyển ghi là mô phỏng)
