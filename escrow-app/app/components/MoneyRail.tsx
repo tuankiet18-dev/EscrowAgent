@@ -1,12 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Lock, ShieldCheck, Store, UserRound } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import type { DealResponse } from '../../lib/api-types';
 import { money } from '../../lib/client/labels';
-import { cx } from './ui';
-
-type Node = 'buyer' | 'vault' | 'seller';
-type Flow = { from: Node; to: Node; id: number } | null;
+import { SimTag, cx } from './ui';
 
 /** Số đếm tăng giảm mượt. Bản chữ thật nằm trong sr-only để trình đọc màn hình và test luôn thấy giá trị cuối. */
 export function AnimatedMoney({ value, className }: { value: number; className?: string }) {
@@ -34,87 +31,54 @@ export function AnimatedMoney({ value, className }: { value: number; className?:
   );
 }
 
-const X: Record<Node, number> = { buyer: 44, vault: 160, seller: 276 };
-
-function pathOf(f: NonNullable<Flow>) {
-  const a = X[f.from] + (X[f.to] > X[f.from] ? 24 : -24), b = X[f.to] + (X[f.to] > X[f.from] ? -24 : 24);
-  return `M${a},48 L${b},48`;
+/** Nháy nhẹ một dòng khi số dư của nó vừa đổi, để mắt thấy tiền vừa đi đâu. */
+function useFlash(value: number) {
+  const prev = useRef(value);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (prev.current === value) return;
+    prev.current = value;
+    setOn(true);
+    const t = setTimeout(() => setOn(false), 1800);
+    return () => clearTimeout(t);
+  }, [value]);
+  return on;
 }
 
-/** Ví Demo dạng đường ray: ví mua, két giữ hộ, ví bán. Khi số dư đổi, hạt sáng chạy đúng chiều tiền đi. */
+function Line({ label, value, held = false, note }: { label: string; value: number; held?: boolean; note?: string }) {
+  const flash = useFlash(value);
+  return (
+    <li className={cx('flex items-center justify-between gap-3 border-l-4 px-4 py-3 transition-colors duration-700',
+      held ? 'border-vault-500 bg-emerald-50' : 'border-transparent', flash && 'bg-amber-100')}>
+      <div className="min-w-0">
+        <div className={cx('flex items-center gap-1.5 text-sm', held ? 'font-semibold text-ink-900' : 'text-ink-900/70')}>
+          {held ? <Lock className="size-3.5 text-vault-600" /> : null}{label}
+        </div>
+        {note ? <div className="mt-0.5 text-xs text-ink-900/55">{note}</div> : null}
+      </div>
+      <div className={cx('font-mono text-[15px] font-bold', held ? 'text-ink-900' : 'text-ink-900/80')}><AnimatedMoney value={value} /></div>
+    </li>
+  );
+}
+
+/** Tiền đang ở đâu: ba dòng sổ cái, dòng giữ hộ nổi bật khi có tiền. */
 export function MoneyRail({ v }: { v: DealResponse }) {
   const { buyer, escrow, seller } = v.balances;
-  const prev = useRef({ buyer, escrow, seller });
-  const [flow, setFlow] = useState<Flow>(null);
-  useEffect(() => {
-    const p = prev.current;
-    const de = escrow - p.escrow, db = buyer - p.buyer, ds = seller - p.seller;
-    prev.current = { buyer, escrow, seller };
-    let next: Flow = null;
-    if (de > 0) next = { from: 'buyer', to: 'vault', id: Date.now() };
-    else if (de < 0 && ds > 0) next = { from: 'vault', to: 'seller', id: Date.now() };
-    else if (de < 0 && db > 0) next = { from: 'vault', to: 'buyer', id: Date.now() };
-    if (!next) return;
-    setFlow(next);
-    const t = setTimeout(() => setFlow(null), 2200);
-    return () => clearTimeout(t);
-  }, [buyer, escrow, seller]);
-
-  const held = escrow > 0;
-  const nodes: { key: Node; label: string; n: number; icon: typeof Lock }[] = [
-    { key: 'buyer', label: 'Bên mua', n: buyer, icon: UserRound },
-    { key: 'vault', label: 'Đang giữ hộ', n: escrow, icon: Lock },
-    { key: 'seller', label: 'Bên bán', n: seller, icon: Store },
-  ];
+  const where = escrow > 0 ? 'Đang được DealMate giữ hộ' : seller > buyer && seller > 0 ? 'Đã sang người bán' : 'Chưa đặt vào giữ hộ';
   return (
-    <section className="anim-rise relative overflow-hidden rounded-xl bg-ink-900 p-5 text-white shadow-soft">
-      <div className="relative flex items-start justify-between gap-3">
+    <section className="anim-rise overflow-hidden rounded-lg bg-white ring-1 ring-cream-100">
+      <header className="flex items-start justify-between gap-3 border-b border-cream-100 px-4 py-3">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">Ví Demo · mô phỏng</div>
-          <h2 className="mt-1 text-lg font-semibold leading-snug">{v.product}</h2>
-          <p className="text-sm text-slate-300">Giá {v.price ? money(v.price) : '–'} · phí 0đ (bản demo)</p>
+          <h2 className="font-serif text-lg font-semibold leading-tight tracking-tight text-ink-900">Tiền đang ở đâu</h2>
+          <p className="mt-0.5 text-xs text-ink-900/60">{where}</p>
         </div>
-        <ShieldCheck className={cx('size-6 shrink-0 transition-colors duration-500', held ? 'text-vault-400' : 'text-slate-400')} />
-      </div>
-
-      <svg viewBox="0 0 320 96" role="img" aria-label="Đường đi của tiền: ví bên mua, két giữ hộ, ví bên bán" className="relative mt-4 w-full">
-        <path d="M68,48 L136,48 M184,48 L252,48" stroke="rgb(148 163 184 / 0.35)" strokeWidth="2" strokeLinecap="round" fill="none" />
-        {flow ? (
-          <g key={flow.id}>
-            <path d={pathOf(flow)} stroke="rgb(52 211 153)" strokeWidth="2.5" strokeLinecap="round" fill="none" className="flow-line" />
-            {[0, 0.25, 0.5, 0.75].map(d => (
-              <circle key={d} r="4.5" fill="#fbbf24" stroke="#fff" strokeWidth="1.2">
-                <animateMotion dur="1.1s" begin={`${d}s`} repeatCount="2" path={pathOf(flow)} />
-              </circle>
-            ))}
-          </g>
-        ) : null}
-        {nodes.map(nd => {
-          const active = flow && (flow.from === nd.key || flow.to === nd.key);
-          const vault = nd.key === 'vault';
-          const lit = vault && held;
-          return (
-            <g key={nd.key} transform={`translate(${X[nd.key]},48)`}>
-              {(active || lit) ? <circle r="31" fill={lit ? 'rgb(16 185 129 / 0.18)' : 'rgb(37 99 235 / 0.2)'} /> : null}
-              <circle r="24" fill={vault ? (lit ? 'rgb(16 185 129 / 0.25)' : 'rgb(255 255 255 / 0.08)') : 'rgb(255 255 255 / 0.1)'}
-                stroke={lit ? 'rgb(52 211 153)' : 'rgb(255 255 255 / 0.3)'} strokeWidth="1.5" />
-              <foreignObject x="-11" y="-11" width="22" height="22">
-                <nd.icon className={cx('size-[22px]', lit ? 'text-vault-400' : 'text-slate-200')} />
-              </foreignObject>
-            </g>
-          );
-        })}
-      </svg>
-
-      <div className="relative mt-1 grid grid-cols-3 gap-2">
-        {nodes.map(nd => (
-          <div key={nd.key} className={cx('rounded-xl px-2 py-2.5 transition-colors duration-500',
-            nd.key === 'vault' ? (held ? 'bg-white text-ink-900 ring-2 ring-vault-400' : 'bg-white/90 text-ink-900') : 'bg-white/10 ring-1 ring-white/15')}>
-            <div className={cx('text-[11px]', nd.key === 'vault' ? 'text-slate-500' : 'text-slate-300')}>{nd.label}</div>
-            <div className="text-[12px] font-bold tracking-tight sm:text-[13px]"><AnimatedMoney value={nd.n} /></div>
-          </div>
-        ))}
-      </div>
+        <SimTag>Ví Demo · mô phỏng</SimTag>
+      </header>
+      <ul className="divide-y divide-cream-100">
+        <Line label="Ví người mua" value={buyer} />
+        <Line label="Đang giữ hộ" value={escrow} held={escrow > 0} note={escrow > 0 ? 'Người bán chưa nhận được' : undefined} />
+        <Line label="Ví người bán" value={seller} />
+      </ul>
     </section>
   );
 }

@@ -78,6 +78,10 @@ export const DealViewSchema = z.object({
     source: z.literal('simulated').optional(),
   })),
   disputeSummary: z.string().optional(),
+  // Danh tính theo link riêng từng bên (docs/ban-dung-that.md). Máy chủ cũ chưa có thì giao diện về chế độ một người xem cả hai bên.
+  you: z.enum(['buyer', 'seller']).optional(),
+  parties: z.object({ buyer: z.boolean(), seller: z.boolean() }).optional(),
+  invite: z.string().optional(),
   clockNow: z.number(),
 });
 export type DealView = z.infer<typeof DealViewSchema>;

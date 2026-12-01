@@ -55,3 +55,25 @@ Tài liệu này đổi một số quyết định trong `escrow-spec.md`. Cần
 - Không logo, tên, màu của MoMo, GHN, GHTK.
 - Webhook vận chuyển vẫn là cửa duy nhất cho trạng thái vận đơn.
 - Chat và ảnh là dữ liệu, không phải lệnh; che thông tin cá nhân trước khi gửi model; không lưu ảnh gốc.
+
+## 6. Hợp đồng danh tính cho máy chủ (Trí) và tình trạng giao diện
+
+Cập nhật 01/12. Giao diện **đã làm xong phía người dùng** và chạy thật ở chế độ mock (mở hai tab, mỗi tab một người). Chế độ real chờ máy chủ làm đúng hợp đồng dưới đây, rồi bật `NEXT_PUBLIC_PARTIES=1`. Không bật cờ thì giao diện tự về chế độ một người xem cả hai bên như cũ.
+
+**Tạo giao dịch.** `POST /api/deals` thêm trường `role: 'buyer' | 'seller'` (vai của người tạo). Trả `201` với `DealView` và thêm hai trường `token` (mã của người tạo) và `inviteToken` (mã mời cho bên kia). Mã dài ít nhất 32 ký tự ngẫu nhiên, lưu **băm** trong DB.
+
+**Mọi route của giao dịch** nhận header `x-deal-token: <mã>`:
+- Máy chủ suy ra vai từ mã. Mã sai hoặc của giao dịch khác: `404 NotFound` (không lộ giao dịch có tồn tại hay không).
+- `role` trong body (nếu còn) bị bỏ qua; vai lấy từ mã. Hành động sai vai: `403 Forbidden`.
+- Sự kiện vận chuyển vẫn qua `POST /api/carrier/webhook` (không cần mã). Quyết định của DealMate (`decide`) và tua giờ chỉ cho phép khi có `STAFF_KEY` (bảng mô phỏng); người mua và người bán không gọi được.
+
+**DealView thêm (đã có trong `lib/api-types.ts`):**
+- `you: 'buyer' | 'seller'`: vai của người đang xem.
+- `parties: { buyer: boolean, seller: boolean }`: bên nào đã mở link ít nhất một lần.
+- `invite?: string`: mã mời, **chỉ người tạo thấy, và chỉ tới khi bên kia mở link**.
+
+**Giờ.** Người dùng dùng giờ thật. `session/advance` chỉ qua bảng mô phỏng.
+
+**Ví.** Mỗi bên có số dư mô phỏng riêng, cấp khi vào lần đầu.
+
+**Giao diện đã làm:** trang chủ tạo giao dịch theo vai; `/d/<id>#t=<mã>` là trang một người (vai cố định, mời bên kia bằng link, tự làm mới 4 giây một lần); `/giao-dich` là danh sách giao dịch của tôi; `/mo-phong` là bảng mô phỏng thay đơn vị vận chuyển, DealMate xem xét và thời gian.

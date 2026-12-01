@@ -49,9 +49,17 @@ interface MockDeal {
   bal: { buyer: number; escrow: number; seller: number };
   idCheck: 'match' | 'mismatch' | 'unknown' | null;
 }
-interface MockState { clock: number; seq: number; deal: MockDeal | null }
+type Party = 'buyer' | 'seller';
+/** Danh tính theo link riêng: mỗi bên một mã. Mã dùng chung giữa các tab (localStorage) nên mở hai tab là hai người. */
+interface MockState {
+  clock: number; seq: number; deals: Record<string, MockDeal>;
+  tokens: Record<string, { dealId: string; role: Party }>; joined: Record<string, Record<Party, boolean>>;
+  creators: Record<string, { role: Party; inviteToken: string }>;
+}
+const fresh = (): MockState => ({ clock: Date.now(), seq: 0, deals: {}, tokens: {}, joined: {}, creators: {} });
+const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
 
-const STORAGE_KEY = 'dealmate-mock-v1';
+const STORAGE_KEY = 'dealmate-mock-v2';
 const READ_FIELD = {
   model: 'model', dung_luong: 'dung_luong_gb', pin_toi_thieu_pct: 'pin_pct', imei_4_so_cuoi: 'imei_4_cuoi',
   serial_cuoi: 'serial_cuoi', chu_ky_sac_toi_da: 'chu_ky_sac',
@@ -69,36 +77,72 @@ function newCtx(price: number, now: number, agreed: number | null): DealCtx {
 export class MockBackend {
   private s: MockState;
 
+  /** Người đang gọi (nếu có): mã link riêng của một bên. Không có thì là công cụ mô phỏng hoặc test, được làm mọi việc. */
+  private viewerToken: string | null = null;
+
   constructor(private readonly persist = true) {
-    this.s = this.load() ?? { clock: Date.now(), seq: 0, deal: null };
+    this.s = this.load() ?? fresh();
   }
 
-  // ---------- lưu trong sessionStorage để tải lại trang không mất giao dịch ----------
+  // ---------- lưu trong localStorage: tải lại trang không mất giao dịch, mở hai tab là hai người ----------
   private load(): MockState | null {
     try {
-      if (!this.persist || typeof sessionStorage === 'undefined') return null;
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!this.persist || typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(STORAGE_KEY);
       return raw ? (JSON.parse(raw) as MockState) : null;
     } catch { return null; }
   }
   private save() {
-    try { if (this.persist && typeof sessionStorage !== 'undefined') sessionStorage.setItem(STORAGE_KEY, JSON.stringify(this.s)); } catch { /* bỏ qua */ }
+    try { if (this.persist && typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(this.s)); } catch { /* bỏ qua */ }
+  }
+  /** Đọc lại trạng thái mới nhất từ kho chung, vì tab kia có thể vừa thay đổi. */
+  private sync() { const next = this.load(); if (next) this.s = next; }
+
+  /** Chạy một việc với danh tính của một mã link. Mã sai hoặc của giao dịch khác thì 404 như máy chủ thật. */
+  asViewer<T>(token: string | null, fn: () => T): T {
+    this.viewerToken = token;
+    try { return fn(); } finally { this.viewerToken = null; }
+  }
+  private viewerRole(dealId: string): Party | null {
+    const t = this.viewerToken ? this.s.tokens[this.viewerToken] : undefined;
+    return t && t.dealId === dealId ? t.role : null;
+  }
+  /** Đăng nhập bằng link: đánh dấu bên này đã vào, trả vai. */
+  join(dealId: string, token: string): Party {
+    this.sync();
+    const t = this.s.tokens[token];
+    if (!t || t.dealId !== dealId) throw new ApiException(404, 'NotFound', 'Link không đúng hoặc đã hết hạn.');
+    this.s.joined[dealId] = { ...(this.s.joined[dealId] ?? { buyer: false, seller: false }), [t.role]: true };
+    this.save();
+    return t.role;
+  }
+  listAll(): { id: string; product: string; state: DealState; price: number | null }[] {
+    this.sync();
+    return Object.values(this.s.deals).map(d => ({ id: d.id, product: d.product, state: d.state, price: d.price }));
   }
 
   // ---------- phiên ----------
-  reset() { this.s = { clock: Date.now(), seq: 0, deal: null }; this.save(); }
+  reset() { this.s = fresh(); this.save(); }
   advance(hours: number): number {
+    this.sync();
     Bodies.advance.parse({ hours });
     this.s.clock += hours * 3_600_000;
-    if (this.s.deal) this.settle(this.s.deal);
+    for (const d of Object.values(this.s.deals)) this.settle(d);
     this.save();
     return this.s.clock;
   }
   get clock() { return this.s.clock; }
-  hasDeal() { return this.s.deal !== null; }
+  hasDeal() { this.sync(); return Object.keys(this.s.deals).length > 0; }
 
   // ---------- tạo giao dịch ----------
   createDeal(body: Body<'createDeal'>): DealResponse {
+    const r = this.createDealAs(body, 'buyer');
+    return this.asViewer(null, () => this.view(this.s.deals[r.view.dealId]));
+  }
+
+  /** Tạo giao dịch với một vai: trả mã của người tạo và mã mời cho bên kia (link riêng từng bên). */
+  createDealAs(body: Body<'createDeal'>, role: Party): { view: DealResponse; token: string; inviteToken: string } {
+    this.sync();
     if (!body.preset) {
       if (!body.chat.trim()) throw new ApiException(400, 'InvalidInput', 'Hãy dán đoạn chat mua bán, hoặc chọn một kịch bản mẫu.');
       if (body.chat.length > 6000) throw new ApiException(400, 'InvalidInput', 'Đoạn chat dài quá 6.000 ký tự. Hãy giữ lại phần trao đổi về hàng và giá.');
@@ -108,21 +152,32 @@ export class MockBackend {
     const now = this.s.clock;
     const agreed = p.deliveryDays ? now + p.deliveryDays * DAY : null;
     this.s.seq += 1;
-    this.s.deal = {
-      id: `mock-${this.s.seq}`, preset: p.id, state: 'DRAFT', ctx: newCtx(p.price, now, agreed),
+    const id = `d${this.s.seq}-${rid().slice(0, 6)}`;
+    const deal: MockDeal = {
+      id, preset: p.id, state: 'DRAFT', ctx: newCtx(p.price, now, agreed),
       terms: p.terms.map(t => ({ ...t })), product: p.product, price: p.price,
       deadline: agreed ? new Date(agreed).toISOString() : null, shippedIds: null, secretCode: p.secretCode,
       warnings: [...p.warnings], missingInfo: [...p.missingInfo], refusedEscrow: p.refusedEscrow,
       inspectReads: [], answers: {}, shipments: [], events: [],
       bal: { buyer: START_BALANCE, escrow: 0, seller: 0 }, idCheck: null,
     };
-    this.log(this.s.deal, 'system', 'DEAL_CREATED');
+    this.s.deals[id] = deal;
+    const other: Party = role === 'buyer' ? 'seller' : 'buyer';
+    const token = rid() + rid(), inviteToken = rid() + rid();
+    this.s.tokens[token] = { dealId: id, role };
+    this.s.tokens[inviteToken] = { dealId: id, role: other };
+    this.s.joined[id] = { buyer: role === 'buyer', seller: role === 'seller' };
+    this.s.creators[id] = { role, inviteToken };
+    this.log(deal, 'system', 'DEAL_CREATED');
     this.save();
-    return this.view(this.s.deal);
+    return { view: this.asViewer(token, () => this.view(deal)), token, inviteToken };
   }
 
   getDeal(id: string): DealResponse {
+    this.sync();
     const d = this.need(id);
+    const me = this.viewerRole(id);
+    if (me) this.s.joined[id] = { ...(this.s.joined[id] ?? { buyer: false, seller: false }), [me]: true };
     this.settle(d);
     this.save();
     return this.view(d);
@@ -168,15 +223,19 @@ export class MockBackend {
   notReceived(id: string, _b: Body<'notReceived'>): DealResponse { return this.do(id, d => this.run(d, { type: 'NOT_RECEIVED', actor: 'buyer' })); }
 
   carrierWebhook(b: Body<'carrierWebhook'>): DealResponse {
-    const d = this.s.deal;
+    this.sync();
+    const d = Object.values(this.s.deals).find(x => x.shipments.some(sh => sh.waybill === b.waybill));
     const sp = d?.shipments.find(x => x.waybill === b.waybill);
-    if (!d || !sp) throw new ApiException(404, 'NotFound', 'Không tìm thấy vận đơn trong phiên này.');
+    if (!d || !sp) throw new ApiException(404, 'NotFound', 'Không tìm thấy vận đơn này.');
     return this.do(d.id, deal => {
+      // do() đã đọc lại kho chung nên dùng bản mới của vận đơn, không dùng bản tìm trước đó
+      const ship = deal.shipments.find(x => x.waybill === b.waybill);
+      if (!ship) throw new ApiException(404, 'NotFound', 'Không tìm thấy vận đơn này.');
       const repeatable = b.status === 'delivering' || b.status === 'failed';
-      if (!repeatable && sp.history.some(h => h.status === b.status)) return; // webhook gửi trùng: bỏ qua
-      this.run(deal, { type: 'CARRIER', leg: sp.leg, status: b.status, actor: 'carrier' });
-      sp.history.push({ status: b.status, at: this.s.clock, source: 'simulated' });
-      if (!repeatable || b.status === 'delivering') sp.status = b.status;
+      if (!repeatable && ship.history.some(h => h.status === b.status)) return; // webhook gửi trùng: bỏ qua
+      this.run(deal, { type: 'CARRIER', leg: ship.leg, status: b.status, actor: 'carrier' });
+      ship.history.push({ status: b.status, at: this.s.clock, source: 'simulated' });
+      if (!repeatable || b.status === 'delivering') ship.status = b.status;
     });
   }
 
@@ -248,11 +307,15 @@ export class MockBackend {
 
   // ---------- lõi ----------
   private need(id: string): MockDeal {
-    if (!this.s.deal || this.s.deal.id !== id) throw new ApiException(404, 'NotFound', 'Không tìm thấy giao dịch.');
-    return this.s.deal;
+    const d = this.s.deals[id];
+    if (!d) throw new ApiException(404, 'NotFound', 'Không tìm thấy giao dịch.');
+    // Có danh tính thì mã phải đúng giao dịch này: người lạ không xem được
+    if (this.viewerToken !== null && this.viewerRole(id) === null) throw new ApiException(404, 'NotFound', 'Không tìm thấy giao dịch.');
+    return d;
   }
   /** Mỗi hành động chạy trong một "giao dịch": lỗi thì hoàn tác toàn bộ, như máy chủ thật. */
   private do(id: string, work: (d: MockDeal) => void): DealResponse {
+    this.sync();
     const d = this.need(id);
     const snapshot = JSON.stringify(this.s);
     try {
@@ -270,6 +333,10 @@ export class MockBackend {
     }
   }
   private run(d: MockDeal, ev: DealEvent) {
+    const me = this.viewerRole(d.id);
+    if (this.viewerToken !== null && ev.actor !== 'system' && ev.actor !== me) {
+      throw new ApiException(403, 'Forbidden', DOMAIN_ERRORS.Forbidden[1]);
+    }
     const ctx: DealCtx = { ...d.ctx, now: this.s.clock, buyerBalance: d.bal.buyer };
     const r = transition(d.state, ev, ctx);
     for (const e of r.effects) this.money(d, e);
@@ -293,7 +360,9 @@ export class MockBackend {
   }
   private newShipment(d: MockDeal, leg: 'out' | 'return'): Shipment {
     // Mã duy nhất cho từng vận đơn: chuyến trả thay thế phải có mã khác chuyến đã đóng, để mốc không ghi nhầm.
-    const waybill = (leg === 'out' ? 'VD-48213' : 'VD-50927').replace(/\d+$/, n => String(Number(n) + d.shipments.filter(s => s.leg === leg).length));
+    // Mã vận đơn duy nhất toàn kho (nhiều giao dịch dùng chung một kho): chuyến sau luôn có mã khác chuyến trước.
+    const used = Object.values(this.s.deals).reduce((n, x) => n + x.shipments.filter(sh => sh.leg === leg).length, 0);
+    const waybill = (leg === 'out' ? 'VD-48213' : 'VD-50927').replace(/\d+$/, n => String(Number(n) + used));
     return { leg, waybill, carrier: 'simulated', status: 'created', history: [{ status: 'created', at: this.s.clock, source: 'simulated' }] };
   }
 
@@ -321,6 +390,16 @@ export class MockBackend {
   }
 
   // ---------- DealView ----------
+  /** Phần riêng của người xem: vai, bên kia đã vào chưa, và mã mời (chỉ người tạo thấy, tới khi bên kia vào). */
+  private identityFields(d: MockDeal) {
+    const you = this.viewerRole(d.id)!;
+    const joined = this.s.joined[d.id] ?? { buyer: false, seller: false };
+    const c = this.s.creators[d.id];
+    return {
+      you, parties: { ...joined },
+      ...(c && c.role === you && !joined[you === 'buyer' ? 'seller' : 'buyer'] ? { invite: c.inviteToken } : {}),
+    };
+  }
   private view(d: MockDeal): DealResponse {
     const ins = this.inspection(d);
     const showResults = d.inspectReads.length > 0 && !['DRAFT', 'AWAITING_FUNDS', 'LOCKED', 'SHIPPED', 'IN_TRANSIT'].includes(d.state);
@@ -345,6 +424,7 @@ export class MockBackend {
         : null,
       shipments: d.shipments.map(s => ({ ...s, history: s.history.map(h => ({ ...h })) })),
       events: d.events.map(e => ({ ...e })), clockNow: this.s.clock,
+      ...(this.viewerRole(d.id) ? this.identityFields(d) : {}),
       ...(showResults ? {
         results: ins.results.map(r => ({ key: r.key, verdict: r.verdict, shown: r.shown, source: r.source, note: r.note })),
         needsBuyer: ins.results.filter(r => r.verdict === 'unknown').map(r => r.key),

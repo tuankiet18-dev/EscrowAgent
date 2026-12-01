@@ -43,23 +43,23 @@ export function PhotoPicker({ label, hint, files, onChange, multiple = false, ma
 
   return (
     <div>
-      <div className="mb-1.5 text-sm font-medium text-slate-700">{label}</div>
+      <div className="mb-1.5 text-sm font-medium text-ink-900/80">{label}</div>
       <div className="flex flex-wrap items-center gap-3">
         {files.map((f, i) => (
           <div key={f.name + i} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={urls[i]} alt={`Ảnh đã chọn: ${f.name}`} className="size-16 rounded-xl object-cover ring-1 ring-slate-200" />
+            <img src={urls[i]} alt={`Ảnh đã chọn: ${f.name}`} className="size-16 rounded-lg object-cover ring-1 ring-cream-100" />
             <button type="button" aria-label={`Bỏ ảnh ${f.name}`} disabled={disabled}
               onClick={() => onChange(files.filter((_, j) => j !== i))}
               className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-slate-800 text-white shadow hover:bg-rose-600">
               <X className="size-3" />
             </button>
-            <div className="mt-0.5 text-center text-[10px] text-slate-500">{fmtBytes(f.size)}</div>
+            <div className="mt-0.5 text-center text-[10px] text-ink-900/60">{fmtBytes(f.size)}</div>
           </div>
         ))}
         {!full ? (
           <label htmlFor={inputId}
-            className={cx('flex size-16 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-slate-300 text-slate-500 transition hover:border-brand-600 hover:text-brand-600',
+            className={cx('flex size-16 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-slate-300 text-ink-900/60 transition hover:border-brand-600 hover:text-brand-600',
               (disabled || working) && 'pointer-events-none opacity-50')}>
             {working ? <Camera className="size-5 animate-pulse" /> : <ImagePlus className="size-5" />}
             <span className="text-[10px] font-medium">{working ? 'Đang nén' : 'Chọn ảnh'}</span>
@@ -68,7 +68,7 @@ export function PhotoPicker({ label, hint, files, onChange, multiple = false, ma
         <input id={inputId} ref={ref} type="file" accept={ACCEPTED_TYPES.join(',')} multiple={multiple} disabled={disabled || working}
           className="sr-only" onChange={e => pick(e.target.files)} />
       </div>
-      <p className="mt-1.5 text-xs text-slate-500">
+      <p className="mt-1.5 text-xs text-ink-900/60">
         {hint ? hint + ' ' : ''}Ảnh tự thu nhỏ về tối đa 1.600 px, mỗi ảnh dưới {Math.round(IMAGE_MAX_BYTES / 1024 / 1024)} MB.
       </p>
       {error ? <p role="alert" className="mt-1 text-sm text-rose-700">{error}</p> : null}

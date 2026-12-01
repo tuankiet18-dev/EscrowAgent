@@ -1,42 +1,43 @@
 @import 'tailwindcss';
 
 /*
- * Hệ thiết kế DealMate (docs/thiet-ke-fe.md). Bảng màu riêng, không dùng màu nhận diện của MoMo, GHN, GHTK.
- *  ink    xanh navy: nền trang chủ, thanh trên. Màu của sự tin cậy
- *  brand  xanh dương: thao tác chính, liên kết, bước đang chạy
- *  cream  nền sáng của ứng dụng (trắng xám lạnh)
- *  vault  xanh lá: CHỈ trạng thái tiền đang được giữ an toàn, bước đã xong
- *  coral  hồng san hô: điểm nhấn hiếm (nút hero, con dấu), khác hẳn hồng MoMo
+ * Hệ thiết kế DealMate v3, "sổ cái giấy" (docs/thiet-ke-fe.md). Không dùng màu nhận diện của MoMo, GHN, GHTK.
+ *  paper  nền giấy ấm (cream), viền mảnh kiểu sổ sách
+ *  ink    xanh mực đậm: chữ, khối tối (két, chân trang)
+ *  brand  xanh mực vừa: nút chính, liên kết
+ *  vault  xanh lá: CHỈ trạng thái tiền đang được giữ, bước đã xong
+ *  coral  đỏ san hô: gạch chân nhấn và con dấu kết quả
  *  amber  mọi thứ mô phỏng (Ví Demo, vận chuyển)
  */
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --color-brand-50: #eef3fc;
-  --color-brand-100: #d9e4f8;
-  --color-brand-500: #2f6ae0;
-  --color-brand-600: #1e56c8;
-  --color-brand-700: #1847a8;
-  --color-brand-900: #0b1f3a;
-  --color-ink-800: #132c52;
-  --color-ink-900: #0b1f3a;
-  --color-ink-950: #071426;
-  --color-cream-50: #f6f7fa;
-  --color-cream-100: #e3e7ee;
+  --color-brand-50: #eef1f7;
+  --color-brand-100: #dce3ef;
+  --color-brand-500: #2d5191;
+  --color-brand-600: #1f3a68;
+  --color-brand-700: #162c52;
+  --color-brand-900: #101c33;
+  --color-ink-800: #1b2c4a;
+  --color-ink-900: #101c33;
+  --color-ink-950: #0a1222;
+  --color-cream-50: #f6f1e6;
+  --color-cream-100: #e6dfce;
   --color-vault-400: #34c785;
-  --color-vault-500: #16a36a;
+  --color-vault-500: #1a9d68;
   --color-vault-600: #0f8455;
   --color-gold-400: #f5b83d;
-  --color-coral-400: #f77489;
-  --color-coral-500: #f2506a;
-  --color-coral-600: #d93a55;
-  --shadow-soft: 0 1px 2px rgb(11 31 58 / 0.05), 0 8px 22px -12px rgb(11 31 58 / 0.2);
+  --color-coral-400: #ee6b6e;
+  --color-coral-500: #e5484d;
+  --color-coral-600: #cc3a40;
+  --shadow-soft: 0 1px 0 rgb(16 28 51 / 0.04);
 }
 
 html { color-scheme: light; }
 body {
-  background: #f6f7fa;
-  color: #0f172a;
+  background: #f6f1e6;
+  color: #16213a;
   -webkit-font-smoothing: antialiased;
 }
 button, [role='tab'] { cursor: pointer; }

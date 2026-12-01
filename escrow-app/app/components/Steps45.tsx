@@ -23,11 +23,11 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   if (role !== 'seller') {
     const late = v.deadlines.ship !== null && v.clockNow > v.deadlines.ship;
     return (
-      <Card title="Chờ bên bán gửi hàng" icon={<Package className="size-5" />}>
-        <Notice tone="info">Tiền đã được khóa. Đang chờ bên bán gửi hàng{v.deadlines.ship ? ` (hạn ${fmtTime(v.deadlines.ship)})` : ''}.</Notice>
+      <Card title="Chờ người bán gửi hàng" icon={<Package className="size-5" />}>
+        <Notice tone="info">Tiền đã được khóa. Đang chờ người bán gửi hàng{v.deadlines.ship ? ` (hạn ${fmtTime(v.deadlines.ship)})` : ''}.</Notice>
         {late
           ? <Button variant="danger" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.cancel(id, { role: 'buyer' }))}>Hủy và hoàn tiền</Button>
-          : <p className="text-sm text-slate-500">Nếu bên bán không gửi hàng đến hạn, bạn được hủy và hoàn tiền.</p>}
+          : <p className="text-sm text-ink-900/60">Nếu người bán không gửi hàng đến hạn, bạn được hủy và hoàn tiền.</p>}
         <ErrorLine ctx={ctx} />
       </Card>
     );
@@ -45,16 +45,16 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   };
   return (
     <Card title="Gửi hàng" icon={<Package className="size-5" />}
-      sub="Viết mã lên giấy, đặt cạnh gói hàng rồi chụp. Chụp thêm màn hình Cài đặt → Giới thiệu để ghi mã định danh.">
-      <div className="mb-4 rounded-2xl bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
-        <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Mã xác thực của giao dịch</div>
-        <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã xác thực">{v.secretCode}</div>
+      sub="Viết mã đối chiếu lên giấy, đặt cạnh gói hàng rồi chụp. Nếu là điện thoại, chụp thêm màn Cài đặt → Giới thiệu.">
+      <div className="mb-4 rounded-lg bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
+        <div className="text-xs font-medium uppercase tracking-wide text-ink-900/60">Mã đối chiếu của giao dịch</div>
+        <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã đối chiếu">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">
-        <PhotoPicker label="Ảnh gói hàng có mã xác thực" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
-        <PhotoPicker label="Ảnh mã định danh (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
+        <PhotoPicker label="Ảnh gói hàng có mã đối chiếu" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
+        <PhotoPicker label="Ảnh mã máy (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
       </div>
-      {v.preset ? <p className="mb-4 text-xs text-slate-500">Giao dịch mẫu: không chọn ảnh nào thì dùng ảnh mẫu.</p> : null}
+      {v.preset ? <p className="mb-4 text-xs text-ink-900/60">Giao dịch mẫu: không chọn ảnh nào thì dùng ảnh mẫu.</p> : null}
       <Button variant="primary" disabled={ctx.busy || packing} onClick={send}>
         <Truck className="size-4" />{pack.length ? 'Gửi hàng kèm ảnh' : 'Gửi hàng và tạo vận đơn'}
       </Button>
@@ -72,10 +72,10 @@ export function WaitingCarrierCard({ ctx }: { ctx: Ctx }) {
       const late = v.deadlines.ship !== null && v.clockNow > v.deadlines.ship;
       return (
         <Card title="Chờ lấy hàng" icon={<Package className="size-5" />}>
-          <Notice tone="info">Bên bán đã tạo vận đơn {sp?.waybill}. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ.</Notice>
+          <Notice tone="info">Người bán đã tạo vận đơn {sp?.waybill}. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ.</Notice>
           {late
             ? <Button variant="danger" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.cancel(id, { role: 'buyer' }))}>Hủy và hoàn tiền</Button>
-            : <p className="text-sm text-slate-500">Nếu đến {v.deadlines.ship ? fmtTime(v.deadlines.ship) : 'hạn giao'} hàng vẫn chưa được lấy, bạn được hủy và hoàn tiền.</p>}
+            : <p className="text-sm text-ink-900/60">Nếu đến {v.deadlines.ship ? fmtTime(v.deadlines.ship) : 'hạn giao'} hàng vẫn chưa được lấy, bạn được hủy và hoàn tiền.</p>}
           <ErrorLine ctx={ctx} />
         </Card>
       );
@@ -93,9 +93,9 @@ export function WaitingCarrierCard({ ctx }: { ctx: Ctx }) {
           </Button>
           <Button disabled={ctx.busy || !canNotReceived} onClick={() => ctx.run((a, id) => a.notReceived(id, { role: 'buyer' }))}>Chưa nhận được hàng</Button>
         </div>
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-ink-900/60">
           {canNotReceived
-            ? 'Đã quá 3 ngày kể từ lúc lấy hàng. Nếu chưa nhận được, bấm "Chưa nhận được hàng": tiền vẫn được giữ và người xử lý sẽ xem.'
+            ? 'Đã quá 3 ngày kể từ lúc lấy hàng. Nếu chưa nhận được, bấm "Chưa nhận được hàng": tiền vẫn được giữ và DealMate sẽ xem xét.'
             : `Nút "Chưa nhận được hàng" dùng được sau ${v.deadlines.delivery ? fmtTime(v.deadlines.delivery) : '3 ngày'} (còn ${fmtLeft(v.deadlines.delivery, v.clockNow)}). Tua đồng hồ bao lâu, tiền cũng không tự chuyển khi hàng đang đi.`}
         </p>
         <ErrorLine ctx={ctx} />
@@ -124,8 +124,8 @@ export function CarrierPanel({ ctx }: { ctx: Ctx }) {
     for (const s of order.slice(from)) if (!(await send(s))) return;
   };
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-slate-200/80 sm:p-6">
-      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    <section className="rounded-lg bg-white p-5 shadow-soft ring-1 ring-cream-100 sm:p-6">
+      <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         <ScanSearch className="mt-0.5 size-4 shrink-0" />
         <div><b className="font-semibold">MÔ PHỎNG</b> · {TEXT.simBand.replace('MÔ PHỎNG · ', '')}</div>
       </div>
@@ -133,9 +133,9 @@ export function CarrierPanel({ ctx }: { ctx: Ctx }) {
         <h2 className="text-lg font-semibold tracking-tight">Vận đơn {sp.waybill}</h2>
         <Badge tone={sp.leg === 'out' ? 'info' : 'warn'}>{sp.leg === 'out' ? 'Giao đi' : 'Trả về'}</Badge>
       </div>
-      <div className="rounded-xl bg-slate-50 px-4 py-1.5 ring-1 ring-slate-200">
-        <Row label="Người gửi">{sp.leg === 'out' ? 'Bên bán' : 'Bên mua'}</Row>
-        <Row label="Người nhận">{sp.leg === 'out' ? 'Bên mua' : 'Bên bán'}</Row>
+      <div className="rounded-lg bg-cream-50 px-4 py-1.5 ring-1 ring-cream-100">
+        <Row label="Người gửi">{sp.leg === 'out' ? 'Người bán' : 'Người mua'}</Row>
+        <Row label="Người nhận">{sp.leg === 'out' ? 'Người mua' : 'Người bán'}</Row>
         <Row label="Trạng thái hiện tại"><Badge tone="info">{SHIP_TEXT[sp.status]}</Badge></Row>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -145,17 +145,17 @@ export function CarrierPanel({ ctx }: { ctx: Ctx }) {
         <div className="relative">
           <Button aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>Sự cố <ChevronDown className="size-4" /></Button>
           {menu ? (
-            <div role="menu" className="absolute left-0 top-full z-10 mt-1 w-56 rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-200">
+            <div role="menu" className="absolute left-0 top-full z-10 mt-1 w-56 rounded-lg bg-white p-1 shadow-lg ring-1 ring-cream-100">
               {incidents.map(s => (
                 <button key={s} role="menuitem" type="button" onClick={() => send(s)}
-                  className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100">{SHIP_TEXT[s]}</button>
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm text-ink-900/80 hover:bg-cream-100">{SHIP_TEXT[s]}</button>
               ))}
             </div>
           ) : null}
         </div>
       </div>
-      <p className="mt-5 text-xs leading-relaxed text-slate-500">
-        Mỗi nút gửi một sự kiện tới <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.
+      <p className="mt-5 text-xs leading-relaxed text-ink-900/60">
+        Mỗi nút gửi một sự kiện tới <code className="rounded bg-cream-100 px-1.5 py-0.5 text-[11px]">/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.
       </p>
       <ErrorLine ctx={ctx} />
     </section>
@@ -171,7 +171,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
   const [photos, setPhotos] = useState<File[]>([]);
   const [unbox, setUnbox] = useState<File[]>([]);
   const [packing, onWorking] = useWorking();
-  if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Hàng đã giao. Bên mua đang kiểm, còn ${fmtLeft(v.deadlines.inspection, v.clockNow)}.`} />;
+  if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Hàng đã giao. Người mua đang kiểm, còn ${fmtLeft(v.deadlines.inspection, v.clockNow)}.`} />;
 
   const results = v.results ?? [];
   const byKey = new Map(results.map(r => [r.key, r]));
@@ -189,19 +189,19 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
 
   return (
     <Card title="Kiểm hàng" icon={<ScanSearch className="size-5" />} sub={TEXT.aiNote}>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3 ring-1 ring-brand-100">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-brand-50 px-4 py-3 ring-1 ring-brand-100">
         <div>
-          <div className="text-xs text-slate-500">Còn lại để kiểm</div>
+          <div className="text-xs text-ink-900/60">Còn lại để kiểm</div>
           <div className="text-3xl font-bold tracking-tight text-brand-700">{fmtLeft(v.deadlines.inspection, v.clockNow)}</div>
         </div>
-        {v.deadlines.inspection ? <div className="text-xs text-slate-500">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} <SimTag /></div> : null}
+        {v.deadlines.inspection ? <div className="text-xs text-ink-900/60">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} <SimTag /></div> : null}
       </div>
       {!hasEvidence ? (
         <>
           <div className="mb-4 grid gap-5 sm:grid-cols-2">
             <PhotoPicker label="Ảnh Cài đặt → Pin, Giới thiệu" hint={`Tối đa ${INSPECT_IMAGES_MAX} ảnh.`} files={photos} onChange={setPhotos}
               multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} onWorking={onWorking} />
-            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của bên bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
+            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của người bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" disabled={ctx.busy || packing || !photos.length} onClick={() => {
@@ -209,7 +209,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
               if (sizeError) return setLocalErr(sizeError);
               setLocalErr(null);
               return ctx.run((a, id) => a.evidenceUpload(id, { images: photos, unboxImage: unbox[0] }));
-            }}>Gửi ảnh để AI đọc</Button>
+            }}>Gửi ảnh kiểm hàng</Button>
             {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</Button> : null}
           </div>
           {localErr ? <ErrorText>{localErr}</ErrorText> : null}
@@ -217,7 +217,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
       ) : (
         <>
           {v.warnings.map(w => <Notice key={w} tone="warn">{w}</Notice>)}
-          <ul className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
+          <ul className="divide-y divide-cream-100 rounded-lg ring-1 ring-cream-100">
             {v.terms.map(t => {
               const r = byKey.get(t.key);
               const verdict = r?.verdict ?? 'unknown';
@@ -225,9 +225,9 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                 <li key={t.key} className="px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <div className="min-w-0">
-                      <div className="text-xs text-slate-500">{TERM_LABEL[t.key]} · cam kết {t.value}</div>
-                      <div className="text-sm font-medium text-slate-900">
-                        Đọc được: {r?.shown ?? <span className="font-normal text-slate-400">{t.tier === 1 ? 'không đọc được' : 'bên mua xác nhận'}</span>}
+                      <div className="text-xs text-ink-900/60">{TERM_LABEL[t.key]} · thỏa thuận: {t.value}</div>
+                      <div className="text-sm font-medium text-ink-900">
+                        Ảnh cho thấy: {r?.shown ?? <span className="font-normal text-ink-900/45">{t.tier === 1 ? 'chưa đọc được' : 'bạn tự xem'}</span>}
                       </div>
                     </div>
                     {verdict === 'pass' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đạt</Badge>
@@ -238,13 +238,13 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                         </div>
                       )}
                   </div>
-                  {r?.note ? <div className="mt-1 text-xs text-slate-500">Ghi chú: {r.note}</div> : null}
+                  {r?.note ? <div className="mt-1 text-xs text-ink-900/60">Ghi chú: {r.note}</div> : null}
                 </li>
               );
             })}
           </ul>
           {failing ? (
-            <div className="mt-4 rounded-xl bg-rose-50 p-4 ring-1 ring-rose-100">
+            <div className="mt-4 rounded-lg bg-rose-50 p-4 ring-1 ring-rose-100">
               <Field label={`Lý do "Không đạt" cho ${TERM_LABEL[failing]} (bắt buộc)`} htmlFor="note">
                 <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-20')} />
               </Field>
@@ -258,20 +258,20 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
         </>
       )}
       {gate ? (
-        <div className="mt-5 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-          <div className="text-sm font-semibold text-slate-900">Cổng nhả tiền khi hết 24 giờ</div>
+        <div className="mt-5 rounded-lg bg-cream-50 p-4 ring-1 ring-cream-100">
+          <div className="text-sm font-semibold text-ink-900">Sau 24 giờ, tiền tự chuyển cho người bán nếu</div>
           <ul className="mt-2 space-y-1.5 text-sm">
             {[
-              [true, 'Hàng đã được xác nhận giao'], [true, 'Không có tranh chấp đang mở'],
-              [gate.noOpenIssue, 'Không còn mục chưa đạt hoặc chưa rõ'], [gate.noIdMismatch, 'Mã định danh khớp lúc gửi'],
+              [true, 'Hàng đã giao'], [true, 'Chưa có khiếu nại'],
+              [gate.noOpenIssue, 'Mọi mục đều đạt'], [gate.noIdMismatch, 'Mã máy khớp với lúc gửi'],
             ].map(([ok, text]) => (
               <li key={String(text)} className={cx('flex items-center gap-2', ok ? 'text-emerald-700' : 'text-rose-700')}>
                 {ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}{String(text)}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            {gateOk || !hasEvidence ? 'Hết giờ mà đủ 4 điều kiện: tiền chuyển cho bên bán.' : 'Hết giờ mà còn điều kiện ✗: tiền vẫn giữ, chuyển người xử lý.'}
+          <p className="mt-3 text-xs text-ink-900/60">
+            {gateOk || !hasEvidence ? 'Đủ các điều kiện trên: tiền chuyển cho người bán.' : 'Còn mục chưa đạt: tiền vẫn được giữ và DealMate sẽ xem xét.'}
           </p>
         </div>
       ) : null}
@@ -279,11 +279,11 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
         <div className="mt-5 flex flex-wrap gap-2">
           {anyFail ? (
             <>
-              <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Mở tranh chấp</Button>
-              <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: true }))}>Vẫn nhận hàng, nhả tiền</Button>
+              <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Báo hàng không đúng</Button>
+              <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: true }))}>Vẫn nhận hàng, chuyển tiền cho người bán</Button>
             </>
           ) : (
-            <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Xác nhận kết quả, nhả tiền</Button>
+            <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.inspect(id, { role: 'buyer', buyerAccepts: false }))}>Chấp nhận, chuyển tiền cho người bán</Button>
           )}
         </div>
       ) : null}
@@ -296,18 +296,18 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
 export function DisputeCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const [amount, setAmount] = useState('');
-  if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Bạn đã mở tranh chấp. Bên bán có 24 giờ để phản hồi (còn ${fmtLeft(v.deadlines.dispute, v.clockNow)}). Tiền vẫn được giữ.`} />;
+  if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Bạn đã báo hàng không đúng. Người bán có 24 giờ để phản hồi (còn ${fmtLeft(v.deadlines.dispute, v.clockNow)}). Tiền vẫn được giữ.`} />;
   const failed = v.terms.filter(t => t.result === 'fail');
   return (
-    <Card title="Bên mua mở tranh chấp" icon={<Scale className="size-5" />}
-      sub={`Còn ${fmtLeft(v.deadlines.dispute, v.clockNow)} để phản hồi. Không phản hồi: coi như đồng ý nhận lại hàng và hoàn tiền.`}>
-      {failed.length ? <Notice tone="bad">Không đạt: {failed.map(t => `${TERM_LABEL[t.key]} (cam kết ${t.value}, đọc được ${t.shown ?? '–'})`).join('; ')}.</Notice> : null}
+    <Card title="Người mua báo hàng không đúng" icon={<Scale className="size-5" />}
+      sub={`Còn ${fmtLeft(v.deadlines.dispute, v.clockNow)} để phản hồi. Nếu không phản hồi, bạn phải nhận lại hàng và hoàn tiền cho người mua.`}>
+      {failed.length ? <Notice tone="bad">Chưa đạt: {failed.map(t => `${TERM_LABEL[t.key]} (thỏa thuận ${t.value}, ảnh cho thấy ${t.shown ?? '–'})`).join('; ')}.</Notice> : null}
       <div className="mb-5 flex flex-wrap gap-2">
         <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'refund' }))}><Undo2 className="size-4" />Nhận lại hàng và hoàn tiền</Button>
-        <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'contest' }))}>Không đồng ý, nhờ người xử lý</Button>
+        <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'contest' }))}>Tôi không đồng ý, nhờ DealMate xem</Button>
       </div>
-      <div className="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200">
-        <Field label="Hoặc đề nghị giảm giá (bên mua giữ hàng, cần bên mua đồng ý)" htmlFor="disc">
+      <div className="rounded-lg bg-cream-50 p-4 ring-1 ring-cream-100">
+        <Field label="Hoặc đề nghị giảm giá (người mua giữ hàng, cần người mua đồng ý)" htmlFor="disc">
           <div className="flex gap-2">
             <input id="disc" inputMode="numeric" placeholder="2.000.000" value={amount} onChange={e => setAmount(e.target.value)} className={cx(inputCls, 'max-w-48')} />
             <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'discount', amount: Number(amount.replace(/\D/g, '')) }))}>Gửi đề nghị</Button>
@@ -322,19 +322,19 @@ export function DisputeCard({ ctx }: { ctx: Ctx }) {
 export function DiscountCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const offer = v.discountOffer ?? 0;
-  if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đã gửi đề nghị trả lại ${money(offer)}. Chờ bên mua trả lời (còn ${fmtLeft(v.deadlines.offer, v.clockNow)}).`} />;
+  if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đã gửi đề nghị trả lại ${money(offer)}. Chờ người mua trả lời (còn ${fmtLeft(v.deadlines.offer, v.clockNow)}).`} />;
   return (
     <Card title="Đề nghị giảm giá" icon={<HandCoins className="size-5" />}>
-      <Notice tone="info">Bên bán đề nghị trả lại <b>{money(offer)}</b> và bạn giữ hàng. Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận.</Notice>
-      <div className="mb-4 rounded-xl bg-slate-50 px-4 py-1.5 ring-1 ring-slate-200">
+      <Notice tone="info">Người bán đề nghị trả lại <b>{money(offer)}</b> và bạn giữ hàng. Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận.</Notice>
+      <div className="mb-4 rounded-lg bg-cream-50 px-4 py-1.5 ring-1 ring-cream-100">
         <Row label="Bạn nhận lại"><span className="font-bold text-emerald-700">{money(offer)}</span></Row>
-        <Row label="Bên bán nhận">{money((v.price ?? 0) - offer)}</Row>
+        <Row label="Người bán nhận">{money((v.price ?? 0) - offer)}</Row>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: true }))}>Đồng ý, giữ hàng</Button>
         <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.discountAnswer(id, { role: 'buyer', accept: false }))}>Từ chối</Button>
       </div>
-      <p className="mt-3 text-xs text-slate-500">Còn {fmtLeft(v.deadlines.offer, v.clockNow)}.</p>
+      <p className="mt-3 text-xs text-ink-900/60">Còn {fmtLeft(v.deadlines.offer, v.clockNow)}.</p>
       <ErrorLine ctx={ctx} />
     </Card>
   );
@@ -343,13 +343,13 @@ export function DiscountCard({ ctx }: { ctx: Ctx }) {
 export function ReturningCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   if (v.state === 'RETURNING') {
-    if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đang chờ bên mua gửi trả hàng (còn ${fmtLeft(v.deadlines.return, v.clockNow)}). Tiền vẫn được giữ.`} />;
+    if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Đang chờ người mua gửi trả hàng (còn ${fmtLeft(v.deadlines.return, v.clockNow)}). Tiền vẫn được giữ.`} />;
     return (
       <Card title="Trả hàng để được hoàn tiền" icon={<Undo2 className="size-5" />}>
         <Notice tone="info">{TEXT.returnWait}</Notice>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.returnShip(id, { role: 'buyer' }))}>Tạo vận đơn trả</Button>
-          <span className="text-sm text-slate-500">Còn {fmtLeft(v.deadlines.return, v.clockNow)}</span>
+          <span className="text-sm text-ink-900/60">Còn {fmtLeft(v.deadlines.return, v.clockNow)}</span>
         </div>
         <ErrorLine ctx={ctx} />
       </Card>
@@ -363,7 +363,7 @@ export function ReturningCard({ ctx }: { ctx: Ctx }) {
         <Notice tone="info">
           {v.state === 'RETURN_SHIPPED'
             ? `Đã tạo vận đơn trả ${sp?.waybill}. Hãy giao hàng cho đơn vị vận chuyển trước ${v.deadlines.return ? fmtTime(v.deadlines.return) : 'hạn'}.`
-            : 'Hàng trả đang trên đường về bên bán. Không có hẹn giờ nào chạy khi hàng đang đi.'}
+            : 'Hàng trả đang trên đường về người bán. Không có hẹn giờ nào chạy khi hàng đang đi.'}
         </Notice>
       </Card>
     );
@@ -379,7 +379,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
   const [packing, onWorking] = useWorking();
   const [note, setNote] = useState('');
   const [localErr, setLocalErr] = useState<string | null>(null);
-  if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Hàng trả đã tới bên bán. Bên bán có ${fmtLeft(v.deadlines.returnReceive, v.clockNow)} để xác nhận; quá hạn thì hoàn tiền cho bên mua.`} />;
+  if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Hàng trả đã tới người bán. Người bán có ${fmtLeft(v.deadlines.returnReceive, v.clockNow)} để xác nhận; quá hạn thì hoàn tiền cho người mua.`} />;
   const id = v.idCheck ?? null; // máy chủ không gửi trường này khi chưa đọc ảnh: coi là null
   const match = id === 'match' ? true : id === 'mismatch' ? false : matchChoice;
   const bad = match === false || damaged === true;
@@ -391,16 +391,16 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
     setLocalErr(null);
     await ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', match, damaged, note: note.trim() || undefined }));
   };
-  const radio = 'inline-flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-sm ring-1 ring-slate-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600';
+  const radio = 'inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm ring-1 ring-ink-900/25 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600';
   return (
-    <Card title="Nhận lại hàng trả" icon={<PackageCheck className="size-5" />} sub={`Còn ${fmtLeft(v.deadlines.returnReceive, v.clockNow)}. Không xác nhận: hệ thống hoàn tiền cho bên mua.`}>
+    <Card title="Nhận lại hàng trả" icon={<PackageCheck className="size-5" />} sub={`Còn ${fmtLeft(v.deadlines.returnReceive, v.clockNow)}. Không xác nhận: hệ thống hoàn tiền cho người mua.`}>
       <div className="mb-5">
-        <div className="mb-2 text-sm font-semibold text-slate-900">1. Mã định danh</div>
+        <div className="mb-2 text-sm font-semibold text-ink-900">1. Mã định danh</div>
         {id === null ? (
           <div className="space-y-3">
-            <PhotoPicker label="Ảnh mã định danh của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} onWorking={onWorking} />
+            <PhotoPicker label="Ảnh mã máy của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} onWorking={onWorking} />
             <div className="flex flex-wrap gap-2">
-              <Button disabled={ctx.busy || packing || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh để AI đọc</Button>
+              <Button disabled={ctx.busy || packing || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh kiểm hàng</Button>
               {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button> : null}
             </div>
           </div>
@@ -415,7 +415,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
           )}
       </div>
       <div className="mb-4">
-        <div className="mb-2 text-sm font-semibold text-slate-900">2. Tình trạng hàng</div>
+        <div className="mb-2 text-sm font-semibold text-ink-900">2. Tình trạng hàng</div>
         <div className="flex flex-wrap gap-2">
           <label className={radio}><input type="radio" name="dmg" onChange={() => setDamaged(false)} />Đúng như lúc gửi</label>
           <label className={radio}><input type="radio" name="dmg" onChange={() => setDamaged(true)} />Có hư hỏng thêm</label>
@@ -434,22 +434,22 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
   const [reason, setReason] = useState('');
   const [split, setSplit] = useState('');
   const [localErr, setLocalErr] = useState<string | null>(null);
-  if (role !== 'arbiter') return <WaitFor ctx={ctx} who="arbiter" text="Giao dịch đang chờ người xử lý. Tiền vẫn được giữ." />;
+  if (role !== 'arbiter') return <WaitFor ctx={ctx} who="arbiter" text="DealMate đang xem xét. Tiền vẫn được giữ, chưa chuyển cho ai." />;
   const decide = async (outcome: 'release' | 'refund' | { split: number }) => {
     if (!reason.trim()) { setLocalErr('Hãy ghi lý do quyết định.'); return; }
     setLocalErr(null);
     await ctx.run((a, id) => a.decide(id, { role: 'arbiter', reason, outcome }));
   };
-  const hint = v.goodsWith === 'buyer' ? 'Hàng đang ở bên mua. Chọn hoàn tiền thì bên mua phải trả hàng trước.'
-    : v.goodsWith === 'seller' ? 'Hàng đang ở bên bán. Chọn hoàn tiền thì hoàn ngay.' : 'Hàng đang ở đơn vị vận chuyển. Chọn hoàn tiền thì hoàn ngay.';
+  const hint = v.goodsWith === 'buyer' ? 'Hàng đang ở người mua. Chọn hoàn tiền thì người mua phải trả hàng trước.'
+    : v.goodsWith === 'seller' ? 'Hàng đang ở người bán. Chọn hoàn tiền thì hoàn ngay.' : 'Hàng đang ở đơn vị vận chuyển. Chọn hoàn tiền thì hoàn ngay.';
   return (
-    <Card title="Hồ sơ cho người xử lý" icon={<Gavel className="size-5" />} sub="AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột bên.">
+    <Card title="Hồ sơ để DealMate xem xét" icon={<Gavel className="size-5" />} sub="AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột bên.">
       <Notice tone="info">{hint}</Notice>
       <Field label="Lý do quyết định (bắt buộc, hiện cho cả hai bên)" htmlFor="reason">
         <textarea id="reason" value={reason} onChange={e => { setReason(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-24')} />
       </Field>
       <div className="mt-3">
-        <input aria-label="Số tiền trả lại bên mua khi chia" inputMode="numeric" placeholder="Số tiền trả lại bên mua khi chia" value={split}
+        <input aria-label="Số tiền trả lại người mua khi chia" inputMode="numeric" placeholder="Số tiền trả lại người mua khi chia" value={split}
           onChange={e => setSplit(e.target.value)} className={cx(inputCls, 'max-w-72')} />
       </div>
       {localErr ? <ErrorText>{localErr}</ErrorText> : null}
@@ -465,10 +465,10 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
 
 // ---------- Kết quả ----------
 const RESULT = {
-  RELEASED: { title: 'Đã chuyển tiền cho bên bán', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2, stamp: 'ĐÃ NHẢ TIỀN', stampTone: 'border-vault-500 text-vault-600' },
-  REFUNDED: { title: 'Đã hoàn tiền cho bên mua', tone: 'text-brand-600 bg-brand-50', icon: Undo2, stamp: 'ĐÃ HOÀN TIỀN', stampTone: 'border-brand-600 text-brand-600' },
+  RELEASED: { title: 'Người bán đã nhận tiền', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2, stamp: 'ĐÃ NHẢ TIỀN', stampTone: 'border-vault-500 text-vault-600' },
+  REFUNDED: { title: 'Người mua đã được hoàn tiền', tone: 'text-brand-600 bg-brand-50', icon: Undo2, stamp: 'ĐÃ HOÀN TIỀN', stampTone: 'border-brand-600 text-brand-600' },
   PARTIAL_RELEASE: { title: 'Đã chia tiền theo thỏa thuận', tone: 'text-emerald-600 bg-emerald-50', icon: Scale, stamp: 'ĐÃ CHIA TIỀN', stampTone: 'border-vault-500 text-vault-600' },
-  CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-slate-600 bg-slate-100', icon: CircleSlash, stamp: 'ĐÃ HỦY', stampTone: 'border-coral-500 text-coral-600' },
+  CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-ink-900/70 bg-cream-100', icon: CircleSlash, stamp: 'ĐÃ HỦY', stampTone: 'border-coral-500 text-coral-600' },
 } as const;
 
 export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
@@ -486,13 +486,13 @@ export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
         </div>
       </div>
       {v.state === 'CANCELLED' ? <Notice tone="info">{v.confirmed.buyer && v.confirmed.seller ? 'Giao dịch đã hủy.' : TEXT.declined}</Notice> : null}
-      {last?.note ? <Notice tone="ok">Người xử lý: {last.note}</Notice> : null}
-      {auto ? <Notice tone="info">Hết hạn: hệ thống đã tự xử lý theo quy tắc thời hạn.</Notice> : null}
+      {last?.note ? <Notice tone="ok">DealMate: {last.note}</Notice> : null}
+      {auto ? <Notice tone="info">Hết hạn nên DealMate đã tự xử lý theo quy định.</Notice> : null}
       <div className="grid grid-cols-3 gap-2">
-        {[['Bên mua', v.balances.buyer, ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50'], ['Bên bán', v.balances.seller, '']].map(([l, n, c]) => (
-          <div key={String(l)} className={cx('rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-slate-200', c as string)}>
-            <div className="text-xs text-slate-500">{l}</div>
-            <div className="text-sm font-bold text-slate-900 sm:text-base"><AnimatedMoney value={n as number} /></div>
+        {[['Người mua', v.balances.buyer, ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50'], ['Người bán', v.balances.seller, '']].map(([l, n, c]) => (
+          <div key={String(l)} className={cx('rounded-lg bg-cream-50 px-3 py-3 ring-1 ring-cream-100', c as string)}>
+            <div className="text-xs text-ink-900/60">{l}</div>
+            <div className="text-sm font-bold text-ink-900 sm:text-base"><AnimatedMoney value={n as number} /></div>
           </div>
         ))}
       </div>

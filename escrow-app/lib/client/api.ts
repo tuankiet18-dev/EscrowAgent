@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { ApiErrorSchema, Bodies, DealResponseSchema, type DealResponse } from '../api-types';
 import { ApiException, MockBackend } from './mock/backend';
+import { getIdentity, saveIdentity, type Party } from './identity';
 
 export { ApiException };
 type Body<K extends keyof typeof Bodies> = z.infer<(typeof Bodies)[K]>;
@@ -25,8 +26,15 @@ export function buildForm(role: string, parts: Record<string, File | File[] | un
   return form;
 }
 
+/** Kết quả tạo giao dịch theo vai: mã của người tạo và mã mời cho bên kia. */
+export interface CreatedAs { view: DealResponse; token: string; inviteToken: string }
+
 export interface Api {
   mode: 'mock' | 'real';
+  /** Có danh tính theo link riêng từng bên không. Máy chủ chưa hỗ trợ thì giao diện về chế độ một người xem cả hai bên. */
+  parties: boolean;
+  /** Tạo giao dịch với một vai và lưu mã vào trình duyệt. Trả null khi máy chủ chưa hỗ trợ. */
+  createDealAs(b: Body<'createDeal'>, role: Party): Promise<CreatedAs | null>;
   reset(): Promise<void>;
   advance(hours: number): Promise<void>;
   createDeal(b: Body<'createDeal'>): Promise<DealResponse>;
@@ -55,30 +63,44 @@ export interface Api {
 
 /** Chạy một hàm đồng bộ của mock như một lời gọi bất đồng bộ; lỗi vẫn là ApiException. */
 const later = async <T>(fn: () => T): Promise<T> => fn();
+/** Chạy với danh tính của người dùng trình duyệt này trong giao dịch `id` (nếu có link riêng). */
+let simulating = false;
+/** Bảng mô phỏng (/mo-phong) thay đơn vị vận chuyển và DealMate: chạy không mang danh tính của bên mua hay bên bán. */
+export async function asSimulator<T>(fn: () => Promise<T>): Promise<T> {
+  simulating = true;
+  try { return await fn(); } finally { simulating = false; }
+}
+const as = <T>(mock: MockBackend, id: string, fn: () => T): Promise<T> =>
+  later(() => mock.asViewer(simulating ? null : getIdentity(id)?.token ?? null, fn));
 
 export function createMockApi(mock = new MockBackend()): Api & { backend: MockBackend } {
   return {
-    mode: 'mock', backend: mock,
+    mode: 'mock', backend: mock, parties: true,
+    createDealAs: (b, role) => later(() => {
+      const r = mock.createDealAs(b, role);
+      saveIdentity(r.view.dealId, { token: r.token, role, invite: r.inviteToken });
+      return r;
+    }),
     reset: () => later(() => mock.reset()),
     advance: h => later(() => { mock.advance(h); }),
     createDeal: b => later(() => mock.createDeal(b)),
-    getDeal: id => later(() => mock.getDeal(id)),
-    editTerms: (id, b) => later(() => mock.editTerms(id, b)),
-    confirm: (id, b) => later(() => mock.confirm(id, b)),
-    decline: (id, b) => later(() => mock.decline(id, b)),
-    fund: (id, b) => later(() => mock.fund(id, b)),
-    cancel: (id, b) => later(() => mock.cancel(id, b)),
-    ship: (id, b) => later(() => mock.ship(id, b)),
-    receive: (id, b) => later(() => mock.receive(id, b)),
-    notReceived: (id, b) => later(() => mock.notReceived(id, b)),
-    evidence: (id, b) => later(() => mock.evidence(id, b)),
-    answer: (id, b) => later(() => mock.answer(id, b)),
-    inspect: (id, b) => later(() => mock.inspect(id, b)),
-    respond: (id, b) => later(() => mock.respond(id, b)),
-    discountAnswer: (id, b) => later(() => mock.discountAnswer(id, b)),
-    decide: (id, b) => later(() => mock.decide(id, b)),
-    returnShip: (id, b) => later(() => mock.returnShip(id, b)),
-    returnReceive: (id, b) => later(() => mock.returnReceive(id, b)),
+    getDeal: id => as(mock, id, () => mock.getDeal(id)),
+    editTerms: (id, b) => as(mock, id, () => mock.editTerms(id, b)),
+    confirm: (id, b) => as(mock, id, () => mock.confirm(id, b)),
+    decline: (id, b) => as(mock, id, () => mock.decline(id, b)),
+    fund: (id, b) => as(mock, id, () => mock.fund(id, b)),
+    cancel: (id, b) => as(mock, id, () => mock.cancel(id, b)),
+    ship: (id, b) => as(mock, id, () => mock.ship(id, b)),
+    receive: (id, b) => as(mock, id, () => mock.receive(id, b)),
+    notReceived: (id, b) => as(mock, id, () => mock.notReceived(id, b)),
+    evidence: (id, b) => as(mock, id, () => mock.evidence(id, b)),
+    answer: (id, b) => as(mock, id, () => mock.answer(id, b)),
+    inspect: (id, b) => as(mock, id, () => mock.inspect(id, b)),
+    respond: (id, b) => as(mock, id, () => mock.respond(id, b)),
+    discountAnswer: (id, b) => as(mock, id, () => mock.discountAnswer(id, b)),
+    decide: (id, b) => as(mock, id, () => mock.decide(id, b)),
+    returnShip: (id, b) => as(mock, id, () => mock.returnShip(id, b)),
+    returnReceive: (id, b) => as(mock, id, () => mock.returnReceive(id, b)),
     carrierWebhook: b => later(() => mock.carrierWebhook(b)),
     // Mock không có AI để đọc ảnh tự tải: báo giống máy chủ khi AI bận (spec mục 11), gợi ý dùng ảnh mẫu.
     shipUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
@@ -87,13 +109,15 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
   };
 }
 
-async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> {
+async function request(method: 'GET' | 'POST', path: string, body?: unknown, token?: string): Promise<unknown> {
   let res: Response;
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   try {
     res = await fetch(path, {
       // multipart: để trình duyệt tự đặt Content-Type kèm ranh giới (boundary)
-      method, headers: body === undefined || isForm ? undefined : { 'content-type': 'application/json' },
+      method,
+      // multipart: để trình duyệt tự đặt Content-Type kèm ranh giới (boundary); mã giao dịch đi trong header riêng
+      headers: token || !(body === undefined || isForm) ? { ...(body === undefined || isForm ? {} : { 'content-type': 'application/json' }), ...(token ? { 'x-deal-token': token } : {}) } : undefined,
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
@@ -107,8 +131,8 @@ async function request(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   return data;
 }
 
-async function deal(method: 'GET' | 'POST', path: string, body?: unknown): Promise<DealResponse> {
-  const parsed = DealResponseSchema.safeParse(await request(method, path, body));
+async function deal(method: 'GET' | 'POST', path: string, body?: unknown, token?: string): Promise<DealResponse> {
+  const parsed = DealResponseSchema.safeParse(await request(method, path, body, token));
   if (!parsed.success) {
     // Hình dạng khác DealView: lỗi hợp đồng giữa giao diện và máy chủ, báo rõ để sửa ở buổi ghép.
     throw new ApiException(502, 'ContractMismatch', 'Máy chủ trả dữ liệu không đúng định dạng DealView. ' + parsed.error.issues[0]?.path.join('.'));
@@ -117,13 +141,24 @@ async function deal(method: 'GET' | 'POST', path: string, body?: unknown): Promi
 }
 
 export function createRealApi(): Api {
-  const post = (id: string, route: string, b: unknown) => deal('POST', `/api/deals/${id}/${route}`, b);
+  const tok = (id: string) => getIdentity(id)?.token;
+  const post = (id: string, route: string, b: unknown) => deal('POST', `/api/deals/${id}/${route}`, b, tok(id));
+  // Danh tính theo link riêng cần máy chủ hỗ trợ (token theo giao dịch). Bật bằng NEXT_PUBLIC_PARTIES=1 khi Trí xong.
+  const parties = process.env.NEXT_PUBLIC_PARTIES === '1';
   return {
-    mode: 'real',
+    mode: 'real', parties,
+    createDealAs: async (b, role) => {
+      if (!parties) return null;
+      const data = await request('POST', '/api/deals', { ...b, role }) as { token?: string; inviteToken?: string };
+      const view = DealResponseSchema.safeParse(data);
+      if (!view.success || !data.token || !data.inviteToken) return null;
+      saveIdentity(view.data.dealId, { token: data.token, role, invite: data.inviteToken });
+      return { view: view.data, token: data.token, inviteToken: data.inviteToken };
+    },
     reset: async () => { await request('POST', '/api/session', { reset: true }); },
     advance: async hours => { await request('POST', '/api/session/advance', { hours }); },
     createDeal: b => deal('POST', '/api/deals', b),
-    getDeal: id => deal('GET', `/api/deals/${id}`),
+    getDeal: id => deal('GET', `/api/deals/${id}`, undefined, tok(id)),
     editTerms: (id, b) => post(id, 'terms', b),
     confirm: (id, b) => post(id, 'confirm', b),
     decline: (id, b) => post(id, 'decline', b),
