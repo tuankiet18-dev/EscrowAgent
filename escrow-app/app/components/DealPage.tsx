@@ -5,6 +5,7 @@ import { Check, Copy, Plus } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE } from '../../lib/config';
 import { ROLE_NAME, TEXT, money, needsRole, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
+import { AccountMenu } from './AccountMenu';
 import { Aside, StepperBar } from './Chrome';
 import { Screen } from './Screen';
 import { useJudge } from '../../lib/client/judge';
@@ -25,6 +26,7 @@ export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
         <nav aria-label="Tài khoản" className="flex items-center gap-2 sm:gap-4">
           {you ? <span className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700"><span>Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
           <Link href="/giao-dich" className="hidden text-sm font-medium text-ink-900/75 hover:text-ink-900 sm:inline">Giao dịch của tôi</Link>
+          <AccountMenu className="hidden sm:inline-flex" />
           <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-800"><Plus className="size-4" />Giao dịch mới</Link>
         </nav>
       </div>

@@ -9,7 +9,7 @@ const bodySchema = Bodies.advance.extend({sessionId:z.string().uuid()});
 
 export async function POST(request: Request) {
   try {
-    requireStaff(request);
+    await requireStaff(request);
     const { hours, sessionId } = await readBody(request, bodySchema);
     return privateJson(await advanceClock(openDb(), sessionId, hours));
   } catch (error) { return errorResponse(error); }

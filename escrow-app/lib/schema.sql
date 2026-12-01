@@ -34,11 +34,29 @@ create table ledger (id bigserial primary key, deal_id text references deals(id)
 
 -- Danh tính theo link riêng từng bên (docs/deal-link-contract.md). Chỉ lưu băm SHA-256 của mã, không lưu mã.
 -- Chạy lại nhiều lần an toàn (IF NOT EXISTS). Vai người tạo nằm trong sự kiện DEAL_CREATED.
+-- Tài khoản đăng nhập (user: người mua/bán, staff: nhân viên DealMate, carrier: đơn vị vận chuyển mô phỏng).
+-- Mật khẩu chỉ lưu băm scrypt kèm muối. Phiên đăng nhập chỉ lưu băm SHA-256 của mã trong cookie.
+create table if not exists accounts (
+  id text primary key,
+  email text not null unique,
+  name text not null,
+  role text not null check (role in ('user','staff','carrier')),
+  pw_salt text not null,
+  pw_hash text not null,
+  created_at timestamptz not null default now()
+);
+create table if not exists account_sessions (
+  token_hash text primary key,
+  account_id text not null references accounts(id) on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
 create table if not exists deal_access (
   deal_id text not null references deals(id) on delete cascade,
   role text not null check (role in ('buyer','seller')),
   token_hash text not null unique,
   first_seen_at timestamptz,
+  account_id text references accounts(id) on delete set null,
   created_at timestamptz not null default now(),
   primary key (deal_id, role)
 );

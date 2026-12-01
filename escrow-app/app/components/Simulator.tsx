@@ -10,6 +10,8 @@ import { ArbiterCard, CarrierPanel } from './Steps45';
 import { AppBar } from './DealPage';
 import { Button, Card } from './ui';
 import { DemoStrip } from './landing/Sections';
+import { CarrierDesk } from './CarrierDesk';
+import { useAccount } from '../../lib/client/useAccount';
 import type { Ctx } from './useDeal';
 
 type WithBackend = Api & { backend?: { listAll(): { id: string }[]; clock: number } };
@@ -28,12 +30,19 @@ export default function Simulator() {
   // Máy chủ thật: người vận hành nhập mã nhân viên (STAFF_KEY). Mã chỉ ở bộ nhớ của tab này, không nằm trong bundle.
   const real = api.mode === 'real';
   const [key, setKey] = useState('');
-  const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, key || undefined);
+  // Nhân viên đăng nhập bằng tài khoản thì không cần dán mã vận hành; mã vẫn là đường dự phòng.
+  const { account, ready: accountReady } = useAccount();
+  const viaAccount = account?.role === 'staff';
+  const carrierAccount = account?.role === 'carrier';
+  const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, key || undefined, viaAccount);
 
   const message = (e: unknown) => (e instanceof ApiException ? e.message : e instanceof Error ? e.message : 'Có lỗi xảy ra.');
 
   const refresh = useCallback(async () => {
-    const ids = api.backend ? api.backend.listAll().map(d => d.id) : [...new Set([...(only ? [only] : []), ...myDealIds()])];
+    if (carrierAccount) return;
+    let queued: string[] = [];
+    if (viaAccount) { try { queued = (await api.staffQueue()).deals.map(d => d.dealId); } catch { /* bỏ qua */ } }
+    const ids = api.backend ? api.backend.listAll().map(d => d.id) : [...new Set([...(only ? [only] : []), ...queued, ...myDealIds()])];
     const views: DealResponse[] = [];
     let first: string | null = null;
     for (const id of ids) {
@@ -41,8 +50,8 @@ export default function Simulator() {
     }
     setDeals(views);
     // Có mã mà vẫn không đọc được giao dịch nào thì nói rõ lý do, đừng để trang trống.
-    setError(real && key && views.length === 0 && first ? first : null);
-  }, [api, key, only]);
+    setError(real && (key || viaAccount) && views.length === 0 && first ? first : null);
+  }, [api, key, only, viaAccount, carrierAccount]);
 
   useEffect(() => {
     try {
@@ -81,8 +90,13 @@ export default function Simulator() {
           nhân viên DealMate xem xét khi có khiếu nại. Bản dùng thử không nối được hai hệ thống đó nên trang này đóng vai chúng. Đồng hồ cũng chỉ tua được ở đây.
         </p>
 
-        {real ? (
+        {real && (viaAccount || carrierAccount) ? (
+          <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Tài khoản vận hành">
+            <p className="text-sm text-ink-900/75">Đang đăng nhập: <b className="font-semibold text-ink-900">{account?.name}</b>{carrierAccount ? ' (đơn vị vận chuyển mô phỏng)' : ' (nhân viên DealMate)'}. Không cần nhập mã vận hành.</p>
+          </section>
+        ) : real && accountReady ? (
           <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Mã vận hành">
+            <p className="mb-3 text-sm text-ink-900/75">Nhân viên hoặc đơn vị vận chuyển: <Link href="/dang-nhap?next=/mo-phong" className="font-semibold text-brand-600 underline underline-offset-4">đăng nhập tài khoản vận hành</Link>, hoặc nhập mã vận hành bên dưới.</p>
             <label htmlFor="staff-key" className="text-sm font-semibold text-ink-900">Mã vận hành</label>
             <p className="mt-0.5 text-sm text-ink-900/65">Bản dùng thử cần mã này để thay đơn vị vận chuyển, DealMate và đồng hồ. Mã chỉ lưu trong tab này.</p>
             <input id="staff-key" type="password" autoComplete="off" value={key}
@@ -91,6 +105,7 @@ export default function Simulator() {
           </section>
         ) : null}
 
+        {carrierAccount ? <CarrierDesk api={api} /> : <>
         <section className="mt-8 flex flex-wrap items-center gap-3 border-y border-cream-100 py-4" aria-label="Thời gian">
           <span className="text-sm font-semibold text-ink-900">Thời gian</span>
           {api.backend ? <span className="font-mono text-sm text-ink-900/60">{fmtTime(api.backend.clock)}</span> : null}
@@ -122,6 +137,7 @@ export default function Simulator() {
             <p className="text-[15px] text-ink-900/70">Hãy tạo một giao dịch ở trang chủ, rồi quay lại đây khi cần thay đơn vị vận chuyển hoặc DealMate.</p>
           </Card>
         ) : null}
+        </>}
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   try {
     const { id } = await context.params;
     const staff = new URL(request.url).searchParams.get('role') === 'arbiter' || request.headers.has('x-staff-key');
-    if (staff) requireStaff(request);
+    if (staff) await requireStaff(request);
     const db = openDb();
     if (staff) {
       const sessionId = await sessionForDeal(db, id);

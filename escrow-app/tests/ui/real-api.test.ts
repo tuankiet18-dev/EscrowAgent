@@ -112,6 +112,32 @@ describe('giao diện nói chuyện với máy chủ thật theo hợp đồng l
     expect(JSON.parse(String(calls[2].init.body))).not.toHaveProperty('role');
   });
 
+  it('tài khoản: xem mình là ai, đăng nhập, đăng xuất, danh sách giao dịch của tôi và hàng đợi vận hành', async () => {
+    const account = { id: 'a1', email: 'mua@dealmate.demo', name: 'Người mua mẫu', role: 'user' };
+    stub(c => c.url === '/api/auth/me' ? json({ account }) : c.url === '/api/my/deals' ? json({ deals: [{ dealId: 'd1', role: 'buyer', state: 'DRAFT', product: 'x', price: 1 }] })
+      : c.url === '/api/staff/deals' ? json({ role: 'staff', deals: [] }) : json({ account }));
+    const api = createRealApi();
+    expect(api.accounts).toBe(true);
+    expect(await api.me()).toEqual(account);
+    expect(await api.login({ email: 'mua@dealmate.demo', password: 'dealmate2026' })).toEqual(account);
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({ email: 'mua@dealmate.demo', password: 'dealmate2026' });
+    expect((await api.myDeals())[0].dealId).toBe('d1');
+    expect((await api.staffQueue()).role).toBe('staff');
+    await api.logout();
+    expect(calls.at(-1)!.url).toBe('/api/auth/logout');
+    stub(() => json({ error: 'BadLogin', message: 'Email hoặc mật khẩu chưa đúng.' }, 401));
+    await expect(createRealApi().login({ email: 'a@b.c', password: 'x' })).rejects.toMatchObject({ status: 401, code: 'BadLogin' });
+  });
+
+  it('nhân viên đăng nhập bằng tài khoản thì bảng mô phỏng không cần mã vận hành', async () => {
+    stub(c => c.url.includes('?role=arbiter') ? json(view({ sessionId: 'sess-1' })) : json(view()));
+    const api = createRealApi();
+    await asSimulator(async () => { await api.getDeal('d1'); await api.advance(24); }, undefined, true);
+    expect(calls[0].url).toBe('/api/deals/d1?role=arbiter');
+    for (const c of calls) expect(header(c, 'x-staff-key')).toBeUndefined();
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({ sessionId: 'sess-1', hours: 24 });
+  });
+
   it('không có mã nhân viên thì bảng mô phỏng báo rõ, không gọi máy chủ', async () => {
     stub(() => json(view()));
     await expect(createRealApi().carrierWebhook({ waybill: 'VD-1', status: 'picked' })).rejects.toBeInstanceOf(ApiException);

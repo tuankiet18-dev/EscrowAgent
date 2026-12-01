@@ -14,7 +14,7 @@ export function dealPost<S extends z.ZodRawShape, P extends Permission>(schema: 
   return async (request: Request, context: Context) => {
     try {
       const id = (await context.params).id;
-      if (permission === 'arbiter') requireStaff(request);
+      if (permission === 'arbiter') await requireStaff(request);
       const db = openDb();
       const scope = permission === 'arbiter' ? await sessionForDeal(db, id) : await readAccess(db, request, id);
       const actor = typeof scope === 'string' ? 'arbiter' : scope.role;

@@ -17,6 +17,10 @@ export interface EvidenceUpload { images: File[]; unboxImage?: File }
 export interface ReturnUpload { image: File }
 /** Chụp lại ảnh cho một mục mà AI không đọc được (POST /evidence/retake: tệp `image` và trường `key`). */
 export interface RetakeUpload { key: string; image: File }
+/** Tài khoản đăng nhập (xem lib/auth.ts). Người mua/bán vẫn vào giao dịch bằng link riêng; tài khoản giúp mở lại ở thiết bị khác. */
+export interface AccountInfo { id: string; email: string; name: string; role: 'user' | 'staff' | 'carrier' }
+export interface MyDeal { dealId: string; role: 'buyer' | 'seller'; state: string; product: string; price: number | null }
+export interface QueueDeal { dealId: string; state: string; product: string; price: number | null; waybill: string | null; leg: string | null; status: string | null }
 export const MOCK_UPLOAD_MESSAGE = 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh tự tải. Hãy dùng ảnh mẫu để xem toàn bộ luồng.';
 
 export function buildForm(role: string | null, parts: Record<string, File | File[] | undefined>): FormData {
@@ -66,6 +70,17 @@ export interface Api {
   evidenceUpload(id: string, f: EvidenceUpload): Promise<DealResponse>;
   returnReceiveUpload(id: string, f: ReturnUpload): Promise<DealResponse>;
   evidenceRetake(id: string, f: RetakeUpload): Promise<DealResponse>;
+  /** Có tài khoản đăng nhập không (chỉ máy chủ thật). */
+  accounts: boolean;
+  me(): Promise<AccountInfo | null>;
+  register(b: { email: string; name: string; password: string }): Promise<AccountInfo>;
+  login(b: { email: string; password: string }): Promise<AccountInfo>;
+  logout(): Promise<void>;
+  myDeals(): Promise<MyDeal[]>;
+  /** Hàng đợi vận hành cho tài khoản nhân viên và đơn vị vận chuyển (mô phỏng). */
+  staffQueue(): Promise<{ role: 'staff' | 'carrier'; deals: QueueDeal[] }>;
+  /** Đơn vị vận chuyển (mô phỏng) gửi trạng thái qua cổng webhook công khai. */
+  carrierSend(b: Body<'carrierWebhook'>): Promise<void>;
 }
 
 /** Chạy một hàm đồng bộ của mock như một lời gọi bất đồng bộ; lỗi vẫn là ApiException. */
@@ -74,20 +89,30 @@ const later = async <T>(fn: () => T): Promise<T> => fn();
 let simulating = false;
 let staffKey: string | null = null;
 let staffSession: string | null = null;
+let staffAccount = false;
 /**
  * Bảng mô phỏng (/mo-phong) thay đơn vị vận chuyển và DealMate: chạy không mang danh tính của bên mua hay bên bán.
  * Với máy chủ thật, `key` là mã nhân viên (STAFF_KEY) do người vận hành nhập; mã chỉ nằm trong bộ nhớ trang, không nằm trong bundle.
  */
-export async function asSimulator<T>(fn: () => Promise<T>, key?: string): Promise<T> {
-  simulating = true; staffKey = key ?? null;
-  try { return await fn(); } finally { simulating = false; staffKey = null; }
+export async function asSimulator<T>(fn: () => Promise<T>, key?: string, viaAccount = false): Promise<T> {
+  simulating = true; staffKey = key ?? null; staffAccount = viaAccount;
+  try { return await fn(); } finally { simulating = false; staffKey = null; staffAccount = false; }
 }
 const as = <T>(mock: MockBackend, id: string, fn: () => T): Promise<T> =>
   later(() => mock.asViewer(simulating ? null : getIdentity(id)?.token ?? null, fn));
 
+const NO_ACCOUNTS = new ApiException(400, 'NoAccounts', 'Chế độ mô phỏng trong trình duyệt không có tài khoản.');
+
 export function createMockApi(mock = new MockBackend()): Api & { backend: MockBackend } {
   return {
-    mode: 'mock', backend: mock, parties: true,
+    mode: 'mock', backend: mock, parties: true, accounts: false,
+    me: async () => null,
+    register: () => Promise.reject(NO_ACCOUNTS),
+    login: () => Promise.reject(NO_ACCOUNTS),
+    logout: async () => {},
+    myDeals: async () => [],
+    staffQueue: () => Promise.reject(NO_ACCOUNTS),
+    carrierSend: async b => { await later(() => mock.carrierWebhook(b)); },
     join: id => as(mock, id, () => mock.joinAs(id)),
     rotateInvite: id => as(mock, id, () => {
       const r = mock.rotateInvite(id);
@@ -184,9 +209,19 @@ export function createRealApi(): Api {
   const post = (id: string, route: string, b: unknown) => deal('POST', `/api/deals/${id}/${route}`, withoutRole(b), tok(id));
   // Danh tính theo link riêng đã có ở máy chủ. NEXT_PUBLIC_PARTIES=0 chỉ để quay về chế độ một người xem cả hai bên khi thử.
   const parties = process.env.NEXT_PUBLIC_PARTIES !== '0';
-  const staffOnly = () => { if (!staffKey) throw new ApiException(403, 'Forbidden', STAFF_MESSAGE); return staffKey; };
+  const staffOnly = () => { if (!staffKey && !staffAccount) throw new ApiException(403, 'Forbidden', STAFF_MESSAGE); return staffKey; };
   return {
-    mode: 'real', parties,
+    mode: 'real', parties, accounts: true,
+    me: async () => {
+      const data = await request('GET', '/api/auth/me') as { account?: AccountInfo | null };
+      return data?.account ?? null;
+    },
+    register: async b => ((await request('POST', '/api/auth/register', b)) as { account: AccountInfo }).account,
+    login: async b => ((await request('POST', '/api/auth/login', b)) as { account: AccountInfo }).account,
+    logout: async () => { await request('POST', '/api/auth/logout', {}); },
+    myDeals: async () => ((await request('GET', '/api/my/deals')) as { deals: MyDeal[] }).deals ?? [],
+    staffQueue: async () => (await request('GET', '/api/staff/deals')) as { role: 'staff' | 'carrier'; deals: QueueDeal[] },
+    carrierSend: async b => { await request('POST', '/api/carrier/webhook', b); },
     createDealAs: async (b, role) => {
       if (!parties) return null;
       const data = await request('POST', '/api/deals', { ...b, role }) as { accessLinks?: { self?: string; invite?: string } };
@@ -218,7 +253,7 @@ export function createRealApi(): Api {
     },
     createDeal: b => deal('POST', '/api/deals', b),
     getDeal: async id => {
-      if (staffKey) {
+      if (staffKey || staffAccount) {
         const data = await request('GET', `/api/deals/${id}?role=arbiter`, undefined, undefined, staffKey);
         const view = DealResponseSchema.safeParse(data);
         if (!view.success) throw new ApiException(502, 'ContractMismatch', 'Máy chủ trả dữ liệu không đúng định dạng DealView.');

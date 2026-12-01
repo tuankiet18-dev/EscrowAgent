@@ -246,9 +246,9 @@ export function createDeal(db: Db, sessionId: string, input: DealInput, expected
   return insertDeal(db, sessionId, input, expectedStart, undefined, view => Promise.resolve(view));
 }
 
-export function createPartyDeal(db: Db, sessionId: string, input: DealInput, role: Party, expectedStart?: string) {
+export function createPartyDeal(db: Db, sessionId: string, input: DealInput, role: Party, expectedStart?: string, accountId: string | null = null) {
   return insertDeal(db, sessionId, input, expectedStart, role, async (view, tx) => {
-    const accessLinks = await issueAccess(tx, view.dealId, role);
+    const accessLinks = await issueAccess(tx, view.dealId, role, accountId);
     return { ...await partyView(tx, view.dealId, role, view), accessLinks };
   });
 }

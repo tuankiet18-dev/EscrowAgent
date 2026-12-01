@@ -11,7 +11,8 @@
     "test": "vitest run",
     "smoke": "tsx scripts/smoke.ts",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "db:ping": "tsx --env-file-if-exists=.env.local scripts/db-ping.ts"
+    "db:ping": "tsx --env-file-if-exists=.env.local scripts/db-ping.ts",
+    "seed:accounts": "tsx --env-file-if-exists=.env.local scripts/seed-accounts.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.8",

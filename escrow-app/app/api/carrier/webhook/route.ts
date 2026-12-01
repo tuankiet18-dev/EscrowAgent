@@ -2,7 +2,7 @@ import { Bodies } from '../../../../lib/api-types';
 import { openDb } from '../../../../lib/db';
 import { applyCarrierEvent } from '../../../../lib/domain/carrier';
 import { errorResponse, notFound, readBody } from '../../../../lib/http';
-import { privateJson, requireStaff, withoutPhotoCode } from '../../../../lib/deal-access';
+import { isStaff, privateJson, withoutPhotoCode } from '../../../../lib/deal-access';
 
 const carrierWebhookBody = Bodies.carrierWebhook.refine(
   ({ at }) => at === undefined || Number.isSafeInteger(at),
@@ -12,8 +12,7 @@ const carrierWebhookBody = Bodies.carrierWebhook.refine(
 export async function POST(request: Request) {
   try {
     const body = await readBody(request, carrierWebhookBody);
-    const staff = request.headers.has('x-staff-key');
-    if (staff) requireStaff(request);
+    const staff = await isStaff(request);
     const db = openDb();
     const { rows: [target] } = await db.query<{session_id:string}>(
       'SELECT d.session_id FROM shipments s JOIN deals d ON d.id=s.deal_id WHERE s.waybill=$1', [body.waybill]);
