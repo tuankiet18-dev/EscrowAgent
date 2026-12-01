@@ -27,7 +27,7 @@ export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
           {you ? <span className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700"><span>Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
           <Link href="/giao-dich" className="hidden text-sm font-medium text-ink-900/75 hover:text-ink-900 sm:inline">Giao dịch của tôi</Link>
           <AccountMenu className="max-sm:[&>span:first-child]:hidden" />
-          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-800"><Plus className="size-4" />Giao dịch mới</Link>
+          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-800"><Plus className="size-4" /><span className="max-sm:sr-only">Giao dịch mới</span></Link>
         </nav>
       </div>
     </header>
