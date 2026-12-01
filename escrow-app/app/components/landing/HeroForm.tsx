@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { PresetId } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
+import { useJudge } from '../../../lib/client/judge';
 import { cx } from '../ui';
 
 export const DEAL_KEY = 'dealmate-deal-id';
@@ -14,18 +15,18 @@ const PRESETS: { id: PresetId; label: string }[] = [
   { id: 'p1', label: 'Hàng đúng' }, { id: 'p2', label: 'Hàng sai' }, { id: 'p3', label: 'Người bán không đồng ý' },
 ];
 
-/** Thanh tạo giao dịch ngay trên hero: Tôi là [vai] | dán chat | nút lập hợp đồng. Tạo xong chuyển vào /app. */
-export function HeroForm({ id = 'bat-dau', tone = 'paper' }: { id?: string; tone?: 'paper' | 'ink' }) {
+/** Khung tạo giao dịch: chọn vai, dán chat, tạo. Tạo xong vào trang giao dịch với đúng vai đã chọn. */
+export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone?: 'light' | 'ink' }) {
   const router = useRouter();
   const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const [chat, setChat] = useState('');
-  const [focus, setFocus] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ink = tone === 'ink';
+  const judge = useJudge();
 
   async function go(body: { chat: string; preset?: PresetId }) {
-    if (!body.preset && !body.chat.trim()) { setError('Hãy dán đoạn chat mua bán, hoặc xem thử một giao dịch mẫu.'); return; }
+    if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một giao dịch mẫu.' : 'Hãy dán đoạn chat mua bán.'); return; }
     setBusy(true); setError(null);
     try {
       const api = getApi();
@@ -46,46 +47,42 @@ export function HeroForm({ id = 'bat-dau', tone = 'paper' }: { id?: string; tone
 
   const soft = ink ? 'text-slate-300' : 'text-ink-900/65';
   return (
-    <form id={id} onSubmit={e => { e.preventDefault(); void go({ chat }); }} className="mx-auto w-full max-w-4xl">
-      <div className={cx('flex flex-col gap-0 rounded-lg border md:flex-row md:items-stretch',
-        ink ? 'border-white/25 bg-white/[0.04]' : 'border-ink-900/25 bg-white')}>
-        <div className={cx('flex items-center gap-4 border-b px-4 py-2.5 md:border-b-0 md:border-r', ink ? 'border-white/20' : 'border-ink-900/15')}>
-          <span className={cx('text-sm font-medium', soft)}>Tôi là</span>
-          <div role="radiogroup" aria-label="Vai của bạn" className="flex gap-4">
-            {([['buyer', 'Người mua'], ['seller', 'Người bán']] as const).map(([r, name]) => (
-              <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}
-                className={cx('border-b-2 py-1 text-sm font-semibold transition',
-                  role === r ? (ink ? 'border-coral-400 text-white' : 'border-coral-500 text-ink-900') : cx('border-transparent', soft, ink ? 'hover:text-white' : 'hover:text-ink-900'))}>
-                {name}
-              </button>
-            ))}
-          </div>
+    <form id={id} onSubmit={e => { e.preventDefault(); void go({ chat }); }}
+      className={cx('w-full rounded-xl p-4 sm:p-5', ink ? 'bg-white/[0.07] ring-1 ring-white/15' : 'bg-white ring-1 ring-cream-100')}>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={cx('text-sm font-medium', soft)}>Tôi là</span>
+        <div role="radiogroup" aria-label="Vai của bạn" className={cx('inline-flex rounded-full p-1', ink ? 'bg-white/10' : 'bg-cream-50')}>
+          {([['buyer', 'Người mua'], ['seller', 'Người bán']] as const).map(([r, name]) => (
+            <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}
+              className={cx('rounded-full px-4 py-1.5 text-sm font-semibold transition',
+                role === r ? (ink ? 'bg-white text-ink-900' : 'bg-ink-900 text-white') : cx(soft, ink ? 'hover:text-white' : 'hover:text-ink-900'))}>
+              {name}
+            </button>
+          ))}
         </div>
-        <label htmlFor={id + '-chat'} className="sr-only">Đoạn chat mua bán</label>
-        <textarea id={id + '-chat'} value={chat} rows={focus || chat ? 3 : 1}
-          onChange={e => { setChat(e.target.value); setError(null); }} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-          maxLength={CHAT_MAX_CHARS} placeholder="Dán đoạn chat với người bán vào đây"
-          className={cx('min-h-12 flex-1 resize-none border-0 bg-transparent px-4 py-3 max-md:min-h-[5.25rem] text-[15px] focus:outline-none focus:ring-0',
-            ink ? 'text-white placeholder:text-slate-400' : 'text-ink-900 placeholder:text-ink-900/45')} />
-        <button type="submit" disabled={busy}
-          className={cx('inline-flex min-h-12 items-center justify-center gap-2 px-6 text-sm font-semibold transition active:translate-y-px disabled:opacity-60 max-md:rounded-b-md md:rounded-r-md',
-            ink ? 'bg-white text-ink-900 hover:bg-cream-50' : 'bg-ink-900 text-white hover:bg-ink-800')}>
-          {busy ? 'Đang tạo giao dịch…' : 'Tạo giao dịch an toàn'}<ArrowRight className="size-4" />
-        </button>
       </div>
-      <div className={cx('mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px]', soft)}>
-        <span>Chưa có chat? Xem thử một giao dịch mẫu:</span>
-        {PRESETS.map((p, i) => (
-          <span key={p.id} className="inline-flex items-center gap-2">
-            {i > 0 ? <span aria-hidden className="opacity-40">·</span> : null}
-            <button type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
-              className={cx('font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', ink ? 'text-white hover:decoration-coral-400' : 'text-ink-900 hover:decoration-coral-500')}>
+      <label htmlFor={id + '-chat'} className="sr-only">Đoạn chat mua bán</label>
+      <textarea id={id + '-chat'} value={chat} rows={3} maxLength={CHAT_MAX_CHARS}
+        onChange={e => { setChat(e.target.value); setError(null); }}
+        placeholder="Dán đoạn chat với người bán vào đây"
+        className={cx('mt-3 w-full resize-none rounded-lg border-0 px-3.5 py-3 text-[15px] ring-1 focus:ring-2 focus:ring-brand-500',
+          ink ? 'bg-ink-950/60 text-white ring-white/20 placeholder:text-slate-400' : 'bg-cream-50 text-ink-900 ring-cream-100 placeholder:text-ink-900/45')} />
+      <button type="submit" disabled={busy}
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-brand-700 active:translate-y-px disabled:opacity-60">
+        {busy ? 'Đang tạo giao dịch…' : 'Tạo giao dịch an toàn'}<ArrowRight className="size-4" />
+      </button>
+      {judge ? (
+        <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>
+          <span className="mr-1">Chế độ giám khảo, giao dịch mẫu:</span>
+          {PRESETS.map(p => (
+            <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
+              className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', ink ? 'text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-50')}>
               {p.label}
             </button>
-          </span>
-        ))}
-      </div>
-      {error ? <p role="alert" className={cx('mt-3 text-center text-sm font-medium', ink ? 'text-coral-400' : 'text-coral-600')}>{error}</p> : null}
+          ))}
+        </div>
+      ) : null}
+      {error ? <p role="alert" className={cx('mt-3 text-sm font-medium', ink ? 'text-coral-400' : 'text-coral-600')}>{error}</p> : null}
     </form>
   );
 }

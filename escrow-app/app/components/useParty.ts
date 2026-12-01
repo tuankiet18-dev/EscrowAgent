@@ -42,8 +42,13 @@ export function useParty(dealId: string) {
       }
     } catch { /* bỏ qua */ }
     if (!getIdentity(dealId)) { setMissing(true); setReady(true); return; }
-    void load();
-  }, [dealId, load]);
+    // Mở trang là "vào" giao dịch: ghi lần đầu mở link, rồi mới đọc
+    (async () => {
+      try { setV(await api.join(dealId)); setMissing(false); }
+      catch (e) { if (e instanceof ApiException && (e.status === 404 || e.status === 403)) setMissing(true); }
+      finally { setReady(true); }
+    })();
+  }, [api, dealId]);
 
   // Tự làm mới, dừng khi tab ẩn hoặc đang xử lý một hành động
   useEffect(() => {

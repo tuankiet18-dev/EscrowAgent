@@ -47,7 +47,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
     <Card title="Gửi hàng" icon={<Package className="size-5" />}
       sub="Viết mã đối chiếu lên giấy, đặt cạnh gói hàng rồi chụp. Nếu là điện thoại, chụp thêm màn Cài đặt → Giới thiệu.">
       <div className="mb-4 rounded-lg bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
-        <div className="text-xs font-medium uppercase tracking-wide text-ink-900/60">Mã đối chiếu của giao dịch</div>
+        <div className="text-xs font-medium text-ink-900/60">Mã đối chiếu của giao dịch</div>
         <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã đối chiếu">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">
@@ -170,6 +170,8 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
   const [localErr, setLocalErr] = useState<string | null>(null);
   const [photos, setPhotos] = useState<File[]>([]);
   const [unbox, setUnbox] = useState<File[]>([]);
+  const [retaking, setRetaking] = useState<string | null>(null);
+  const [retakePhoto, setRetakePhoto] = useState<File[]>([]);
   const [packing, onWorking] = useWorking();
   if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Hàng đã giao. Người mua đang kiểm, còn ${fmtLeft(v.deadlines.inspection, v.clockNow)}.`} />;
 
@@ -201,7 +203,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           <div className="mb-4 grid gap-5 sm:grid-cols-2">
             <PhotoPicker label="Ảnh Cài đặt → Pin, Giới thiệu" hint={`Tối đa ${INSPECT_IMAGES_MAX} ảnh.`} files={photos} onChange={setPhotos}
               multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} onWorking={onWorking} />
-            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của người bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
+            <PhotoPicker label={v.secretCode ? `Ảnh mở hộp có mã ${v.secretCode}` : 'Ảnh mở hộp, thấy tờ giấy mã của người bán'} hint="Món hàng cạnh tờ giấy có mã của người bán trong gói hàng." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" disabled={ctx.busy || packing || !photos.length} onClick={() => {
@@ -233,12 +235,23 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                     {verdict === 'pass' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đạt</Badge>
                       : verdict === 'fail' ? <Badge tone="bad"><XCircle className="size-3.5" />Không đạt</Badge> : (
                         <div className="flex gap-2">
+                          {t.tier === 1 && !v.preset ? <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setRetaking(retaking === t.key ? null : t.key); setRetakePhoto([]); }}>Chụp lại</Button> : null}
                           <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
                           <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
                         </div>
                       )}
                   </div>
                   {r?.note ? <div className="mt-1 text-xs text-ink-900/60">Ghi chú: {r.note}</div> : null}
+                  {retaking === t.key ? (
+                    <div className="mt-3 rounded-lg bg-cream-50 p-3 ring-1 ring-cream-100">
+                      <PhotoPicker label={`Chụp lại ảnh cho mục ${TERM_LABEL[t.key]}`} hint="Chụp rõ chữ hoặc số cần đọc, đủ sáng, không bị lóa." files={retakePhoto} onChange={setRetakePhoto} disabled={ctx.busy} onWorking={onWorking} />
+                      <div className="mt-3 flex gap-2">
+                        <Button variant="primary" disabled={ctx.busy || packing || !retakePhoto.length}
+                          onClick={async () => { const ok = await ctx.run((a, id) => a.evidenceRetake(id, { key: t.key, image: retakePhoto[0] })); if (ok) { setRetaking(null); setRetakePhoto([]); } }}>Gửi ảnh chụp lại</Button>
+                        <Button variant="ghost" onClick={() => { setRetaking(null); setRetakePhoto([]); }}>Hủy</Button>
+                      </div>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
@@ -444,6 +457,29 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
     : v.goodsWith === 'seller' ? 'Hàng đang ở người bán. Chọn hoàn tiền thì hoàn ngay.' : 'Hàng đang ở đơn vị vận chuyển. Chọn hoàn tiền thì hoàn ngay.';
   return (
     <Card title="Hồ sơ để DealMate xem xét" icon={<Gavel className="size-5" />} sub="AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột bên.">
+      {v.disputeSummary ? (
+        <div className="mb-4 rounded-lg bg-cream-50 p-4 ring-1 ring-cream-100">
+          <h3 className="text-sm font-semibold text-ink-900">Tóm tắt trung lập</h3>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-900/80">{v.disputeSummary}</p>
+          <p className="mt-2 text-xs text-ink-900/55">AI viết để bạn đọc nhanh, không đề xuất bên nào đúng. Quyết định là của nhân viên DealMate.</p>
+        </div>
+      ) : null}
+      <div className="mb-4 overflow-hidden rounded-lg ring-1 ring-cream-100">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-cream-50 text-ink-900/60"><tr><th className="px-3 py-2 font-medium">Mục</th><th className="px-3 py-2 font-medium">Thỏa thuận</th><th className="px-3 py-2 font-medium">Ảnh cho thấy</th><th className="px-3 py-2 font-medium">Kết quả</th></tr></thead>
+          <tbody className="divide-y divide-cream-100">
+            {v.terms.map(t => (
+              <tr key={t.key}>
+                <td className="px-3 py-2 text-ink-900">{TERM_LABEL[t.key]}</td>
+                <td className="px-3 py-2 text-ink-900/80">{t.value}</td>
+                <td className="px-3 py-2 text-ink-900/80">{t.shown ?? 'chưa đọc được'}</td>
+                <td className={cx('px-3 py-2 font-semibold', t.result === 'fail' ? 'text-coral-600' : t.result === 'pass' ? 'text-vault-600' : 'text-ink-900/60')}>{t.result === 'fail' ? 'Không đạt' : t.result === 'pass' ? 'Đạt' : 'Chưa rõ'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {v.warnings.map(w => <Notice key={w} tone="warn">{w}</Notice>)}
       <Notice tone="info">{hint}</Notice>
       <Field label="Lý do quyết định (bắt buộc, hiện cho cả hai bên)" htmlFor="reason">
         <textarea id="reason" value={reason} onChange={e => { setReason(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-24')} />

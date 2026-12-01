@@ -33,8 +33,8 @@ export function Card({ title, sub, eyebrow, children, className }: {
     <section className={cx('anim-rise rounded-lg bg-white p-5 ring-1 ring-cream-100 sm:p-7', className)}>
       {title ? (
         <header className="mb-5">
-          {eyebrow ? <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-900/55">{eyebrow}</p> : null}
-          <h2 className="font-serif text-[1.55rem] font-semibold leading-tight tracking-tight text-ink-900">{title}</h2>
+          {eyebrow ? <p className="mb-1.5 text-[13px] font-medium text-ink-900/60">{eyebrow}</p> : null}
+          <h2 className="font-display text-[1.55rem] font-semibold leading-tight tracking-tight text-ink-900">{title}</h2>
           {sub ? <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-ink-900/65">{sub}</p> : null}
         </header>
       ) : null}

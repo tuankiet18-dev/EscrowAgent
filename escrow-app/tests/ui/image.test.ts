@@ -68,7 +68,7 @@ describe('tải ảnh qua API', () => {
       expect(c.init.body).toBeInstanceOf(FormData);
       expect(c.init.headers).toBeUndefined();
     }
-    expect((calls[0].init.body as FormData).get('role')).toBe('seller');
+    expect((calls[0].init.body as FormData).has('role')).toBe(false); // vai do máy chủ suy từ mã trong link
   });
 
   it('chế độ thật: phản hồi sai hình dạng DealView báo lỗi hợp đồng rõ ràng', async () => {
