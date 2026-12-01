@@ -48,7 +48,7 @@ it('settles the complete preset using server reads, recorded answers, transition
   const assets = [...evidence,
     { ...asset('inspect', { pin_pct: 10, do_tin_cay: 1 }), stage: 1 as const },
   ];
-  const run: PresetRunner = async (_request, dealId, work) => db.transaction(async tx => {
+  const run: PresetRunner = async (request, dealId, work) => db.transaction(async tx => {
     const scope: LockedPresetDeal = {
       tx, dealId, state, now: ctx.now, terms, shippedIds, secretCode: '4821', presetEvidence: assets,
       async act(event, patch) {
@@ -67,7 +67,7 @@ it('settles the complete preset using server reads, recorded answers, transition
       async saveInspection(flags) { ctx = { ...ctx, inspect: flags }; },
       async view() { return { state, balances: await balances(tx, id), warnings: ['Existing deal warning'] }; },
     };
-    return work(scope);
+    return work(scope, request.headers.get('x-test-actor') === 'seller' ? 'seller' : 'buyer');
   });
   const event = (ev: DealEvent) => run(new Request('https://example.test'), id, async scope => {
     await scope.act(ev);
@@ -75,7 +75,7 @@ it('settles the complete preset using server reads, recorded answers, transition
   });
   async function post(action: Parameters<typeof presetPost>[0], body: object) {
     const request = new Request('https://example.test', { method: 'POST', body: JSON.stringify(body),
-      headers: { 'content-type': 'application/json' } });
+      headers: { 'content-type': 'application/json', 'x-test-actor': 'role' in body ? String(body.role) : 'buyer' } });
     const response = await presetPost(action, run)(request, { params: Promise.resolve({ id }) });
     return { status: response.status, data: await response.json() };
   }

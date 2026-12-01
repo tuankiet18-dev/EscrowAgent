@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -16,6 +16,7 @@ const origin = 'https://example.test';
 
 beforeAll(async () => {
   await db.exec(readFileSync(new URL('../../lib/schema.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../fixtures/deal-access.sql', import.meta.url), 'utf8'));
   vi.spyOn(database, 'openDb').mockReturnValue(db);
   vi.spyOn(extraction, 'extractTerms').mockImplementation(async () => p1Extract(Date.now()));
   vi.stubEnv('LLM_DISABLED', '');
@@ -38,8 +39,8 @@ function request(path: string, token?: string, body?: object, cookie?: string) {
   return new Request(origin + path, { method: 'POST', headers, body: JSON.stringify(body) });
 }
 
-async function newDraft() {
-  const response = await create(request('/api/deals', undefined, { chat: p1Chat }));
+async function newDraft(role: 'buyer' | 'seller' = 'buyer', preset = false) {
+  const response = await create(request('/api/deals', undefined, { chat: p1Chat, role, ...(preset ? {preset:'p1'} : {}) }));
   expect(response.status).toBe(201);
   expectPrivate(response);
   const draft = await response.json();
@@ -65,19 +66,22 @@ async function partyView(response: Response, role: 'buyer' | 'seller') {
   return view;
 }
 
-function tokens(draft: { dealId: string; accessLinks?: { buyer: string; sellerInvite: string } }) {
+function tokens(draft: { dealId: string; viewerRole: string; accessLinks?: { self: string; invite: string } }) {
   const links = draft.accessLinks;
-  if (!links?.buyer || !links.sellerInvite) throw new Error('Creation must return the buyer link and seller invitation');
+  if (!links?.self || !links.invite) throw new Error('Creation must return the buyer link and seller invitation');
   function fragment(value: string) {
     const link = new URL(value, origin);
     expect(link.origin).toBe(origin);
     expect(link.pathname).toBe('/d/' + draft.dealId);
     expect(link.search).toBe('');
     expect(link.hash.length).toBeGreaterThan(1);
-    return link.hash.slice(1);
+    const token = new URLSearchParams(link.hash.slice(1)).get('t');
+    if (!token || token.length < 32) throw new Error('Missing party credential');
+    return token;
   }
-  const buyer = fragment(links.buyer);
-  const seller = fragment(links.sellerInvite);
+  const self = fragment(links.self);
+  const invite = fragment(links.invite);
+  const [buyer, seller] = draft.viewerRole === 'buyer' ? [self, invite] : [invite, self];
   expect(buyer === seller).toBe(false);
   return { buyer, seller };
 }
@@ -109,10 +113,8 @@ it('records each confirmation for its own party and reserves funding for the buy
   const { buyer, seller } = tokens(draft);
   const version = { termsVersion: draft.termsVersion };
   const rejected = await confirm(request(path + '/confirm', seller, { ...version, role: 'buyer' }), ctx);
-  expect(rejected.status).toBe(400);
-  expect(await rejected.json()).toMatchObject({ error: 'InvalidInput' });
-  const sellerResponse = await confirm(request(path + '/confirm', seller, version), ctx);
-  expect(await partyView(sellerResponse, 'seller')).toMatchObject({ state: 'DRAFT', confirmed: { buyer: false, seller: true } });
+  expect(await partyView(rejected, 'seller')).toMatchObject({ confirmed: { buyer: false, seller: true } });
+
   const buyerResponse = await confirm(request(path + '/confirm', buyer, version), ctx);
   const ready = await partyView(buyerResponse, 'buyer');
   expect(ready).toMatchObject({ state: 'AWAITING_FUNDS', confirmed: { buyer: true, seller: true } });
@@ -168,4 +170,54 @@ it('reopens one seller invitation across fresh clients without a second credit o
   expect(await partyView(buyerView, 'buyer')).toMatchObject({ dealId: id, confirmed: view.confirmed });
   expect(await writes(id)).toEqual(before);
   expect((await db.query('SELECT count(*) AS entries FROM ledger')).rows).toEqual(ledgerBefore.rows);
+});
+
+it('rotates only an unopened invitation and joins once for a seller-created preset', async () => {
+  const { draft, id, path, ctx } = await newDraft('seller', true);
+  expect(draft).toMatchObject({ viewerRole: 'seller', parties: { buyer: false, seller: true } });
+  const { buyer, seller } = tokens(draft);
+  const { POST: rotate } = await import('../../app/api/deals/[id]/invite/rotate/route');
+  const { POST: join } = await import('../../app/api/deals/[id]/join/route');
+  expect((await rotate(request(path + '/invite/rotate', buyer, {}), ctx)).status).toBe(403);
+  const replacement = await rotate(request(path + '/invite/rotate', seller, {}), ctx);
+  expect(replacement.status).toBe(200);
+  const { invite } = await replacement.json();
+  const newToken = new URLSearchParams(new URL(invite, origin).hash.slice(1)).get('t')!;
+  expect(newToken.length).toBeGreaterThanOrEqual(32);
+  expect((await read(request(path, buyer), ctx)).status).toBe(404);
+  const hashes = await db.query<{ token_hash: string }>('SELECT token_hash FROM deal_access WHERE deal_id=$1', [id]);
+  expect(new Set(hashes.rows.map(row => row.token_hash))).toEqual(new Set(
+    [newToken, seller].map(token => createHash('sha256').update(token).digest('hex'))));
+  const before = await partyView(await read(request(path, newToken), ctx), 'buyer');
+  expect(before.parties).toEqual({buyer:false,seller:true});
+  expect('secretCode' in before).toBe(false);
+  const opened = await partyView(await join(request(path + '/join', newToken, {}), ctx), 'buyer');
+  expect(opened.parties).toEqual({buyer:true,seller:true});
+  const timestamps = () => db.query('SELECT role,first_seen_at::text FROM deal_access WHERE deal_id=$1 ORDER BY role', [id]);
+  const first = await timestamps();
+  expect((await join(request(path + '/join', newToken, {}), ctx)).status).toBe(200);
+  expect((await timestamps()).rows).toEqual(first.rows);
+  expect((await rotate(request(path + '/invite/rotate', seller, {}), ctx)).status).toBe(409);
+  expect(opened.balances).toEqual({ buyer:50_000_000, escrow:0, seller:0 });
+});
+it('requires a configured staff key for arbitration, clock advance and reset', async () => {
+  const { POST: decide } = await import('../../app/api/deals/[id]/decide/route');
+  const { POST: advance } = await import('../../app/api/session/advance/route');
+  const { POST: session } = await import('../../app/api/session/route');
+  vi.stubEnv('STAFF_KEY', 'staff-fixture');
+  const { path, ctx, cookie } = await newDraft();
+  for (const key of [null, 'incorrect']) {
+    const staffRequest = (body: object) => {
+      const req = request(path, undefined, body, cookie);
+      if (key) req.headers.set('x-staff-key', key);
+      return req;
+    };
+    for (const response of [
+      await decide(staffRequest({outcome:'release',reason:'Review completed'}),ctx),
+      await advance(staffRequest({hours:1})), await session(staffRequest({reset:true})),
+    ]) {
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ error:'Forbidden' });
+    }
+  }
 });

@@ -1,3 +1,5 @@
+import { POST as rotate } from '../../app/api/deals/[id]/invite/rotate/route';
+import { accessSchema, partyRequest, staffFixture, staffPost, wireView } from './party-client';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -12,7 +14,6 @@ import { POST as answer } from '../../app/api/deals/[id]/answer/route';
 import { POST as inspect } from '../../app/api/deals/[id]/inspect/route';
 import { POST as receiveReturn } from '../../app/api/deals/[id]/return-receive/route';
 import { POST as advance } from '../../app/api/session/advance/route';
-import { DealResponseSchema } from '../../lib/api-types';
 import { AI_CALLS_PER_SESSION, HOUR, IMAGE_MAX_BYTES, INSPECT_MS, REQUEST_MAX_BYTES, RETURN_RECEIVE_MS } from '../../lib/config';
 import * as database from '../../lib/db';
 import type { DealState, ReadValue } from '../../lib/domain/types';
@@ -38,9 +39,12 @@ function deferred<T>() {
 
 beforeAll(async () => {
   await db.exec(readFileSync(new URL('../../lib/schema.sql', import.meta.url), 'utf8'));
+  await db.exec(accessSchema);
+  vi.stubEnv('STAFF_KEY', staffFixture);
   vi.spyOn(database, 'openDb').mockReturnValue(db);
 });
 beforeEach(() => {
+  vi.stubEnv('STAFF_KEY', staffFixture);
   vi.stubEnv('LLM_DISABLED', '0');
   vi.stubEnv('OPENAI_API_KEY', 'test-upload-key');
   vi.stubEnv('IP_SALT', 'test-upload-salt');
@@ -57,12 +61,13 @@ function json(data: object, cookie = '') {
 }
 
 type Handler = typeof ship;
-async function funded(state: DealState = 'LOCKED') {
-  const response = await create(json({ preset: 'p1', chat: '' }));
+async function funded(state: DealState = 'LOCKED', creator: 'buyer' | 'seller' = 'buyer') {
+  const response = await create(json({ preset: 'p1', chat: '', role: creator }));
   expect(response.status).toBe(201);
   const cookie = response.headers.get('set-cookie')!.split(';')[0];
   const sid = cookie.slice(4);
-  const { dealId } = DealResponseSchema.parse(await response.json());
+  const draft = await response.json();
+  const { dealId } = wireView.parse(draft);
   for (const party of ['buyer', 'seller'] as const) {
     await act(db, sid, dealId, { type: 'CONFIRM', actor: party, party, termsVersion: 1 });
   }
@@ -76,11 +81,13 @@ async function funded(state: DealState = 'LOCKED') {
   );
   const context = { params: Promise.resolve({ id: dealId }) };
   return {
-    dealId, context, cookie, sid,
-    call: (route: Handler, body: FormData | object) => route(body instanceof FormData
-      ? new Request('https://example.test/api', { method: 'POST', headers: { cookie }, body })
-      : json(body, cookie), context),
-    get: async () => DealResponseSchema.parse(await (await reload(json({}, cookie), context)).json()),
+    draft, dealId, context, cookie, sid,
+    call: (route: Handler, body: FormData | object, quotaCookie = cookie) => {
+      const request = partyRequest(draft, body);
+      if (quotaCookie) request.headers.set('cookie', quotaCookie);
+      return route(request, context);
+    },
+    get: async () => wireView.parse(await (await reload(partyRequest(draft,{},'seller'), context)).json()),
   };
 }
 
@@ -112,6 +119,38 @@ async function sendWithImages(d: Awaited<ReturnType<typeof funded>>) {
   expect(send.status).toBe(200);
   return send.json();
 }
+
+it('releases its own inspection claim when an invitation rotates during OCR', async () => {
+  const d = await funded('INSPECTION','seller');
+  const started = deferred<void>();
+  const finish = deferred<void>();
+  fetchProvider.mockImplementationOnce(async () => {
+    started.resolve();
+    await finish.promise;
+    return providerRead({});
+  });
+  const pending = d.call(evidence, upload('buyer', [['images',photo('device')]]));
+  try {
+    await Promise.race([started.promise, pending.then(() => { throw new Error('OCR did not start'); })]);
+    expect((await rotate(partyRequest(d.draft,{},'seller'), d.context)).status).toBe(200);
+  } finally { finish.resolve(); }
+  expect((await pending).status).toBe(404);
+  const rows = await db.query('SELECT stage FROM evidence WHERE deal_id=$1 AND stage IN (0,2)', [d.dealId]);
+  expect(rows.rows).toEqual([]);
+  expect((await d.get()).balances).toEqual(held);
+});
+
+it('charges a visiting seller for OCR independently of the deal creator', async () => {
+  const d = await funded();
+  const sent = await d.call(ship, upload('seller', [['image',photo('parcel')]]), '');
+  expect(sent.status).toBe(200);
+  const cookie = sent.headers.get('set-cookie')?.match(/sid=([^;]+)/)?.[1];
+  expect(cookie).toBeTruthy();
+  expect(cookie).not.toBe(d.sid);
+  const count = async (id: string) => (await db.query('SELECT ai_calls FROM sessions WHERE id=$1',[id])).rows;
+  expect(await count(d.sid)).toEqual([{ai_calls:0}]);
+  expect(await count(cookie!)).toEqual([{ai_calls:1}]);
+});
 
 it('checks shipping photos, creates one waybill and stores only digests and normalized reads', async () => {
   const d = await funded();
@@ -241,7 +280,7 @@ it('commits the quota before OCR and drops its result if a return expires in fli
   try {
     await Promise.race([started.promise, reading.then(response => { throw new Error(`OCR did not start (${response.status})`); })]);
     expect((await db.query('SELECT ai_calls FROM sessions WHERE id=$1', [d.sid])).rows).toEqual([{ ai_calls: 1 }]);
-    expect((await advance(json({hours: RETURN_RECEIVE_MS / HOUR}, d.cookie))).status).toBe(200);
+    expect((await advance(staffPost({hours: RETURN_RECEIVE_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
     expect((await d.get()).state).toBe('REFUNDED');
   } finally {
     modelResponse.resolve(providerRead({ imei_4_cuoi: ['8824'] }));
@@ -292,7 +331,7 @@ it.each([
   try {
     await ocr.waitFor(reading);
     if (checkpoint) {
-      expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+      expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
       expect(await d.get()).toMatchObject({ state: 'INSPECTION', balances: held });
     } else {
       // Cross the deadline without a route-driven settlement before OCR finalization.
@@ -334,7 +373,7 @@ it('preserves escrow when a timely inspection worker lost its lease before admis
   await db.query(
     `INSERT INTO evidence (id,deal_id,stage,kind,image_sha256,read_value,at) VALUES ('stopped-inspection',$1,0,'evidence',$2,'{}',$3)`,
     [d.dealId, 'a'.repeat(64), Date.now() - 120_000]);
-  expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+  expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
   expect(await d.get()).toMatchObject({ state: 'ARBITER', balances: held });
   expect((await db.query('SELECT id FROM evidence WHERE deal_id=$1 AND stage=0', [d.dealId])).rows).toEqual([]);
 });
@@ -348,7 +387,7 @@ it.each([{ disabled: true, status: 503 }, { disabled: false, status: 429 }])(
     expect((await d.call(evidence, upload('buyer', [['images', photo('battery')]]))).status).toBe(status);
     expect(fetchProvider).not.toHaveBeenCalled();
     expect((await d.get()).gate?.noOpenIssue).toBe(true);
-    expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+    expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
     expect((await d.get()).state).toBe('RELEASED');
   },
 );
@@ -401,7 +440,7 @@ it('holds escrow at expiry when the first readable identity comes from a battery
     [d.dealId, JSON.stringify({hasOpenIssue:false, idMismatch:false})]);
   const before = await d.get();
   expect.soft(before.gate).toMatchObject({noOpenIssue:true, noIdMismatch:false});
-  expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+  expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
   expect(await d.get()).toMatchObject({state:'ARBITER', balances:held});
 });
 
@@ -418,7 +457,7 @@ it.each([
   if (needsAnswer) {
     expect((await d.call(answer, {role:'buyer', key:'pin_toi_thieu_pct', verdict:'pass'})).status).toBe(200);
   }
-  expect((await advance(json({hours: INSPECT_MS / HOUR}, d.cookie))).status).toBe(200);
+  expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
   expect(await d.get()).toMatchObject({state:'RELEASED', balances:{escrow:0, seller:15_000_000}});
 });
 

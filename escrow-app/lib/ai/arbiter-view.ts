@@ -4,7 +4,6 @@ import type { ReadValue } from '../domain/types';
 import { HttpError } from '../http';
 import { presets } from '../presets';
 import { withDeal, type DealTransaction } from '../service';
-import { reserveAiCalls } from './quota';
 import { summarizeDispute } from './summary';
 
 interface SummaryCache {
@@ -34,7 +33,7 @@ async function arbiterSnapshot(deal: DealTransaction) {
 }
 
 // Only an explicit arbiter read requests a summary. A claim avoids billing on concurrent reloads.
-export async function arbiterView(db: Db, request: Request, sid: string, id: string) {
+export async function arbiterView(db: Db, sid: string, id: string, reserve: () => Promise<void>) {
   const token = randomUUID();
   const snapshot = await withDeal(db, sid, id, async deal => {
     const { view, revision, cache, arbiterDossier } = await arbiterSnapshot(deal);
@@ -54,7 +53,6 @@ export async function arbiterView(db: Db, request: Request, sid: string, id: str
   const { claim } = snapshot;
   let text: string | undefined;
   try {
-    const reserve = () => reserveAiCalls(db, request, sid, 1);
     await reserve();
     text = (await summarizeDispute(snapshot.input, reserve)).tom_tat;
   } catch (error) {

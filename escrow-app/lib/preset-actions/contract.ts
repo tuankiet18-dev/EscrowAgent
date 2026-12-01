@@ -26,5 +26,5 @@ export interface LockedPresetDeal {
 export type PresetRunner = (
   request: Request,
   dealId: string,
-  work: (deal: LockedPresetDeal) => Promise<object>,
+  work: (deal: LockedPresetDeal, role: 'buyer' | 'seller') => Promise<object>,
 ) => Promise<object | Response>;

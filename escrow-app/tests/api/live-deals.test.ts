@@ -1,3 +1,4 @@
+import { accessSchema, partyRequest, staffFixture, staffPost } from './party-client';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -10,6 +11,8 @@ import * as database from '../../lib/db';
 const db = new PGlite();
 beforeAll(async () => {
   await db.exec(readFileSync(new URL('../../lib/schema.sql', import.meta.url), 'utf8'));
+  await db.exec(accessSchema);
+  vi.stubEnv('STAFF_KEY', staffFixture);
   vi.spyOn(database,'openDb').mockReturnValue(db);
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -31,7 +34,7 @@ it('creates and reloads a live draft using two masked reads and a persistent fou
   enable();
   const provider = vi.fn(async () => reply(extraction));
   vi.stubGlobal('fetch',provider);
-  const res = await create(post({chat,chatDate:'2026-11-30'}));
+  const res = await create(post({chat,chatDate:'2026-11-30',role:'seller'}));
   expect(res.status).toBe(201);
   const view=await res.json();
   expect(view).toMatchObject({state:'DRAFT',preset:null,price:15000000,secretCode:expect.stringMatching(/^\d{4}$/)});
@@ -40,8 +43,7 @@ it('creates and reloads a live draft using two masked reads and a persistent fou
   const stored=await db.query<{extract:Record<string,unknown>}>('SELECT extract FROM deals WHERE id=$1',[view.dealId]);
   expect(stored.rows[0].extract).toMatchObject({chat:expect.stringContaining('[EMAIL]')});
   expect(JSON.stringify(stored.rows)).not.toContain('buyer@example.test');
-  const cookie=res.headers.get('set-cookie')!.split(';')[0];
-  const got=await reload(post({},cookie),{params:Promise.resolve({id:view.dealId})});
+  const got=await reload(partyRequest(view,{},'seller'),{params:Promise.resolve({id:view.dealId})});
   expect(await got.json()).toMatchObject({state:'DRAFT',secretCode:view.secretCode,terms:view.terms});
 });
 it('leaves no deal or ledger entry when the live model fails', async () => {
@@ -87,7 +89,8 @@ it('discards extraction that crossed a reset while preserving quota and acceptin
   const pending = create(post({ chat }, cookie));
   try {
     await Promise.race([started, pending.then(r => { throw new Error('Extraction did not start: ' + r.status); })]);
-    const reset = await session(post({reset:true}, cookie));
+    vi.stubEnv('STAFF_KEY',staffFixture);
+    const reset = await session(staffPost({reset:true,sessionId}));
     expect(await reset.json()).toEqual({sessionId, clockNow:expect.any(Number)});
   } finally { resume(); }
   expect((await pending).status).toBe(409);

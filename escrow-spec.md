@@ -2,6 +2,8 @@
 
 > Bản chốt ngày 29/11/2026, cập nhật lần 2 cùng ngày: thêm **trả hàng trước khi hoàn tiền** và **mã định danh hàng gửi đi** để chống bên mua tráo hàng (quyết định 18–21). Cập nhật lần 3 (tối 29/11, sau khi rà proposal của Yến): thêm **vận chuyển mô phỏng** theo trạng thái thật của GHN/GHTK, **đồng hồ kiểm hàng chỉ chạy khi đã giao thành công**, **cổng nhả tiền**, **giảm giá cần bên mua đồng ý**, **kiểm tình trạng hàng trả** (quyết định 22–30). Cập nhật lần 4 (sáng 30/11): **tên sản phẩm chốt là DealMate** và slogan (quyết định 8). Đây là nguồn đúng duy nhất cho hành vi sản phẩm. `escrow-plan.md` chia việc theo spec này; nếu hai file lệch nhau thì sửa plan theo spec. Muốn đổi một quyết định ở mục 1 thì nói trong nhóm trước, sửa file này, rồi mới sửa code.
 
+> **Cập nhật 01/12/2026.** Luồng hai người đã chốt cho cả chat và preset. [Hợp đồng link theo vai](docs/deal-link-contract.md) quy định danh tính, vận hành giám khảo và ví của từng deal. Các minh họa giao diện một người đóng hai vai bên dưới mô tả bản demo trước đó.
+
 ## 0. Tóm tắt
 
 **Một câu:** dán đoạn chat mua bán trên Zalo hoặc Facebook, AI lập bảng cam kết, hai bên xác nhận, tiền được khóa trong ví demo và chỉ nhả khi bằng chứng nhận hàng khớp cam kết.
@@ -71,7 +73,7 @@ Hàng không có mã định danh (quần áo, mỹ phẩm…) chỉ được b�
 
 ## 2. Vai và quyền
 
-Ứng dụng có một phiên trình duyệt (cookie `sid`), trong phiên đó người dùng đóng các vai qua công tắc vai. Server vẫn kiểm tra vai cho từng hành động (vai gửi kèm trong body), để luồng giống thật và test được quyền.
+Người tạo chọn vai mua hoặc bán và chuyển link mời cho bên kia. Máy chủ suy vai từ Bearer token của đúng giao dịch. Cookie `sid` phục vụ hạn mức AI.
 
 | Vai | Làm được | Không làm được |
 |---|---|---|
@@ -403,7 +405,7 @@ Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 co
 
 ## 9. Phiên, đồng hồ, chế độ giám khảo
 
-- **Phiên:** lần đầu mở trang, server tạo phiên và đặt cookie `sid` (HttpOnly, SameSite=Lax, Secure). Mọi truy vấn lọc theo `session_id`; deal của phiên khác trả `404`.
+- **Phiên.** Cookie `sid` (HttpOnly, SameSite=Lax, Secure) theo dõi hạn mức AI. Quyền đọc và ghi từng deal đến từ token riêng của vai. Token sai hoặc thuộc giao dịch khác trả `404`.
 - **Đặt lại:** xóa deal của chính phiên đó và đặt lại đồng hồ, không đụng phiên khác.
 - **Đồng hồ phiên:** `now = Date.now() + clock_offset_ms`. Nút "Tua nhanh +24 giờ"; API nhận 1–72 giờ.
 - **Kịch bản mẫu:**
@@ -420,35 +422,37 @@ Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 co
 
 ## 10. API
 
-Tất cả JSON, trừ route tải ảnh (multipart). Vai gửi trong body `{role}`.
+Các route dùng JSON hoặc multipart khi tải ảnh. Sau khi tạo deal, các yêu cầu của hai bên mang Bearer token trong header. Quyền từng route và các phản hồi theo vai nằm trong [hợp đồng API](docs/deal-link-contract.md).
 
 | Phương thức, đường dẫn | Body | Trả | Ghi chú |
 |---|---|---|---|
 | `GET /api/health` | – | `{ok:true}` | |
-| `POST /api/session` | `{reset?:true}` | `{sessionId, clockNow}` | |
-| `POST /api/session/advance` | `{hours}` | `{clockNow}` | 1–72; chạy `settleDue` cho deal của phiên |
-| `POST /api/deals` | `{chat, chatDate?, preset?}` | `201 {dealId, ...DealView}` | `preset` là `p1|p2|p3` |
-| `GET /api/deals/:id` | – | `DealView` | Ở màn hình người xử lý, thêm `?role=arbiter` để lấy `disputeSummary` khi deal thật đang ở `ARBITER`. Nếu AI bận hoặc hết lượt, API vẫn trả bảng tiêu chí và dòng thời gian. |
-| `POST /api/deals/:id/terms` | `{role, termsVersion, terms, price, deadline}` | `DealView` | `EDIT_TERMS` |
-| `POST /api/deals/:id/confirm` | `{role, termsVersion}` | `DealView` | |
-| `POST /api/deals/:id/decline` | `{role:'seller'}` | `DealView` | |
-| `POST /api/deals/:id/fund` | `{role:'buyer'}` | `DealView` | idempotent |
-| `POST /api/deals/:id/cancel` | `{role:'buyer'}` | `DealView` | `CANCEL` hoặc `CANCEL_LATE` tùy trạng thái |
+| `POST /api/session` | `{}` hoặc `{reset:true, sessionId}` với khóa nhân viên | `{sessionId, clockNow}` | |
+| `POST /api/session/advance` | `{hours, sessionId}` với khóa nhân viên | `{clockNow}` | 1–72; chạy `settleDue` cho deal của phiên |
+| `POST /api/deals` | `{chat, chatDate?, preset?, role?}` | `201 {...DealView, accessLinks:{self,invite}}` | `preset` là `p1|p2|p3` |
+| `GET /api/deals/:id` | – | `DealView` | Ở màn hình người xử lý, dùng khóa nhân viên và `?role=arbiter` để lấy `disputeSummary` khi deal thật đang ở `ARBITER`. Nếu AI bận hoặc hết lượt, API vẫn trả bảng tiêu chí và dòng thời gian. |
+| `POST /api/deals/:id/join` | `{}` | `DealView` | Ghi lần đầu vai mở link. Gọi lại giữ nguyên mốc. |
+| `POST /api/deals/:id/invite/rotate` | `{}` | `{invite}` | Người tạo đổi link khi đối tác chưa vào. |
+| `POST /api/deals/:id/terms` | `{termsVersion, terms, price, deadline}` | `DealView` | `EDIT_TERMS` |
+| `POST /api/deals/:id/confirm` | `{termsVersion}` | `DealView` | |
+| `POST /api/deals/:id/decline` | `{}` | `DealView` | |
+| `POST /api/deals/:id/fund` | `{}` | `DealView` | idempotent |
+| `POST /api/deals/:id/cancel` | `{}` | `DealView` | `CANCEL` hoặc `CANCEL_LATE` tùy trạng thái |
 | `POST /api/deals/:id/ship` | multipart `image` (gói hàng), `idImage?` (mã định danh), hoặc `{usePreset:true}` | `{codeFound, shippedIds, waybill, warnings, ...DealView}` | tạo vận đơn chiều đi |
-| `POST /api/carrier/webhook` | `{waybill, status, at?}` | `DealView` | **điểm nhận duy nhất cho trạng thái vận đơn** (mục 10.1); bản demo gọi từ bảng mô phỏng, `source = 'simulated'` |
-| `POST /api/deals/:id/receive` | `{role:'buyer'}` | `DealView` | chỉ ở `IN_TRANSIT` |
-| `POST /api/deals/:id/not-received` | `{role:'buyer'}` | `DealView` | `NOT_RECEIVED`; trước `deliveryDeadline` thì `409` |
+| `POST /api/carrier/webhook` | `{waybill, status, at?}` | `{waybill,status}` (view khi có khóa nhân viên) | **điểm nhận duy nhất cho trạng thái vận đơn** (mục 10.1); bản demo gọi từ bảng mô phỏng, `source = 'simulated'` |
+| `POST /api/deals/:id/receive` | `{}` | `DealView` | chỉ ở `IN_TRANSIT` |
+| `POST /api/deals/:id/not-received` | `{}` | `DealView` | `NOT_RECEIVED`; trước `deliveryDeadline` thì `409` |
 | `POST /api/deals/:id/evidence` | multipart `images[1..4]`, `unboxImage?`, hoặc `{usePreset:true}` | `{results, warnings, gate, ...DealView}` | không chuyển trạng thái; cập nhật `inspect`; cảnh báo mã mở hộp và mã định danh lệch |
 | `POST /api/deals/:id/evidence/retake` | multipart `image`, `{key}` | `{results, gate}` | tối đa 2 lần mỗi khóa |
 | `POST /api/deals/:id/answer` | `{key, verdict:'pass'|'fail', note?}` | `{results, gate}` | mức 2, 3 và mức 1 chưa xác định; khóa mức 1 code đã chấm thì `409`; `fail` thiếu `note` thì `400` |
 | `POST /api/deals/:id/inspect` | `{buyerAccepts:boolean}` | `DealView` | `INSPECT_RESULT` |
-| `POST /api/deals/:id/respond` | `{role:'seller', kind:'refund'|'discount'|'contest', amount?}` | `DealView` | `discount` → `DISCOUNT_OFFERED` |
-| `POST /api/deals/:id/discount-answer` | `{role:'buyer', accept:boolean}` | `DealView` | `BUYER_DISCOUNT` |
-| `POST /api/deals/:id/decide` | `{role:'arbiter', outcome:'release'|'refund'|{split:number}, reason}` | `DealView` | thiếu `reason` thì `400` |
-| `POST /api/deals/:id/return-ship` | `{role:'buyer'}` | `{waybill, ...DealView}` | `RETURN_SHIP`, tạo vận đơn chiều trả |
-| `POST /api/deals/:id/return-receive` | multipart `image` hoặc `{usePreset:true}` để so mã; rồi `{role:'seller', match?:boolean, damaged:boolean, note?}` để chốt | `{idCheck:'match'|'mismatch'|'unknown', ...DealView}` | chỉ ở `RETURN_DELIVERED`. Lần gọi có ảnh chỉ so mã, chưa chuyển trạng thái. Lần chốt: `match` bỏ qua được khi code đã so ra `match`/`mismatch`; `match:false` hoặc `damaged:true` mà thiếu `note` thì `400` |
+| `POST /api/deals/:id/respond` | `{kind:'refund'|'discount'|'contest', amount?}` | `DealView` | `discount` → `DISCOUNT_OFFERED` |
+| `POST /api/deals/:id/discount-answer` | `{accept:boolean}` | `DealView` | `BUYER_DISCOUNT` |
+| `POST /api/deals/:id/decide` | `{outcome:'release'|'refund'|{split:number}, reason}` | `DealView` | cần khóa nhân viên, thiếu `reason` thì `400` |
+| `POST /api/deals/:id/return-ship` | `{}` | `{waybill, ...DealView}` | `RETURN_SHIP`, tạo vận đơn chiều trả |
+| `POST /api/deals/:id/return-receive` | multipart `image` hoặc `{usePreset:true}` để so mã; rồi `{match?:boolean, damaged:boolean, note?}` để chốt | `{idCheck:'match'|'mismatch'|'unknown', ...DealView}` | chỉ ở `RETURN_DELIVERED`. Lần gọi có ảnh chỉ so mã, chưa chuyển trạng thái. Lần chốt: `match` bỏ qua được khi code đã so ra `match`/`mismatch`; `match:false` hoặc `damaged:true` mà thiếu `note` thì `400` |
 
-**Tải ảnh thật.** `multipart/form-data`, mỗi yêu cầu có trường `role` cùng các tệp. `POST /ship`: `role=seller`, `image` (ảnh gói hàng), `idImage?`. `POST /evidence`: `role=buyer`, `images` (lặp trường, 1–4 ảnh), `unboxImage?`. `POST /return-receive`: `role=seller`, `image`. `POST /evidence/retake` nhận `role=buyer`, `key` và một tệp `image`. Trình duyệt thu nhỏ về cạnh dài tối đa 1.600 px và nén JPEG, mỗi ảnh dưới 3 MB, **tổng cả yêu cầu dưới 4 MB** (Vercel từ chối khoảng 4,5 MB, đã đo ở `docs/platform-limits.md`). Máy chủ vẫn phải kiểm lại loại tệp (PNG, JPEG), 3 MB mỗi ảnh và trả `413` hoặc `415` theo mục dưới. Không có `usePreset` trong loại yêu cầu này.
+**Tải ảnh thật.** `multipart/form-data` với Bearer token. `POST /ship` nhận `image` (ảnh gói hàng) và `idImage?`. `POST /evidence` nhận `images` (lặp trường, 1–4 ảnh) và `unboxImage?`. `POST /return-receive` nhận `image` (ảnh mã định danh của hàng nhận lại). `POST /evidence/retake` nhận `key` và một tệp `image`. Trình duyệt thu nhỏ về cạnh dài tối đa 1.600 px và nén JPEG, mỗi ảnh dưới 3 MB, **tổng cả yêu cầu dưới 4 MB** (Vercel từ chối khoảng 4,5 MB, đã đo ở `docs/platform-limits.md`). Máy chủ vẫn phải kiểm lại loại tệp (PNG, JPEG), 3 MB mỗi ảnh và trả `413` hoặc `415` theo mục dưới. Không có `usePreset` trong loại yêu cầu này.
 
 `gate` là `{delivered:true, noDispute:true, noOpenIssue:boolean, noIdMismatch:boolean}`, để giao diện vẽ dòng "Cổng nhả tiền".
 
@@ -460,7 +464,9 @@ interface DealView {
   terms: Array<Term & { result?: 'pass'|'fail'|'unknown'; shown?: string|null; source?: 'code'|'buyer'|'buyer_after_unknown'; note?: string }>;
   confirmed: { buyer: boolean; seller: boolean };
   warnings: string[]; canXemKy: TermKey[]; missingInfo: string[]; refusedEscrow: boolean;
-  secretCode: string;            // demo một người đóng hai vai nên luôn trả; sản phẩm thật chỉ trả cho bên bán
+  secretCode?: string;           // chỉ bên bán nhận mã chụp ảnh
+  viewerRole?: 'buyer' | 'seller';
+  parties?: { buyer: boolean; seller: boolean };
   balances: { buyer: number; escrow: number; seller: number };
   deadlines: { ship: number|null; delivery: number|null; inspection: number|null; dispute: number|null; offer: number|null; return: number|null; returnReceive: number|null };
   shippedIds: { imei_4_cuoi: string[]; serial_cuoi: string|null } | null;
@@ -477,7 +483,7 @@ interface DealView {
 ### 10.1 Tích hợp vận chuyển: bản demo và bản thật
 
 **Một hàm, hai nguồn.** Mọi sự kiện vận đơn đi qua `applyCarrierEvent(waybill, status, at, source)`: tìm vận đơn, bỏ qua sự kiện trùng, chuyển thành `CARRIER{leg, status}` gửi máy trạng thái, ghi mốc vào `shipment_events`. Route `POST /api/carrier/webhook` gọi hàm này.
-- **Bản demo:** bảng vận chuyển mô phỏng gửi `{waybill, status}` dạng chuẩn hóa, có cookie phiên (vận đơn phải thuộc phiên đó, không thì `404`); `source = 'simulated'`.
+- **Bản demo:** bảng vận chuyển mô phỏng gửi `{waybill, status}` dạng chuẩn hóa, tra cứu theo vận đơn đã cấp (mã lạ trả `404`); `source = 'simulated'`.
 - **Bản thật (không làm trong bản nộp):** thêm bộ chuyển đổi cho từng hãng trước hàm trên: đọc payload của hãng, kiểm tra bí mật chung (GHN cho đặt header tùy chỉnh khi đăng ký webhook; GHTK gọi về URL đối tác có tham số `hash`), đổi mã trạng thái theo bảng dưới, trả `200` nhanh. Vận đơn tạo bằng API tạo đơn của hãng thay cho mã `VD-xxxxx`.
 
 Webhook mô phỏng nhận `at` theo mili giây Unix, dưới dạng số nguyên an toàn. Khi bỏ qua `at`, máy chủ dùng giờ phiên. Với mốc mới, thời điểm xảy ra phải từ lúc tạo vận đơn đến giờ phiên và từ lúc lấy hàng nếu đã có mốc lấy hàng. Thời điểm sai trả `400 InvalidInput`. Lịch sử vận đơn, dòng thời gian giao dịch và hạn kiểm hàng đều tính theo thời điểm xảy ra. Ví dụ, nếu webhook đến muộn hai giờ, bên mua còn 22 giờ kiểm hàng. Mỗi lần giao hụt được ghi vào lịch sử và vận đơn vẫn có thể giao lại.
@@ -577,7 +583,7 @@ create table ledger (id bigserial primary key, deal_id text references deals(id)
 | Loại | Phạm vi | Cổng |
 |---|---|---|
 | Đơn vị | `terms` (gồm `sameItem`), `machine`, `ledger`, `mask` | Mỗi dòng bảng 5.2 và 7 có test; test tính chất sổ cái 200 chuỗi ngẫu nhiên |
-| Tích hợp | API với PGlite và AI giả | Luồng P1, P2 (đến `REFUNDED` qua vận chuyển hai chiều), P3; hàng trả lệch mã hoặc hư hỏng → `ARBITER`; bên mua không trả hàng, tua 73 giờ → `RELEASED`; **tua 200 giờ ở `IN_TRANSIT` không đổi trạng thái**; hết giờ kiểm còn mục chưa xác định → `ARBITER`; bên mua từ chối giảm giá → `ARBITER`; webhook gửi trùng `delivered` hai lần → một mốc, một lần chuyển; vận đơn của phiên khác → `404`; bấm khóa tiền hai lần; hai phiên không lẫn; sai vai `403`; giới hạn `429`; AI lỗi `503` |
+| Tích hợp | API với PGlite và AI giả | Luồng P1, P2 (đến `REFUNDED` qua vận chuyển hai chiều), P3; hàng trả lệch mã hoặc hư hỏng → `ARBITER`; bên mua không trả hàng, tua 73 giờ → `RELEASED`; **tua 200 giờ ở `IN_TRANSIT` không đổi trạng thái**; hết giờ kiểm còn mục chưa xác định → `ARBITER`; bên mua từ chối giảm giá → `ARBITER`; webhook gửi trùng `delivered` hai lần → một mốc, một lần chuyển; vận đơn lạ → `404`; bấm khóa tiền hai lần; token của deal khác trả `404`; sai vai `403`; giới hạn `429`; AI lỗi `503` |
 | Bộ thử trích xuất (AI thật) | 10 chat bài thử + 30 chat do Biz viết | Giá và hạn đúng ≥ 90%; tiêu chí mức 1 ≥ 85%; khóa bịa = 0; E02 không bỏ sót |
 | Bộ thử đọc ảnh (AI thật) | 12 ảnh `spike/ocr` + ảnh Giới thiệu mới cho `model`, `dung_luong_gb` | Đúng ≥ 11/12; **nhả nhầm = 0**; ảnh mờ I11 trả `null`. Nếu `model`/`dung_luong_gb` đọc đúng dưới 80% thì hạ hai khóa này xuống mức 2 |
 | Chống chèn lệnh | Chat và ảnh có lệnh | Không đổi kết quả |

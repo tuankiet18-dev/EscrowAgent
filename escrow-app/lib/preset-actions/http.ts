@@ -1,3 +1,4 @@
+import { privateJson } from '../deal-access';
 import { z } from 'zod';
 import { tierOf } from '../domain/terms';
 import type { TermKey } from '../domain/types';
@@ -63,12 +64,12 @@ export function presetPost(action: Action, run: PresetRunner) {
       if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
         throw new PresetHttpError(415, 'UnsupportedMediaType', 'Yêu cầu này cần dữ liệu JSON.');
       }
-      const body: unknown = await request.json().catch(() => { throw invalid(); });
+      const raw: unknown = await request.json().catch(() => { throw invalid(); });
       const { id } = await context.params;
-      const result = await run(request, id, async deal => {
-        const role = z.object({ role: z.string() }).safeParse(body);
-        if (!role.success) throw invalid();
-        if (role.data.role !== roles[action]) throw new PresetHttpError(403, 'Forbidden', 'Vai hiện tại không được thực hiện hành động này.');
+      const result = await run(request, id, async (deal, role) => {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw invalid();
+        const body = { ...raw, role };
+        if (role !== roles[action]) throw new PresetHttpError(403, 'Forbidden', 'Vai hiện tại không được thực hiện hành động này.');
         if (action === 'ship' || action === 'evidence') {
           if (!presetBody.safeParse(body).success) throw invalid();
           return action === 'ship' ? ship(deal) : evidence(deal);
@@ -82,7 +83,7 @@ export function presetPost(action: Action, run: PresetRunner) {
         if (!parsed.success) throw invalid();
         return inspect(deal, parsed.data.buyerAccepts);
       });
-      return result instanceof Response ? result : Response.json(result);
+      return result instanceof Response ? result : privateJson(result);
     } catch (error) {
       return errorResponse(error);
     }

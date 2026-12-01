@@ -1,12 +1,12 @@
 import { readEvidence } from '../ai/read-evidence';
-import { requireLiveAi, reserveAiCalls } from '../ai/quota';
+import { requireLiveAi, requestQuota } from '../ai/quota';
 import { MAX_RETAKES } from '../config';
 import { openDb } from '../db';
 import { tierOf } from '../domain/terms';
 import { DomainError } from '../domain/types';
 import { errorResponse, HttpError, invalid } from '../http';
 import { withDeal } from '../service';
-import { ownedSession } from '../session';
+import { readAccess, partyView, privateJson } from '../deal-access';
 import type { LockedPresetDeal } from './contract';
 import { inspection, recordEvidence, retakeKind, sameEvidenceBatch, savedEvidence, type EvidencePhoto } from './evidence';
 import { mediaType, readUpload, type UploadAction, type UploadedPhoto } from './multipart';
@@ -53,7 +53,6 @@ async function planRetake(deal: LockedPresetDeal, upload: Upload): Promise<Uploa
 async function planUpload(deal: LockedPresetDeal, action: UploadAction, upload: Upload): Promise<UploadPlan> {
   const target = targets[action];
   const shippingReplay = action === 'ship' && deal.state === 'SHIPPED';
-  if (upload.role !== target.role) throw new DomainError('Forbidden');
   if (deal.state !== target.state && !shippingReplay) throw new DomainError('IllegalTransition');
   if (action === 'retake') return planRetake(deal, upload);
   const existing = await savedEvidence(deal, target.stage);
@@ -101,28 +100,32 @@ export function photoPost(action: UploadAction, jsonPost?: Handler): Handler {
   return async (request, context) => {
     const type = mediaType(request);
     if (type === 'application/json' && jsonPost) return jsonPost(request, context);
+    let quota: ReturnType<typeof requestQuota> | undefined;
     try {
       if (type !== 'multipart/form-data') {
         throw new HttpError(415, 'UnsupportedMediaType', 'Yêu cầu này cần tải ảnh dạng multipart/form-data.');
       }
       const db = openDb();
-      const sessionId = ownedSession(request);
       const { id } = await context.params;
+      const access = await readAccess(db, request, id);
+      if (access.role !== targets[action].role) throw new DomainError('Forbidden');
       const upload = await readUpload(request, action);
       const scope = upload.key ? retakeKind(upload.key) : action;
-      const prepared = await withDeal(db, sessionId, id, async deal => {
+      const prepared = await withDeal(db, access, id, async deal => {
         const plan = await planUpload(deal, action, upload);
-        if ('cached' in plan) return plan;
+        if ('cached' in plan) return { cached:await partyView(deal.tx, id, access.role, plan.cached) };
         requireLiveAi();
         const token = await claimUpload(deal, scope, upload.photos[0].imageSha256);
         return { token };
       });
-      if ('cached' in prepared) return Response.json(prepared.cached);
+      if ('cached' in prepared) return privateJson(prepared.cached);
       try {
         const unique = uniqueImages(upload.photos);
-        await reserveAiCalls(db, request, sessionId, unique.size);
+        const visitor = requestQuota(db, request);
+        quota = visitor;
+        await visitor.reserve(unique.size);
         if (action === 'evidence') {
-          await withDeal(db, sessionId, id, async deal => {
+          await withDeal(db, access, id, async deal => {
             if (deal.state !== 'INSPECTION') throw new DomainError('IllegalTransition');
             const lease = await uploadLease(deal, scope);
             if (!lease?.active || lease.token !== prepared.token) throw uploadBusy();
@@ -130,21 +133,22 @@ export function photoPost(action: UploadAction, jsonPost?: Handler): Handler {
             await deal.holdInspectionOpen();
           });
         }
-        const reads = await readBatch(upload.photos, unique, () => reserveAiCalls(db, request, sessionId, 1));
-        const result = await withDeal(db, sessionId, id, async deal => {
+        const reads = await readBatch(upload.photos, unique, () => visitor.reserve());
+        const result = await withDeal(db, access, id, async deal => {
           await finishUpload(deal, prepared.token);
           const plan = await planUpload(deal, action, upload);
-          if ('cached' in plan) return plan.cached;
+          if ('cached' in plan) return partyView(deal.tx, id, access.role, plan.cached);
           const view = await storeReads(deal, action, reads, plan.attempt);
           if (action === 'evidence' && await deal.settleDue()) {
-            return deal.view();
+            return partyView(deal.tx, id, access.role, await deal.view());
           }
-          return view;
+          return partyView(deal.tx, id, access.role, view);
         });
-        return Response.json(result);
+        return visitor.respond(privateJson(result));
       } catch (error) {
         if (action === 'evidence') {
-          await withDeal(db, sessionId, id, async deal => {
+          // This worker owns the lease even if its party credential was revoked during OCR.
+          await withDeal(db, access.sessionId, id, async deal => {
             await finishUpload(deal, prepared.token);
             await deal.settleDue();
           }).catch(() => undefined);
@@ -154,7 +158,8 @@ export function photoPost(action: UploadAction, jsonPost?: Handler): Handler {
         throw error;
       }
     } catch (error) {
-      return errorResponse(error);
+      const response = errorResponse(error);
+      return quota ? quota.respond(response) : response;
     }
   };
 }

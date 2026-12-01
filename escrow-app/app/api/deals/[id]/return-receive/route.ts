@@ -9,7 +9,7 @@ import { returnIdentity } from '../../../../../lib/preset-actions/return-identit
 import { hasLiveUpload, uploadBusy } from '../../../../../lib/preset-actions/upload-lease';
 
 export const maxDuration = 60;
-export const POST = photoPost('return', dealPost(Bodies.returnReceive, async (deal, body) => {
+export const POST = photoPost('return', dealPost(Bodies.returnReceive, 'seller', async (deal, body, actor) => {
   if (deal.state !== 'RETURN_DELIVERED') throw new DomainError('IllegalTransition');
 
   if (body.usePreset) {
@@ -27,5 +27,5 @@ export const POST = photoPost('return', dealPost(Bodies.returnReceive, async (de
   if (identity === undefined) throw new DomainError('IllegalTransition');
   const match = identity === 'unknown' ? body.match : identity === 'match';
   if (match === undefined) throw invalid();
-  await deal.act({type:'RETURN_RECEIVED', actor:body.role, match, damaged:body.damaged, note:body.note?.trim()});
+  await deal.act({type:'RETURN_RECEIVED', actor:actor, match, damaged:body.damaged, note:body.note?.trim()});
 }));

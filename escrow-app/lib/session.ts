@@ -6,11 +6,6 @@ import { HttpError, notFound } from './http';
 export function sessionCookieId(request: Request): string | null {
   return request.headers.get('cookie')?.match(/(?:^|;\s*)sid=([a-f0-9-]{36})(?=;|$)/)?.[1] ?? null;
 }
-export function ownedSession(request: Request): string {
-  const id = sessionCookieId(request);
-  if (!id) throw notFound();
-  return id;
-}
 export function sessionResponse(value: unknown, sid: string, status = 200) {
   return attachSession(Response.json(value, { status }), sid);
 }
@@ -52,6 +47,7 @@ export async function startSession(db: Db, existing: string | null, reset = fals
         return { sessionId: existing, clockNow: Date.now() + Number(row.clock_offset_ms), started: row.started };
       }
     }
+    if (reset) throw notFound();
     const sessionId = randomUUID();
     const { rows: [row] } = await tx.query<SessionRow>('INSERT INTO sessions (id) VALUES ($1) RETURNING ' + sessionFields, [sessionId]);
     return { sessionId, clockNow: Date.now(), started: row.started };

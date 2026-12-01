@@ -11,7 +11,9 @@ import type { LockedPresetDeal, PresetRunner } from './preset-actions/contract';
 import { inspection } from './preset-actions/evidence';
 import { finishUpload, uploadLease } from './preset-actions/upload-lease';
 import { presets } from './presets';
-import { ownedSession, sessionOffset } from './session';
+import { sessionOffset } from './session';
+import { readAccess, verifyAccess, issueAccess, partyView, type PartyAccess } from './deal-access';
+import type { Party } from './domain/types';
 import { buildView, domainContext, type DealRow } from './view';
 
 interface DealPatch {
@@ -153,11 +155,13 @@ async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, of
   return new DealTransaction(tx, rows[0], Date.now() + offset, rows[0].observed_state);
 }
 
-export async function withDeal<T>(db: Db, sessionId: string, id: string,
+export async function withDeal<T>(db: Db, scope: string | PartyAccess, id: string,
     work: (deal: DealTransaction) => Promise<T>, pickup?: ReturnPickup) {
+  const sessionId = typeof scope === 'string' ? scope : scope.sessionId;
   const result = await db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId);
     const deal = await lockDeal(tx, sessionId, id, offset);
+    if (typeof scope !== 'string') await verifyAccess(tx, id, scope);
     if (!(await deal.settleDue(pickup))) return { value: await work(deal) };
     // Preserve already-due settlement if the requested action is no longer legal.
     await tx.query('SAVEPOINT requested_action');
@@ -180,14 +184,32 @@ export function act(db: Db, sessionId: string, id: string, event: DealEvent, pat
   });
 }
 
-export const withLockedPresetDeal: PresetRunner = (request, id, work) =>
-  withDeal(openDb(), ownedSession(request), id, work);
+export const withLockedPresetDeal: PresetRunner = async (request, id, work) => {
+  const db = openDb();
+  const access = await readAccess(db, request, id);
+  return withDeal(db, access, id, async deal =>
+    partyView(deal.tx, id, access.role, await work(deal, access.role)));
+};
 
 export function createPresetDeal(db: Db, sessionId: string, presetId: PresetId = 'p1') {
   return createDeal(db, sessionId, { preset: presetId });
 }
 
-export function createDeal(db: Db, sessionId: string, input: {preset: PresetId} | {extract: ExtractResult; maskedChat: string}, expectedStart?: string) {
+type DealInput = {preset: PresetId} | {extract: ExtractResult; maskedChat: string};
+
+export function createDeal(db: Db, sessionId: string, input: DealInput, expectedStart?: string) {
+  return insertDeal(db, sessionId, input, expectedStart, undefined, view => Promise.resolve(view));
+}
+
+export function createPartyDeal(db: Db, sessionId: string, input: DealInput, role: Party, expectedStart?: string) {
+  return insertDeal(db, sessionId, input, expectedStart, role, async (view, tx) => {
+    const accessLinks = await issueAccess(tx, view.dealId, role);
+    return { ...await partyView(tx, view.dealId, role, view), accessLinks };
+  });
+}
+
+function insertDeal<T>(db: Db, sessionId: string, input: DealInput, expectedStart: string | undefined,
+    creator: Party | undefined, finish: (view: Awaited<ReturnType<typeof buildView>>, tx: LedgerTransaction) => Promise<T>) {
   return db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId, false, expectedStart);
     const now = Date.now() + offset;
@@ -201,8 +223,9 @@ export function createDeal(db: Db, sessionId: string, input: {preset: PresetId} 
       [id, sessionId, presetId, JSON.stringify(extract), JSON.stringify(extract.tieu_chi), extract.gia_vnd, extract.coc_vnd,
         extract.han_ban_giao === null ? null : Date.parse(extract.han_ban_giao), code]);
     await createWallets(tx, sessionId, id);
-    await tx.query("INSERT INTO events(deal_id,at,actor,type) VALUES ($1,$2,'system','DEAL_CREATED')", [id, now]);
-    return buildView(tx, rows[0], now);
+    await tx.query("INSERT INTO events(deal_id,at,actor,type,payload) VALUES ($1,$2,'system','DEAL_CREATED',$3)",
+      [id, now, creator ? JSON.stringify({creatorRole:creator}) : null]);
+    return finish(await buildView(tx, rows[0], now), tx);
   });
 }
 

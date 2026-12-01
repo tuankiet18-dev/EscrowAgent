@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { extractTerms } from '../../../lib/ai/extract';
 import { maskPii } from '../../../lib/ai/mask';
 import { requireLiveAi, reserveAiCalls } from '../../../lib/ai/quota';
@@ -5,15 +6,17 @@ import { Bodies } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { openDb } from '../../../lib/db';
 import { HttpError, errorResponse, invalid, readBody } from '../../../lib/http';
-import { createDeal, createPresetDeal } from '../../../lib/service';
+import { createPartyDeal } from '../../../lib/service';
 import { attachSession, sessionCookieId, sessionResponse, startSession } from '../../../lib/session';
+
+const createBody = Bodies.createDeal.extend({role:z.enum(['buyer','seller']).default('buyer')});
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   let activeSession: string | undefined;
   try {
-    const { chat, chatDate, preset } = await readBody(request, Bodies.createDeal);
+    const { chat, chatDate, preset, role } = await readBody(request, createBody);
     if (chat.length > CHAT_MAX_CHARS) {
       throw new HttpError(400, 'ChatTooLong', `Đoạn chat dài quá ${CHAT_MAX_CHARS.toLocaleString('vi-VN')} ký tự. Hãy giữ lại phần trao đổi về hàng và giá.`);
     }
@@ -26,14 +29,14 @@ export async function POST(request: Request) {
     const db = openDb();
     const { sessionId, clockNow, started } = await startSession(db, sessionCookieId(request));
     activeSession = sessionId;
-    if (preset) return sessionResponse(await createPresetDeal(db, sessionId, preset), sessionId, 201);
+    if (preset) return sessionResponse(await createPartyDeal(db, sessionId, {preset}, role, started), sessionId, 201);
     const date = chatDate || new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(clockNow);
     await reserveAiCalls(db, request, sessionId, 2);
     const maskedChat = maskPii(chat);
     const extract = await extractTerms(chat, date, () => reserveAiCalls(db, request, sessionId, 1));
-    return sessionResponse(await createDeal(db, sessionId, {extract, maskedChat}, started), sessionId, 201);
+    return sessionResponse(await createPartyDeal(db, sessionId, {extract, maskedChat}, role, started), sessionId, 201);
   } catch (error) {
     const response = errorResponse(error);
     return activeSession ? attachSession(response, activeSession) : response;
