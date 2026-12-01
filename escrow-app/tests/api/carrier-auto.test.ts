@@ -73,3 +73,14 @@ it('đã có mốc bằng tay qua webhook thì auto dừng, người vận hành
   await sleep(1200);
   expect((await read()).state).toBe('IN_TRANSIT');
 });
+
+it('chế độ bấm tay (app_flags): bật thì không tự gửi mốc, tắt thì chạy lại', async () => {
+  vi.stubEnv('CARRIER_AUTO_MS', '5');
+  await db.query("INSERT INTO app_flags(key,value) VALUES ('carrier_manual','1') ON CONFLICT (key) DO UPDATE SET value='1'");
+  const held = await shipped();
+  await sleep(150);
+  expect((await held.read()).state).toBe('SHIPPED');
+  await db.query("UPDATE app_flags SET value='0' WHERE key='carrier_manual'");
+  await sleep(150);
+  expect((await held.read()).state).toBe('INSPECTION');
+});

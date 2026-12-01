@@ -128,6 +128,9 @@ export class DealTransaction implements LockedPresetDeal {
   async advanceSimulatedCarrier() {
     const gap = Number(process.env.CARRIER_AUTO_MS ?? 0);
     if (!Number.isFinite(gap) || gap <= 0) return false;
+    // Nhân viên hoặc đơn vị vận chuyển bật "chế độ bấm tay" để dựng sự cố: máy chủ không tự gửi mốc nữa.
+    const { rows: [flag] } = await this.tx.query<{ value: string }>("SELECT value FROM app_flags WHERE key='carrier_manual'");
+    if (flag?.value === '1') return false;
     const next = { created: 'picked', picked: 'delivering', delivering: 'delivered' } as const;
     let changed = false;
     let deliveredAt: number | null = null;

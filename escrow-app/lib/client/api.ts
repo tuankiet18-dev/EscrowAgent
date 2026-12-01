@@ -78,7 +78,9 @@ export interface Api {
   logout(): Promise<void>;
   myDeals(): Promise<MyDeal[]>;
   /** Hàng đợi vận hành cho tài khoản nhân viên và đơn vị vận chuyển (mô phỏng). */
-  staffQueue(): Promise<{ role: 'staff' | 'carrier'; deals: QueueDeal[] }>;
+  staffQueue(): Promise<{ role: 'staff' | 'carrier'; manualMode: boolean; deals: QueueDeal[] }>;
+  /** Bật hoặc tắt chế độ bấm tay: máy chủ ngừng tự gửi mốc vận chuyển cho mọi vận đơn (để dựng sự cố). */
+  carrierManualMode(manual: boolean): Promise<void>;
   /** Đơn vị vận chuyển (mô phỏng) gửi trạng thái qua cổng webhook công khai. */
   carrierSend(b: Body<'carrierWebhook'>): Promise<void>;
 }
@@ -112,6 +114,7 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     logout: async () => {},
     myDeals: async () => [],
     staffQueue: () => Promise.reject(NO_ACCOUNTS),
+    carrierManualMode: async () => {},
     carrierSend: async b => { await later(() => mock.carrierWebhook(b)); },
     join: id => as(mock, id, () => mock.joinAs(id)),
     rotateInvite: id => as(mock, id, () => {
@@ -220,7 +223,8 @@ export function createRealApi(): Api {
     login: async b => ((await request('POST', '/api/auth/login', b)) as { account: AccountInfo }).account,
     logout: async () => { await request('POST', '/api/auth/logout', {}); },
     myDeals: async () => ((await request('GET', '/api/my/deals')) as { deals: MyDeal[] }).deals ?? [],
-    staffQueue: async () => (await request('GET', '/api/staff/deals')) as { role: 'staff' | 'carrier'; deals: QueueDeal[] },
+    staffQueue: async () => (await request('GET', '/api/staff/deals')) as { role: 'staff' | 'carrier'; manualMode: boolean; deals: QueueDeal[] },
+    carrierManualMode: async manual => { await request('POST', '/api/carrier/mode', { manual }); },
     carrierSend: async b => { await request('POST', '/api/carrier/webhook', b); },
     createDealAs: async (b, role) => {
       if (!parties) return null;
