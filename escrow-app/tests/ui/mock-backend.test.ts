@@ -30,7 +30,7 @@ describe('MockBackend dùng máy trạng thái thật', () => {
     expect(v.gate).not.toBeNull();
 
     v = m.evidence(id, { role: 'buyer', usePreset: true });
-    // Mức 1 do code chấm; mức 2 (màu, khung) bên mua tự xác nhận
+    // Mức 1 do code chấm; mức 2 (màu, khung) người mua tự xác nhận
     expect(v.terms.find(t => t.key === 'pin_toi_thieu_pct')?.result).toBe('pass');
     expect(v.needsBuyer).toEqual(['mau', 'tinh_trang_khung']);
     expect(() => m.inspect(id, { role: 'buyer', buyerAccepts: false })).toThrow(ApiException);
@@ -52,7 +52,7 @@ describe('MockBackend dùng máy trạng thái thật', () => {
     v = m.evidence(id, { role: 'buyer', usePreset: true });
     expect(v.terms.find(t => t.key === 'pin_toi_thieu_pct')?.result).toBe('fail');
     expect(v.terms.find(t => t.key === 'imei_4_so_cuoi')?.result).toBe('fail');
-    // Bên bán ghi 8824 lúc gửi và bên mua nhận 8824: không phải tráo hàng, nhưng có tiêu chí không đạt.
+    // Người bán ghi 8824 lúc gửi và người mua nhận 8824: không phải tráo hàng, nhưng có tiêu chí không đạt.
     expect(v.warnings.join(' ')).not.toContain('không khớp');
     expect(v.gate).toMatchObject({ noOpenIssue: false, noIdMismatch: true });
   });
@@ -64,7 +64,7 @@ describe('MockBackend dùng máy trạng thái thật', () => {
     expect(m.getDeal(id).balances.escrow).toBe(15_000_000);
   });
 
-  it('P3: bên bán từ chối thì hủy, số dư không đổi, có banner cảnh báo', () => {
+  it('P3: người bán từ chối thì hủy, số dư không đổi, có banner cảnh báo', () => {
     const m = mk();
     const d = m.createDeal({ chat: '', preset: 'p3' });
     expect(d.refusedEscrow).toBe(true);
@@ -129,3 +129,63 @@ describe('đồng bộ với máy chủ thật', () => {
   });
 });
 
+
+describe('mỗi bên một link riêng (danh tính theo mã)', () => {
+  const make = () => {
+    const m = mk();
+    const r = m.createDealAs({ chat: '', preset: 'p1' }, 'buyer');
+    const id = r.view.dealId;
+    return { m, id, buyer: r.token, seller: r.inviteToken };
+  };
+
+  it('người tạo thấy vai của mình và mã mời; bên kia vào bằng mã mời thì mã mời biến mất', () => {
+    const { m, id, buyer, seller } = make();
+    let v = m.asViewer(buyer, () => m.getDeal(id));
+    expect(v.you).toBe('buyer');
+    expect(v.invite).toBe(seller);
+    expect(v.parties).toEqual({ buyer: true, seller: false });
+    const sv = m.asViewer(seller, () => m.getDeal(id));
+    expect(sv.you).toBe('seller');
+    expect(sv.invite).toBeUndefined();
+    v = m.asViewer(buyer, () => m.getDeal(id));
+    expect(v.parties).toEqual({ buyer: true, seller: true });
+    expect(v.invite).toBeUndefined();
+  });
+
+  it('vai lấy từ mã, không từ nội dung gửi: người bán không đặt tiền được, người mua không gửi hàng được', () => {
+    const { m, id, buyer, seller } = make();
+    m.asViewer(buyer, () => m.confirm(id, { role: 'buyer', termsVersion: 1 }));
+    m.asViewer(seller, () => m.confirm(id, { role: 'seller', termsVersion: 1 }));
+    expect(() => m.asViewer(seller, () => m.fund(id, { role: 'buyer' }))).toThrow(ApiException);
+    expect(m.asViewer(buyer, () => m.fund(id, { role: 'buyer' })).state).toBe('LOCKED');
+    expect(() => m.asViewer(buyer, () => m.ship(id, { role: 'seller', usePreset: true }))).toThrow(/không được thực hiện/);
+    expect(m.asViewer(seller, () => m.ship(id, { role: 'seller', usePreset: true })).state).toBe('SHIPPED');
+  });
+
+  it('người lạ hoặc mã của giao dịch khác không xem được giao dịch này', () => {
+    const { m, id } = make();
+    const other = m.createDealAs({ chat: '', preset: 'p2' }, 'seller');
+    expect(() => m.asViewer(other.token, () => m.getDeal(id))).toThrow(/Không tìm thấy/);
+    expect(() => m.asViewer('ma-gia-khong-ton-tai-123456', () => m.getDeal(id))).toThrow(ApiException);
+  });
+
+  it('createDeal cũ vẫn chạy không cần mã (chế độ một người xem cả hai bên) và không lộ danh tính', () => {
+    const v = mk().createDeal({ chat: '', preset: 'p1' });
+    expect(v.you).toBeUndefined();
+    expect(v.invite).toBeUndefined();
+  });
+
+  it('mã vận đơn của hai giao dịch khác nhau, bảng mô phỏng không cập nhật nhầm', () => {
+    const m = mk();
+    const ship = (r: ReturnType<typeof m.createDealAs>) => {
+      const id = r.view.dealId;
+      m.asViewer(r.token, () => m.confirm(id, { role: 'buyer', termsVersion: 1 }));
+      m.asViewer(r.inviteToken, () => m.confirm(id, { role: 'seller', termsVersion: 1 }));
+      m.asViewer(r.token, () => m.fund(id, { role: 'buyer' }));
+      return m.asViewer(r.inviteToken, () => m.ship(id, { role: 'seller', usePreset: true })).shipments[0].waybill;
+    };
+    const a = ship(m.createDealAs({ chat: '', preset: 'p1' }, 'buyer'));
+    const b = ship(m.createDealAs({ chat: '', preset: 'p1' }, 'buyer'));
+    expect(a).not.toBe(b);
+  });
+});

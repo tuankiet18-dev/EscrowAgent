@@ -1,39 +1,39 @@
-// Nội dung trang chủ. Tách riêng để bản 3D và bản tĩnh (giảm chuyển động, di động, không WebGL) dùng chung đúng một nội dung.
-import { Camera, FileCheck2, Lock, MessageSquareText, Scale, Users, type LucideIcon } from 'lucide-react';
+// Nội dung trang chủ, viết cho người mua bán đồ cũ, không dùng chữ kỹ thuật (docs/noi-dung-hien-thi.md).
+import { Camera, Lock, MessageSquareText, Scale, Users, type LucideIcon } from 'lucide-react';
 
 export interface Chapter { id: string; step: string; title: string; text: string; icon: LucideIcon }
 
-/** Năm chặng khớp thanh 5 bước của ứng dụng. Mốc `at` là phần trăm cuộn (0 đến 1) khi chặng bắt đầu. */
+/** Năm bước khớp thanh 5 bước trong ứng dụng. */
 export const CHAPTERS: Chapter[] = [
-  { id: 'chat', step: 'Dán chat', title: 'Dán đoạn chat, AI lập bảng cam kết.', icon: MessageSquareText,
-    text: 'Dán đoạn chat Zalo hoặc Facebook. AI đọc và viết ra bảng cam kết: tên hàng, giá, pin, mã định danh. AI chỉ đọc và viết, không quyết định.' },
-  { id: 'agree', step: 'Hai bên xác nhận', title: 'Hai bên cùng xem, cùng xác nhận.', icon: Users,
-    text: 'Bên bán nhận link riêng, xem đúng bảng cam kết và xác nhận. Ai sửa bảng thì bên kia phải xác nhận lại.' },
-  { id: 'lock', step: 'Khóa tiền', title: 'Tiền vào két, chưa sang tay ai.', icon: Lock,
-    text: 'Bên mua khóa tiền vào Ví Demo giữ hộ. Bên bán thấy tiền đã sẵn rồi mới gửi hàng. Tiền mô phỏng, không phải tiền thật.' },
-  { id: 'check', step: 'Giao và kiểm hàng', title: 'Ảnh kiểm hàng được AI đọc, code so với cam kết.', icon: Camera,
-    text: 'Bên mua chụp ảnh kiểm hàng. AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính, không chắc thì tiền vẫn được giữ.' },
-  { id: 'result', step: 'Kết quả', title: 'Đúng thì tiền sang bên bán. Sai thì hoàn về bên mua.', icon: Scale,
-    text: 'Đạt hết thì tiền được nhả cho bên bán. Không đạt thì mở tranh chấp, trả hàng rồi hoàn tiền. Hàng đang trên đường thì không có đồng hồ nào chạy.' },
+  { id: 'chat', step: 'Dán chat', title: 'DealMate tóm tắt: bán gì, giá bao nhiêu, hàng phải đúng ra sao.', icon: MessageSquareText,
+    text: 'Dán đoạn chat Zalo hoặc Facebook. DealMate đọc và viết thành bản thỏa thuận ngắn gọn cho cả hai bên.' },
+  { id: 'agree', step: 'Hai bên đồng ý', title: 'Người bán xem bản tóm tắt và đồng ý.', icon: Users,
+    text: 'Người bán nhận link riêng và xem đúng bản thỏa thuận. Nếu có ai sửa, bên kia phải đồng ý lại.' },
+  { id: 'lock', step: 'Đặt tiền giữ hộ', title: 'Người mua đặt tiền vào, người bán thấy tiền đã sẵn.', icon: Lock,
+    text: 'Tiền nằm ở DealMate, chưa sang tay ai. Người bán yên tâm gửi hàng vì biết tiền đã có.' },
+  { id: 'check', step: 'Nhận và kiểm hàng', title: 'Nhận hàng, chụp ảnh kiểm trong 24 giờ.', icon: Camera,
+    text: 'DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ.' },
+  { id: 'result', step: 'Hoàn tất', title: 'Đúng hàng: tiền sang người bán. Sai hàng: tiền về người mua.', icon: Scale,
+    text: 'Nếu hàng không đúng, bạn báo ngay, trả hàng rồi được hoàn tiền. Hàng đang trên đường thì không có đồng hồ nào chạy.' },
 ];
 
-export const FEATURES: { title: string; text: string; icon: LucideIcon }[] = [
-  { title: 'AI chỉ đọc và viết', text: 'AI đọc chat, đọc ảnh, tóm tắt tranh chấp. AI không bao giờ kết luận đạt hay không đạt.', icon: MessageSquareText },
-  { title: 'Code so sánh, chuyển tiền', text: 'Mọi so sánh với cam kết, đổi trạng thái và chuyển tiền do code làm, ghi vào sổ cái chỉ thêm, không sửa.', icon: FileCheck2 },
-  { title: 'Ví Demo, tiền mô phỏng', text: 'Ví Demo không nối ví hay ngân hàng thật. Vận chuyển cũng mô phỏng qua một cửa webhook, cùng cửa mà GHN hay GHTK sẽ gọi ở bản thật.', icon: Lock },
+export const FEATURES: { title: string; text: string }[] = [
+  { title: 'AI giúp đọc, không tự quyết', text: 'AI đọc chat và ảnh giúp bạn đỡ phải gõ. Hàng đúng hay sai luôn được so với thỏa thuận bằng quy tắc rõ ràng, không phải do AI phán.' },
+  { title: 'Không chắc thì giữ tiền', text: 'Khi chưa rõ ràng, tiền vẫn nằm yên và DealMate sẽ xem xét. Tiền không tự chuyển cho ai khi còn nghi vấn.' },
+  { title: 'Bản dùng thử, tiền mô phỏng', text: 'Ví trong ứng dụng là ví mô phỏng, chưa nối ngân hàng hay ví điện tử thật. Vận chuyển cũng mô phỏng.' },
 ];
 
 export const FAQ: { q: string; a: string }[] = [
-  { q: 'Tiền trong DealMate có phải tiền thật không?', a: 'Không. Đây là Ví Demo với tiền mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán, nên hướng đi thật là tích hợp vào một ví đã có giấy phép.' },
-  { q: 'Thông tin vận chuyển lấy từ đâu?', a: 'Bản này mô phỏng. Trạng thái vận đơn chỉ vào qua một cửa duy nhất là webhook, nên khi nối đơn vị vận chuyển thật không phải đổi luồng. Chưa tích hợp GHN, GHTK thật.' },
-  { q: 'AI đọc sai thì sao?', a: 'AI không quyết định gì. Khi không chắc, tiền được giữ và chuyển cho người xử lý xem. Mục nào bên mua cần tự nhìn thì có nút Đạt, Không đạt kèm lý do bắt buộc.' },
-  { q: 'Ảnh của tôi có được lưu không?', a: 'Hệ thống không lưu ảnh gốc, chỉ lưu giá trị đọc được và mã băm. Nội dung chat và ảnh không ghi vào log. Số điện thoại, số tài khoản, CCCD, email được che trước khi gửi cho mô hình.' },
-  { q: 'Ảnh có thể bị làm giả không?', a: 'Có thể. Mã xác thực 4 số và mã định danh (IMEI, serial) chỉ làm việc giả khó hơn, không loại bỏ hoàn toàn. Hàng không có mã định danh được bảo vệ yếu hơn.' },
+  { q: 'Tiền trong DealMate có thật không?', a: 'Chưa. Đây là bản dùng thử, ví và tiền đều mô phỏng. Muốn giữ tiền thật cần giấy phép và kết nối với ví hoặc ngân hàng đã được cấp phép.' },
+  { q: 'Thông tin giao hàng lấy từ đâu?', a: 'Bản dùng thử mô phỏng bước vận chuyển. Khi nối đơn vị vận chuyển thật, trạng thái sẽ tự cập nhật, không cần ai bấm tay.' },
+  { q: 'Nếu máy đọc ảnh sai thì sao?', a: 'Không sao. Máy không quyết định gì. Khi chưa chắc, tiền vẫn được giữ và DealMate xem xét. Mục nào cần bạn tự nhìn thì bạn bấm Đạt hoặc Không đạt, kèm lý do.' },
+  { q: 'Ảnh của tôi có bị lưu không?', a: 'Không lưu ảnh gốc, chỉ giữ thông tin đọc được. Số điện thoại, số tài khoản, CCCD, email được che trước khi gửi cho AI.' },
+  { q: 'Ảnh có thể bị làm giả không?', a: 'Có thể. Mã đối chiếu và mã máy (IMEI, số serial) giúp việc giả khó hơn nhưng không loại bỏ hoàn toàn. Hàng không có mã máy thì được bảo vệ yếu hơn.' },
 ];
 
 /**
- * Ảnh siêu thực cho sân khấu hero (docs/hero-images-prompts.md). Khi Kiệt bỏ ảnh vào public/images và đã chuyển
- * sang WebP, đổi `ready` thành true. Chưa có ảnh thì sân khấu dùng két vẽ bằng CSS và các thẻ HTML.
+ * Ảnh siêu thực cho sân khấu hero (docs/hero-images-prompts.md), WebP trong public/images.
+ * Đặt `ready` thành false để dùng két vẽ bằng CSS khi chưa có ảnh.
  */
 export const HERO_IMAGES = {
   ready: true,

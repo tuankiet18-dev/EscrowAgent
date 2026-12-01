@@ -3,7 +3,7 @@
 
 export const APP_NAME = 'DealMate';
 export const APP_TAGLINE = 'Giao dịch an tâm, kết nối xứng tầm.';
-export const APP_SUBTITLE = 'Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.';
+export const APP_SUBTITLE = 'Tiền của bạn được giữ hộ, chỉ chuyển cho người bán khi bạn nhận đúng hàng.';
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;

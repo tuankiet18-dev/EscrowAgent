@@ -7,34 +7,39 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 import Landing from '../../app/components/landing/Landing';
 
-beforeEach(() => { sessionStorage.clear(); push.mockReset(); });
+beforeEach(() => { sessionStorage.clear(); localStorage.clear(); push.mockReset(); });
 afterEach(cleanup);
 
 describe('trang chủ cho người dùng', () => {
   it('có tiêu đề, nhãn Ví Demo, thanh tạo giao dịch, quy trình 5 bước và hỏi đáp', () => {
     render(<Landing />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Mua bán qua chat?');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Mua hàng qua chat');
     expect(screen.getAllByText(/VÍ DEMO/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /Lập hợp đồng ký quỹ/ }).length).toBeGreaterThan(0);
-    for (const step of ['Dán chat', 'Hai bên xác nhận', 'Khóa tiền', 'Giao và kiểm hàng', 'Kết quả']) {
+    expect(screen.getAllByRole('button', { name: /Tạo giao dịch an toàn/ }).length).toBeGreaterThan(0);
+    for (const step of ['Dán chat', 'Hai bên đồng ý', 'Đặt tiền giữ hộ', 'Nhận và kiểm hàng', 'Hoàn tất']) {
       expect(screen.getAllByText(step).length).toBeGreaterThan(0);
     }
-    expect(screen.getByText('Tiền trong DealMate có phải tiền thật không?')).toBeTruthy();
+    expect(screen.getByText('Tiền trong DealMate có thật không?')).toBeTruthy();
   });
 
   it('bấm lập hợp đồng khi chưa dán chat thì báo lỗi, không gọi API', () => {
     render(<Landing />);
-    fireEvent.click(screen.getAllByRole('button', { name: /Lập hợp đồng ký quỹ/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Tạo giao dịch an toàn/ })[0]);
     expect(screen.getAllByRole('alert')[0].textContent).toContain('dán đoạn chat');
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('chọn vai bên bán rồi thử nhanh: tạo giao dịch, nhớ vai, chuyển vào /app', async () => {
+  it('chọn vai người bán rồi xem thử: tạo giao dịch với đúng vai, lưu mã riêng, vào trang giao dịch', async () => {
     render(<Landing />);
-    fireEvent.click(screen.getAllByRole('radio', { name: 'Bên bán' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Giao đúng hàng' })[0]);
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/app'));
-    expect(sessionStorage.getItem('dealmate-deal-id')).toBeTruthy();
-    expect(sessionStorage.getItem('dealmate-role')).toBe('seller');
+    fireEvent.click(screen.getAllByRole('radio', { name: 'Người bán' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hàng đúng' })[0]);
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    const path = String(push.mock.calls[0][0]);
+    expect(path).toMatch(/^\/d\//);
+    const id = path.replace('/d/', '');
+    const ids = JSON.parse(localStorage.getItem('dealmate-identities-v1') ?? '{}');
+    expect(ids[id].role).toBe('seller');
+    expect(ids[id].token.length).toBeGreaterThan(16);
+    expect(ids[id].invite.length).toBeGreaterThan(16);
   });
 });

@@ -124,11 +124,11 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 - Thẻ **"Theo dõi vận đơn"** hiện cho cả ba vai: mã vận đơn, chặng (giao đi / trả về), các mốc trạng thái có giờ, nhãn `nguồn: mô phỏng`.
 - Vai vận chuyển bấm **"Đã lấy hàng"** → `IN_TRANSIT`; **"Đang giao"** (chỉ ghi mốc); **"Giao thành công"** → `INSPECTION`. Menu **"Sự cố"**: giao không thành công (chỉ ghi mốc), thất lạc, hư hỏng (→ `ARBITER`), hoàn về người gửi (→ `REFUNDED`).
 - Nút **"Giao nhanh"** bấm lần lượt đã lấy → đang giao → giao thành công (dùng khi quay video và khi giám khảo muốn đi nhanh).
-- Trong `IN_TRANSIT`, bên mua thấy "Hàng đang trên đường giao. Thời gian kiểm hàng 24 giờ chỉ bắt đầu khi hàng được giao thành công." Hai nút: **"Tôi đã nhận hàng"** (đường tắt) và, khi đã quá 3 ngày từ lúc lấy hàng, **"Chưa nhận được hàng"**.
+- Trong `IN_TRANSIT`, bên mua thấy "Hàng đang trên đường. Bạn có 24 giờ để kiểm hàng, tính từ lúc nhận." Hai nút: **"Tôi đã nhận hàng"** (đường tắt) và, khi đã quá 3 ngày từ lúc lấy hàng, **"Chưa nhận được hàng"**.
 
 **Chặng 2, bên mua nhận và kiểm:**
 - Đồng hồ kiểm hàng 24 giờ bắt đầu khi vận chuyển báo giao thành công hoặc bên mua bấm "Tôi đã nhận hàng" (đếm ngược hiện trên màn hình, kèm dòng "Giao thành công lúc 14:05 30/11 · nguồn: mô phỏng").
-- Dòng nhắc: "AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả."
+- Dòng nhắc: "Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ."
 - Tải 1–4 ảnh (gợi ý: màn hình Cài đặt → Pin, Cài đặt → Giới thiệu) và **1 ảnh mở hộp** (món hàng cạnh tờ giấy mã của bên bán). Kịch bản mẫu có nút "Dùng ảnh mẫu".
 - Không thấy mã trong ảnh mở hộp: cảnh báo "Không thấy mã xác thực trong ảnh mở hộp." Mã định danh đọc được khác `shippedIds`: cảnh báo "Mã định danh khác với lúc gửi hàng." Cả hai chỉ cảnh báo, ghi vào hồ sơ.
 - Bảng kết quả, mỗi tiêu chí một dòng:
@@ -179,28 +179,30 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 ### 4.2 Màn hình đầu
 
-Tiêu đề "Mua bán qua chat? Giữ tiền có điều kiện, kiểm tra hàng theo cam kết."; ô dán chat; "Hoặc thử nhanh:" với 3 nút kịch bản; nút "Lập hợp đồng ký quỹ"; chân trang "Ví Demo · dữ liệu mô phỏng · bạn đóng cả hai vai". Mockup: `docs/mockups/first-screen.html`, phương án A.
+Tiêu đề "Mua hàng qua chat, không lo mất tiền oan."; ô dán chat; "Hoặc thử nhanh:" với 3 nút kịch bản; nút "Lập hợp đồng ký quỹ"; chân trang "Ví Demo · dữ liệu mô phỏng · bạn đóng cả hai vai". Mockup: `docs/mockups/first-screen.html`, phương án A.
 
 ### 4.3 Văn bản cố định
+
+> Cập nhật 01/12: các câu hiển thị cho người dùng được viết lại theo docs/noi-dung-hien-thi.md ("giữ tiền hộ" thay cho "ký quỹ", "thỏa thuận" thay cho "cam kết", "Người mua/Người bán", "DealMate xem xét" thay cho "người xử lý"). Các câu do máy chủ sinh (cảnh báo, lỗi) chưa đổi, chờ Trí cập nhật cho khớp.
 
 Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **bước tiếp theo**. Câu "đã chuyển tiền", "đã hoàn tiền" chỉ hiện khi bút toán đã ghi.
 
 | Chỗ | Văn bản |
 |---|---|
-| Tiêu đề màn hình đầu | "Mua bán qua chat? Giữ tiền có điều kiện, kiểm tra hàng theo cam kết." |
+| Tiêu đề màn hình đầu | "Mua hàng qua chat, không lo mất tiền oan." |
 | Banner từ chối ký quỹ | "Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ." |
-| Ghi chú cọc | "Toàn bộ giá trị hàng được giữ hộ đến khi đủ điều kiện chuyển tiền. Bạn không cần chuyển cọc riêng. Khoản đã chuyển ngoài hệ thống không được bảo vệ." |
+| Ghi chú cọc | "Bạn đặt đủ giá hàng. Tiền nằm ở DealMate, người bán chưa nhận được. Đừng chuyển thêm tiền riêng cho người bán: khoản đó không được bảo vệ." |
 | Thiếu mã xác thực | "Chưa thấy mã xác thực trong ảnh. Hãy đặt mã cạnh sản phẩm và chụp lại." |
-| Dòng nhắc AI | "AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả." |
+| Dòng nhắc AI | "Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ." |
 | Chưa ghi mã định danh | "Chưa ghi nhận mã nhận diện sản phẩm (IMEI hoặc serial nếu có). Hãy bổ sung để đối chiếu khi giao và trả hàng." |
 | Mã định danh lệch khi kiểm | "Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp." |
 | Thiếu mã trong ảnh mở hộp | "Chưa thấy mã xác thực trong ảnh mở hộp." |
 | Nhãn bảng vận chuyển | "MÔ PHỎNG · Bảng này thay cho tín hiệu của đơn vị vận chuyển (như GHN, GHTK). Bản thật nhận tự động qua webhook." |
 | Chờ lấy hàng | "Bên bán đã tạo vận đơn VD-48213. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ." |
-| Đang vận chuyển | "Hàng đang trên đường giao. Thời gian kiểm hàng 24 giờ chỉ bắt đầu khi hàng được giao thành công." |
+| Đang vận chuyển | "Hàng đang trên đường. Bạn có 24 giờ để kiểm hàng, tính từ lúc nhận." |
 | Giao thành công | "Đơn vị vận chuyển xác nhận đã giao lúc 14:05 30/11. Bạn có 24 giờ để kiểm hàng." |
 | Giao không thành công | "Giao hàng chưa thành công. Đơn vị vận chuyển sẽ giao lại. Tiền vẫn được giữ hộ." |
-| Chưa nhận được hàng | "Bạn báo chưa nhận được hàng. Tiền vẫn được giữ; giao dịch được chuyển cho người xử lý." |
+| Chưa nhận được hàng | "Bạn báo chưa nhận được hàng. Tiền vẫn được giữ, DealMate sẽ xem xét." |
 | Thất lạc, hư hỏng | "Đơn vị vận chuyển báo hàng bị thất lạc (hoặc hư hỏng). Tiền vẫn được giữ; giao dịch được chuyển cho người xử lý." |
 | Hoàn về người gửi | "Hàng không giao được và đã trả về bên bán. Hệ thống đã hoàn tiền cho bên mua." |
 | Hết hạn kiểm, qua cổng | "Hết 24 giờ kiểm hàng, không có mục nào chưa đạt hoặc chưa rõ. Hệ thống đã chuyển tiền cho bên bán." |
@@ -213,9 +215,9 @@ Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **b
 | Hết hạn gửi trả | "Hàng trả không được giao cho đơn vị vận chuyển trong 3 ngày. Hệ thống đã chuyển tiền cho bên bán." |
 | Hết hạn xác nhận hàng trả | "Hàng trả đã giao cho bên bán 3 ngày mà bên bán chưa xác nhận. Hệ thống đã hoàn tiền cho bên mua." |
 | Hàng trả lệch | "Thông tin hoặc tình trạng hàng trả chưa khớp với hồ sơ gửi. Tiền vẫn được giữ; giao dịch được chuyển cho người xử lý." |
-| Bên bán từ chối | "Bên bán đã từ chối đề nghị ký quỹ. Giao dịch đã hủy; chưa có tiền nào được giữ." |
+| Bên bán từ chối | "Người bán không đồng ý giữ tiền hộ. Giao dịch đã hủy, chưa có tiền nào được giữ." |
 | Slogan (chân trang, dòng trên) | "Giao dịch an tâm, kết nối xứng tầm." (`APP_TAGLINE`) |
-| Footer | "Sản phẩm dự thi MoMo Tech Contest 2026. Ví Demo dùng tiền mô phỏng, vận chuyển mô phỏng; không kết nối ví, ngân hàng hay đơn vị vận chuyển thật." |
+| Footer | "DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật." (Chế độ giám khảo thêm: "Sản phẩm dự thi MoMo Tech Contest 2026.") |
 
 ### 4.4 Bảng vận chuyển mô phỏng và thẻ theo dõi vận đơn
 
