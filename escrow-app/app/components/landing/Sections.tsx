@@ -34,7 +34,7 @@ export function Nav() {
           <Link href="/giao-dich" className={link}>Giao dịch của tôi</Link>
         </nav>
         <div className="flex items-center gap-4">
-          <AccountMenu className="hidden sm:inline-flex" />
+          <AccountMenu className="max-sm:hidden" />
           <a href="#bat-dau" className="rounded-lg bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-800">Bắt đầu</a>
         </div>
       </div>
