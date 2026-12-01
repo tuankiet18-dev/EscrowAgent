@@ -1,4 +1,13 @@
-# Thiết kế giao diện DealMate (bản chốt, chưa code)
+# Thiết kế giao diện DealMate
+
+> **Bản v4 (01/12, thay các bản trước): "DealMate làm chứng trong cuộc trò chuyện".** Các bản "giấy kem, chữ có chân, gạch chân đỏ, nhãn viết hoa" bị bỏ vì trùng đúng các dấu hiệu quen của trang do AI dựng. Hướng mới lấy từ đúng chỗ người dùng đang mua bán: ứng dụng chat.
+>
+> - **Màu:** nền xám lạnh `#E9EDF3`, nền thẻ trắng, mực `#0E1726`, xanh coban `#2F5BEA` chỉ cho hành động của bạn, xanh mint `#1FBF8F` chỉ cho tiền đang được giữ, đỏ `#E5484D` cho vấn đề, hổ phách cho mọi thứ mô phỏng.
+> - **Chữ:** Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung. Không chữ có chân, không nhãn viết hoa phía trên tiêu đề, không nhấn một cụm từ trong tiêu đề.
+> - **Ý tưởng:** DealMate là người thứ ba làm chứng. Hero có khung chat mẫu (hai người chốt giá, DealMate chen vào). Trong trang giao dịch, "Diễn biến giao dịch" là cuộc trò chuyện: việc của bạn bên phải (xanh), việc của bên kia bên trái (trắng), DealMate ở giữa (mực).
+> - **Ảnh:** bỏ hai bàn tay, giữ ảnh két cho mục "Mỗi bước đều rõ".
+> - Phần dưới đây là các bản cũ, giữ để tham khảo.
+
 
 Bản này thay bản trước. Chốt sau buổi trao đổi với Kiệt đêm 30/11. Lập bằng bộ `ui-ux-pro-max` (mẫu trang, màu, chữ, chuyển động) và các quyết định ghi ở mục 0.
 

@@ -47,7 +47,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
     <Card title="Gửi hàng" icon={<Package className="size-5" />}
       sub="Viết mã đối chiếu lên giấy, đặt cạnh gói hàng rồi chụp. Nếu là điện thoại, chụp thêm màn Cài đặt → Giới thiệu.">
       <div className="mb-4 rounded-lg bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
-        <div className="text-xs font-medium uppercase tracking-wide text-ink-900/60">Mã đối chiếu của giao dịch</div>
+        <div className="text-xs font-medium text-ink-900/60">Mã đối chiếu của giao dịch</div>
         <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã đối chiếu">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">

@@ -32,7 +32,7 @@ export default function MyDeals() {
       <DemoStrip />
       <AppBar />
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="font-serif text-[length:clamp(1.7rem,3vw,2.5rem)] font-semibold leading-tight tracking-tight text-ink-900">Giao dịch của tôi</h1>
+        <h1 className="font-display text-[length:clamp(1.7rem,3vw,2.5rem)] font-semibold leading-tight tracking-tight text-ink-900">Giao dịch của tôi</h1>
         {deals === null ? <p className="mt-6 text-ink-900/60">Đang tải…</p> : null}
         {deals && deals.length === 0 ? (
           <Card className="mt-6" title="Bạn chưa có giao dịch nào" eyebrow="Trống">
@@ -47,7 +47,7 @@ export default function MyDeals() {
               <li key={v.dealId}>
                 <Link href={`/d/${v.dealId}`} className="flex items-center justify-between gap-4 py-4 hover:bg-white/60">
                   <div className="min-w-0">
-                    <p className="font-serif text-xl font-semibold text-ink-900">{v.product}</p>
+                    <p className="font-display text-xl font-semibold text-ink-900">{v.product}</p>
                     <p className="mt-0.5 text-sm text-ink-900/65">{turnLine(v, you)}</p>
                   </div>
                   <div className="shrink-0 text-right">

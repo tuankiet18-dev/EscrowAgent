@@ -22,7 +22,7 @@ export function StartCard({ busy, error, onStart }: {
   return (
     <section className="anim-rise overflow-hidden rounded-lg bg-white shadow-soft ring-1 ring-ink-900/10">
       <div className="border-b border-cream-100 px-6 py-8 sm:px-8">
-        <h1 className="max-w-xl font-serif text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{TEXT.startTitle}</h1>
+        <h1 className="max-w-xl font-display text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{TEXT.startTitle}</h1>
         <p className="mt-2 max-w-xl text-[15px] text-ink-900/65">{APP_SUBTITLE}</p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink-900/75">
           {['AI giúp đọc chat và ảnh', 'Tiền được giữ hộ đến khi nhận đúng hàng', 'Đúng hay sai do quy tắc rõ ràng, không do AI'].map(t => (
@@ -44,7 +44,7 @@ export function StartCard({ busy, error, onStart }: {
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-ink-900/45">
+        <div className="flex items-center gap-3 text-xs text-ink-900/45">
           <span className="h-px flex-1 bg-cream-100" />hoặc dán đoạn chat của bạn<span className="h-px flex-1 bg-cream-100" />
         </div>
         <div>
