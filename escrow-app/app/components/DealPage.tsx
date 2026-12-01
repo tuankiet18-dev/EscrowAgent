@@ -1,0 +1,126 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { Check, Copy, Plus } from 'lucide-react';
+import { APP_NAME, APP_TAGLINE } from '../../lib/config';
+import { ROLE_NAME, TEXT, money, needsRole, stepOf, turnLine } from '../../lib/client/labels';
+import { dealLink } from '../../lib/client/identity';
+import { Aside, StepperBar } from './Chrome';
+import { Screen } from './Screen';
+import { Button, Card, cx } from './ui';
+import { DemoStrip, Mark } from './landing/Sections';
+import type { Ctx } from './useDeal';
+import { useParty } from './useParty';
+
+/** Thanh trên của trang giao dịch: logo, bạn là ai, lối sang danh sách và tạo mới. */
+export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
+  return (
+    <header className="border-b border-cream-100 bg-cream-50 text-ink-900">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <Link href="/" aria-label="Về trang chủ" className="flex items-center gap-2.5">
+          <Mark />
+          <span className="font-serif text-[1.4rem] font-bold tracking-tight">{APP_NAME}</span>
+        </Link>
+        <nav aria-label="Tài khoản" className="flex items-center gap-2 sm:gap-4">
+          {you ? <span className="rounded-full border border-ink-900/25 px-3 py-1 text-sm"><span className="text-ink-900/60">Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
+          <Link href="/giao-dich" className="hidden text-sm font-medium text-ink-900/75 hover:text-ink-900 sm:inline">Giao dịch của tôi</Link>
+          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-md border border-ink-900 px-3 py-2 text-sm font-semibold hover:bg-ink-900 hover:text-white"><Plus className="size-4" />Giao dịch mới</Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+/** Người tạo giao dịch gửi link riêng cho bên kia. Hiện tới khi bên kia mở link. */
+function InvitePanel({ id, token, other, joined }: { id: string; token: string; other: 'buyer' | 'seller'; joined: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const link = dealLink(id, token);
+  const name = ROLE_NAME[other].toLowerCase();
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); } catch { /* chọn thủ công */ }
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <Card title={`Mời ${name} vào giao dịch`} eyebrow="Bước đầu tiên">
+      <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">Gửi link này cho {name} qua Zalo hoặc Facebook. Họ mở link là thấy đúng giao dịch này, không cần tạo tài khoản.</p>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <input readOnly aria-label={`Link mời ${name}`} value={link} onFocus={e => e.currentTarget.select()}
+          className="min-w-0 flex-1 rounded-md border-0 bg-cream-50 px-3.5 py-2.5 font-mono text-[13px] text-ink-900 ring-1 ring-ink-900/20" />
+        <Button variant="primary" onClick={copy}>{copied ? <><Check className="size-4" />Đã sao chép</> : <><Copy className="size-4" />Sao chép link</>}</Button>
+      </div>
+      <p className="mt-4 flex items-center gap-2 text-sm text-ink-900/70" aria-live="polite">
+        <span className={cx('size-2 rounded-full', joined ? 'bg-vault-500' : 'animate-pulse bg-amber-500')} />
+        {joined ? `${ROLE_NAME[other]} đã vào giao dịch.` : `Chờ ${name} mở link…`}
+      </p>
+    </Card>
+  );
+}
+
+/**
+ * Trang giao dịch cho một người: vai cố định theo link, không đổi qua lại. Bên kia làm gì, trang tự cập nhật.
+ * Những việc không thể làm thật (vận chuyển, DealMate xem xét) mô phỏng ở /mo-phong.
+ */
+export default function DealPage({ id }: { id: string }) {
+  const d = useParty(id);
+  const { v } = d;
+
+  if (!d.ready) {
+    return <Shell><p className="py-24 text-center text-ink-900/60">Đang mở giao dịch…</p></Shell>;
+  }
+  if (d.missing || !v) {
+    return (
+      <Shell>
+        <Card title="Không mở được giao dịch" eyebrow="Link chưa đúng">
+          <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">Link không đúng, đã hết hạn, hoặc giao dịch này không nằm trên trình duyệt này. Hãy mở lại đúng link mà người kia gửi cho bạn.</p>
+          <div className="mt-5 flex gap-3"><Link href="/giao-dich" className="rounded-md border border-ink-900 px-4 py-2.5 text-sm font-semibold hover:bg-ink-900 hover:text-white">Giao dịch của tôi</Link></div>
+        </Card>
+      </Shell>
+    );
+  }
+
+  const you = v.you ?? 'buyer';
+  const other = you === 'buyer' ? 'seller' : 'buyer';
+  const ctx: Ctx = { api: d.api, v, role: you, setRole: () => {}, busy: d.busy, error: d.error, run: d.run, fail: d.setError, fixed: true };
+  const mine = needsRole(v) === you;
+
+  return (
+    <Shell you={you} busy={d.busy} dealId={v.dealId}>
+      <section className="mb-6" aria-label="Giao dịch">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-900/55">Giao dịch</p>
+        <h1 className="mt-1 font-serif text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{v.product}</h1>
+        <p className="mt-1 text-[15px] text-ink-900/70">
+          {v.price ? <span className="font-mono font-bold text-ink-900">{money(v.price)}</span> : null}
+          {v.price ? <span aria-hidden> · </span> : null}
+          <span className={cx('font-semibold', mine ? 'text-ink-900' : 'text-ink-900/70')}>
+            {mine ? <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-coral-500 align-middle" /> : null}{turnLine(v, you)}
+          </span>
+        </p>
+      </section>
+      <StepperBar current={stepOf(v)} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <main aria-busy={d.busy} className="min-w-0 space-y-5">
+          {v.invite ? <InvitePanel id={v.dealId} token={v.invite} other={other} joined={!!v.parties?.[other]} /> : null}
+          <div key={v.state} className="anim-fade"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
+        </main>
+        <Aside v={v} />
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ children, you, busy, dealId }: { children: React.ReactNode; you?: 'buyer' | 'seller'; busy?: boolean; dealId?: string }) {
+  return (
+    <div className="min-h-screen">
+      {busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
+      <DemoStrip />
+      <AppBar you={you} />
+      <div className="mx-auto max-w-6xl px-4 py-7">{children}
+        <footer className="mt-12 border-t border-cream-100 pt-6 pb-8 text-center text-xs text-ink-900/55">
+          <span className="mb-1 block font-serif text-base text-ink-900/70">{APP_TAGLINE}</span>
+          {TEXT.footer}
+          {dealId ? <> <Link href={`/mo-phong?deal=${dealId}`} className="font-semibold underline underline-offset-4">Bảng mô phỏng</Link></> : null}
+        </footer>
+      </div>
+    </div>
+  );
+}

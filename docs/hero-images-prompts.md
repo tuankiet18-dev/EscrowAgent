@@ -29,29 +29,30 @@ hero, so they MUST share exactly the same style:
 Reply "ok" and wait for my first request.
 ```
 
-## Ảnh 1 (bắt buộc): `hand-left.png`, tay trái cầm điện thoại
+## Ảnh 1 (bắt buộc): `hand-left.png`, tay trái cầm gói hàng
+
+Trung tính với mọi loại hàng, **không có điện thoại, không có tiền**.
 
 ```
 Image 1: a realistic adult human LEFT hand and part of the forearm, entering from the left side of the
-frame and reaching to the right, holding a modern generic smartphone (thin aluminium frame, rounded
-corners, black glass back facing away, screen facing the viewer and turned OFF / dark glossy glass, no
-logo, no camera brand). Relaxed natural grip, exactly five fingers, neat short nails, neutral light
-skin tone, plain dark navy sleeve cuff at the wrist. Photorealistic, same style rules, transparent
-background, PNG, landscape 3:2.
+frame and reaching to the right, holding a small sealed parcel box (plain kraft-brown cardboard, tied with
+a thin natural twine, a plain blank white label, NO text, NO barcode, NO logo, NO tape branding). Relaxed
+natural grip from below and the side, exactly five fingers, neat short nails, neutral light skin tone,
+plain dark navy sleeve cuff at the wrist. Photorealistic, same style rules, transparent background,
+PNG, landscape 3:2.
 ```
 
-## Ảnh 2 (bắt buộc): `hand-right.png`, tay phải ngửa cầm xấp tiền
+## Ảnh 2 (bắt buộc): `hand-right.png`, tay phải mở ra đón
 
 ```
 Image 2: a realistic adult human RIGHT hand and part of the forearm, entering from the right side of
-the frame and reaching to the left, palm facing up, offering a neat stack of generic banknotes held
-with a paper band. The banknotes are plain, softly coloured (pale blue-grey and cream), with NO
-national emblems, NO portraits, NO numbers, NO text, NO currency symbols. Exactly five fingers,
-natural pose, same skin tone as the previous hand, plain dark navy sleeve cuff. Photorealistic,
-same style rules, transparent background, PNG, landscape 3:2.
+the frame and reaching to the left, palm facing up and fingers gently open and relaxed, as if ready to
+receive something. The palm is EMPTY: no object, no money, no phone. Exactly five fingers, natural elegant
+pose, same skin tone as the previous hand, plain dark navy sleeve cuff. Photorealistic, same style rules,
+transparent background, PNG, landscape 3:2.
 ```
 
-Mẹo: nếu hai tay khác ánh sáng hoặc khác màu da, yêu cầu: "Create one image with BOTH hands from Image 1 and Image 2 almost touching in the middle, same style, transparent background, landscape 2:1" (đặt tên `hands-both.png`). Tôi có thể dùng ảnh đôi này thay hai ảnh lẻ.
+Mẹo: nếu hai tay khác ánh sáng hoặc màu da, yêu cầu "Create one image with BOTH hands from Image 1 and Image 2 reaching toward each other, almost touching in the middle, same style, transparent background, landscape 2:1" (đặt tên `hands-both.png`), tôi sẽ cắt đôi.
 
 ## Ảnh 3 (bắt buộc): `vault.png`, két sắt
 
@@ -75,6 +76,5 @@ the whole left half left empty for a headline. Photorealistic, same lighting, no
 
 - [ ] Nền trong suốt thật (hoặc nền đỏ tím thuần nếu dùng Gemini).
 - [ ] Mỗi tay đúng năm ngón, không có ngón thừa, khớp tự nhiên.
-- [ ] Không chữ, số, logo trên điện thoại, tiền, két.
+- [ ] Không chữ, số, logo trên gói hàng, nhãn, két; không điện thoại, không tiền.
 - [ ] Ánh sáng từ trên bên trái ở cả ba ảnh.
-- [ ] Tiền không giống tiền thật của nước nào.

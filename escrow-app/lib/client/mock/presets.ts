@@ -49,7 +49,7 @@ Mua: Mình đặt cọc qua app giữ hộ nhé, nhận máy kiểm xong mới n
 
 export const MOCK_PRESETS: Record<PresetId, MockPreset> = {
   p1: {
-    id: 'p1', title: 'Giao đúng hàng', chat: iphoneChat, product: 'iPhone 15 Pro 256GB',
+    id: 'p1', title: 'Hàng đúng', chat: iphoneChat, product: 'iPhone 15 Pro 256GB',
     price: 15_000_000, deposit: null, deliveryDays: 2, secretCode: '4821', refusedEscrow: false,
     terms: iphoneTerms, missingInfo: ['Chưa nói tình trạng màn hình'], warnings: [],
     package: read({ ma_xac_thuc: '4821' }),
@@ -59,17 +59,17 @@ export const MOCK_PRESETS: Record<PresetId, MockPreset> = {
     idReturn: read({ imei_4_cuoi: ['8842'] }),
   },
   p2: {
-    id: 'p2', title: 'Giao sai pin / IMEI', chat: iphoneChat, product: 'iPhone 15 Pro 256GB',
+    id: 'p2', title: 'Hàng sai', chat: iphoneChat, product: 'iPhone 15 Pro 256GB',
     price: 15_000_000, deposit: null, deliveryDays: 2, secretCode: '4821', refusedEscrow: false,
     terms: iphoneTerms, missingInfo: ['Chưa nói tình trạng màn hình'], warnings: [],
     package: read({ ma_xac_thuc: '4821' }),
-    idShip: read({ imei_4_cuoi: ['8824'] }), // bên bán gửi nhầm máy
+    idShip: read({ imei_4_cuoi: ['8824'] }), // người bán gửi nhầm máy
     inspect: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, pin_pct: 81, imei_4_cuoi: ['8824'], mo_ta: 'Khung có vài vết trầy nhẹ' }),
     unbox: read({ ma_xac_thuc: '4821' }),
     idReturn: read({ imei_4_cuoi: ['8824'] }),
   },
   p3: {
-    id: 'p3', title: 'Bên bán từ chối ký quỹ',
+    id: 'p3', title: 'Người bán không đồng ý',
     chat: `Mua: bạn ơi mình đặt cọc qua ví ký quỹ để an toàn nha
 Bán: ôi mất công lắm, chuyển khoản thẳng luôn cho nhanh, người ta đang hỏi nhiều đó
 Mua: mình muốn dùng ký quỹ, iphone 13 128GB 6tr nha

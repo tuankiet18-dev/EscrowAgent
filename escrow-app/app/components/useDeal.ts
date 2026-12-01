@@ -16,6 +16,8 @@ export interface Ctx {
   /** Chạy một hành động API; lỗi hiện ở `error`, thành công thì cập nhật `v`. */
   run(fn: (api: Api, id: string) => Promise<DealResponse>): Promise<boolean>;
   fail(message: string): void;
+  /** Có danh tính theo link riêng: vai cố định, không đổi qua lại. Không có thì là chế độ một người xem cả hai bên. */
+  fixed?: boolean;
 }
 
 export function availableRoles(v: DealResponse | null): RoleName[] {
@@ -50,7 +52,7 @@ export function useDeal() {
         const id = sessionStorage.getItem(DEAL_KEY);
         if (id) {
           accept(await api.getDeal(id));
-          // Vai chọn ở trang chủ ("Tôi là bên mua / bên bán"): dùng một lần khi vào /app
+          // Vai chọn ở trang chủ ("Tôi là người mua / người bán"): dùng một lần khi vào /app
           const picked = sessionStorage.getItem('dealmate-role');
           if (picked === 'buyer' || picked === 'seller') setRole(picked);
           sessionStorage.removeItem('dealmate-role');
