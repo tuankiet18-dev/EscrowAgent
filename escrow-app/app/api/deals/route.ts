@@ -22,7 +22,9 @@ export async function POST(request: Request) {
     if (chat.length > CHAT_MAX_CHARS) {
       throw new HttpError(400, 'ChatTooLong', `Đoạn chat dài quá ${CHAT_MAX_CHARS.toLocaleString('vi-VN')} ký tự. Hãy giữ lại phần trao đổi về hàng và giá.`);
     }
-    if (!preset) {
+    // Kịch bản mẫu p1 hoặc p2 kèm đoạn chat: đọc điều khoản từ đoạn chat thật, còn ảnh và mã đối chiếu vẫn là của kịch bản mẫu. p3 có đoạn chat riêng nên bỏ qua chat gửi lên.
+    const readChat = !preset || (preset !== 'p3' && chat.trim() !== '');
+    if (readChat) {
       if (!chat.trim()) throw new HttpError(400, 'EmptyChat', 'Hãy dán đoạn chat mua bán, hoặc chọn một kịch bản mẫu.');
       if (chatDate && (!/^\d{4}-\d{2}-\d{2}$/.test(chatDate) || !Number.isFinite(Date.parse(chatDate)) ||
           new Date(chatDate).toISOString().slice(0, 10) !== chatDate)) throw invalid();
@@ -33,14 +35,14 @@ export async function POST(request: Request) {
     if (loginRequired() && !owner) throw notSignedIn();
     const { sessionId, clockNow, started } = await startSession(db, sessionCookieId(request));
     activeSession = sessionId;
-    if (preset) return sessionResponse(await createPartyDeal(db, sessionId, {preset}, role, started, owner), sessionId, 201);
+    if (!readChat) return sessionResponse(await createPartyDeal(db, sessionId, {preset: preset!}, role, started, owner), sessionId, 201);
     const date = chatDate || new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(clockNow);
     await reserveAiCalls(db, request, sessionId, 2);
     const maskedChat = maskPii(chat);
     const extract = await extractTerms(chat, date, () => reserveAiCalls(db, request, sessionId, 1));
-    return sessionResponse(await createPartyDeal(db, sessionId, {extract, maskedChat}, role, started, owner), sessionId, 201);
+    return sessionResponse(await createPartyDeal(db, sessionId, preset ? {preset, extract, maskedChat} : {extract, maskedChat}, role, started, owner), sessionId, 201);
   } catch (error) {
     const response = errorResponse(error);
     return activeSession ? attachSession(response, activeSession) : response;

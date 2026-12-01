@@ -243,7 +243,7 @@ export function createPresetDeal(db: Db, sessionId: string, presetId: PresetId =
   return createDeal(db, sessionId, { preset: presetId });
 }
 
-type DealInput = {preset: PresetId} | {extract: ExtractResult; maskedChat: string};
+type DealInput = {preset: PresetId} | {extract: ExtractResult; maskedChat: string; preset?: PresetId};
 
 export function createDeal(db: Db, sessionId: string, input: DealInput, expectedStart?: string) {
   return insertDeal(db, sessionId, input, expectedStart, undefined, view => Promise.resolve(view));
@@ -261,7 +261,7 @@ function insertDeal<T>(db: Db, sessionId: string, input: DealInput, expectedStar
   return db.transaction(async tx => {
     const offset = await sessionOffset(tx, sessionId, false, expectedStart);
     const now = Date.now() + offset;
-    const presetId = 'preset' in input ? input.preset : null;
+    const presetId = input.preset ?? null;
     const extract = 'extract' in input ? { ...input.extract, chat: input.maskedChat } : presets[input.preset].extract(now);
     const code = presetId ? presets[presetId].code : String(randomInt(10_000)).padStart(4, '0');
     const id = randomUUID();

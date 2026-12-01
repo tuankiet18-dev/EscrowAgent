@@ -21,12 +21,20 @@ const PRESETS: { id: PresetId; label: string }[] = [
   { id: 'p1', label: 'Hàng đúng' }, { id: 'p2', label: 'Hàng sai' }, { id: 'p3', label: 'Người bán không đồng ý' },
 ];
 
+// Chế độ giám khảo: điền sẵn đoạn chat để dán thử, giao dịch dùng ảnh mẫu của kịch bản tương ứng (đúng hoặc sai).
+const SAMPLE_CHAT = [
+  'Người bán: Máy iPhone 15 Pro 256GB màu titan tự nhiên, khung không trầy, pin từ 90%, IMEI đuôi 8842. Giá 15 triệu, giao trong 2 ngày nhé.',
+  'Người mua: Ok chốt, mình dùng DealMate giữ tiền nhé.',
+].join('\n');
+const SAMPLES: { id: PresetId; label: string }[] = [{ id: 'p1', label: 'Chat mẫu, ảnh đúng' }, { id: 'p2', label: 'Chat mẫu, ảnh sai' }];
+
 /** Create once and present the returned terms before opening the deal. */
 export function HeroForm() {
   const router = useRouter();
   const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const [chat, setChat] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState<PresetId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<{view: DealResponse; href: string} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -98,12 +106,12 @@ export function HeroForm() {
         {view.terms.map(term=><div key={term.key}><dt>{TERM_LABEL[term.key]}</dt><dd>{term.value}</dd></div>)}
       </dl>
       <div className="dm-draft-actions"><Link className="dm-button dm-dark" href={href}>Mở giao dịch <ArrowRight/></Link>
-        <button type="button" onClick={() => {startAnother.current = true; setChat(''); setDraft(null);}}>Tạo giao dịch khác</button></div>
+        <button type="button" onClick={() => {startAnother.current = true; setChat(''); setSample(null); setDraft(null);}}>Tạo giao dịch khác</button></div>
     </section>;
   }
   const soft = 'text-ink-900/65';
   return (
-    <form aria-label="Tạo giao dịch từ đoạn chat" onSubmit={e => { e.preventDefault(); void go({ chat }); }}
+    <form aria-label="Tạo giao dịch từ đoạn chat" onSubmit={e => { e.preventDefault(); void go(judge && sample ? { chat, preset: sample } : { chat }); }}
       className="w-full rounded-xl bg-white p-4 text-ink-900 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className={cx('text-sm font-medium', soft)}>Tôi là</span>
@@ -129,7 +137,14 @@ export function HeroForm() {
       </button>
       {judge ? (
         <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>
-          <span className="mr-1">Chọn hồ sơ giao dịch:</span>
+          <span className="mr-1">Điền sẵn chat:</span>
+          {SAMPLES.map(p => (
+            <button key={p.id} type="button" disabled={busy} onClick={() => { setChat(SAMPLE_CHAT); setSample(p.id); setError(null); }}
+              className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', 'text-ink-900 hover:bg-cream-50')}>
+              {p.label}
+            </button>
+          ))}
+          <span className="mx-1">hoặc chọn hồ sơ có sẵn:</span>
           {PRESETS.map(p => (
             <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
               className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', 'text-ink-900 hover:bg-cream-50')}>
