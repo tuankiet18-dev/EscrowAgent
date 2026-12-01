@@ -64,7 +64,12 @@ function Line({ label, value, held = false, note }: { label: string; value: numb
 /** Tiền đang ở đâu: ba dòng sổ cái, dòng giữ hộ nổi bật khi có tiền. */
 export function MoneyRail({ v }: { v: DealResponse }) {
   const { buyer, escrow, seller } = v.balances;
-  const where = escrow > 0 ? 'Đang được DealMate giữ hộ' : seller > buyer && seller > 0 ? 'Đã sang người bán' : 'Chưa đặt vào giữ hộ';
+  const where = escrow > 0 ? 'Đang được DealMate giữ hộ'
+    : v.state === 'RELEASED' ? 'Đã chuyển cho người bán'
+    : v.state === 'REFUNDED' ? 'Đã hoàn lại cho người mua'
+    : v.state === 'PARTIAL_RELEASE' ? 'Đã chia tiền theo quyết định'
+    : v.state === 'CANCELLED' ? 'Giao dịch đã hủy, không có tiền bị giữ'
+    : 'Chưa đặt vào giữ hộ';
   return (
     <section className="anim-rise overflow-hidden rounded-lg bg-white ring-1 ring-cream-100">
       <header className="flex items-start justify-between gap-3 border-b border-cream-100 px-4 py-3">
