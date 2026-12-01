@@ -49,7 +49,7 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
   }
 
   async function go(body: { chat: string; preset?: PresetId }) {
-    if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một giao dịch mẫu.' : 'Hãy dán đoạn chat mua bán.'); return; }
+    if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một hồ sơ giao dịch.' : 'Hãy dán đoạn chat mua bán.'); return; }
     if (needLogin) { toLogin(); return; }
     setBusy(true); setError(null);
     try {
@@ -98,7 +98,7 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
       </button>
       {judge ? (
         <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>
-          <span className="mr-1">Chế độ giám khảo, giao dịch mẫu:</span>
+          <span className="mr-1">Chọn hồ sơ giao dịch:</span>
           {PRESETS.map(p => (
             <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
               className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', ink ? 'text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-50')}>

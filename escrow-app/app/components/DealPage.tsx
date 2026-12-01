@@ -1,38 +1,20 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Plus } from 'lucide-react';
-import { APP_NAME, APP_TAGLINE } from '../../lib/config';
-import { ROLE_NAME, TEXT, money, needsRole, stepOf, turnLine } from '../../lib/client/labels';
+import { ArrowLeft, Check, Copy, LockKeyhole } from 'lucide-react';
+import { APP_TAGLINE } from '../../lib/config';
+import { ROLE_NAME, eventText, fmtTime, money, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
-import { AccountMenu } from './AccountMenu';
-import { Aside, StepperBar } from './Chrome';
+import { ProductNav } from './product-nav';
+import { ProductMotion } from './product-motion';
+import { DealTerms } from './deal-terms';
+import { StepperBar } from './Chrome';
+import { ShipmentCard } from './Aside';
 import { Screen } from './Screen';
 import { useJudge } from '../../lib/client/judge';
 import { Button, Card, cx } from './ui';
-import { DemoStrip, Mark } from './landing/Sections';
 import type { Ctx } from './useDeal';
 import { useParty } from './useParty';
-
-/** Thanh trên của trang giao dịch: logo, bạn là ai, lối sang danh sách và tạo mới. */
-export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
-  return (
-    <header className="border-b border-cream-100 bg-white text-ink-900">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" aria-label="Về trang chủ" className="flex items-center gap-2.5">
-          <Mark />
-          <span className="font-display text-[1.35rem] font-semibold tracking-tight">{APP_NAME}</span>
-        </Link>
-        <nav aria-label="Tài khoản" className="flex items-center gap-2 sm:gap-4">
-          {you ? <span className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700"><span className="max-sm:hidden">Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
-          <Link href="/giao-dich" className="hidden text-sm font-medium text-ink-900/75 hover:text-ink-900 sm:inline">Giao dịch của tôi</Link>
-          <AccountMenu className="max-sm:[&>span:first-child]:hidden" />
-          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-800"><Plus className="size-4" /><span className="max-sm:sr-only">Giao dịch mới</span></Link>
-        </nav>
-      </div>
-    </header>
-  );
-}
 
 /** Người tạo giao dịch gửi link riêng cho bên kia. Hiện tới khi bên kia mở link. Mất link thì tạo link mới (link cũ hết hiệu lực). */
 function InvitePanel({ id, other, joined, run, error }: {
@@ -110,47 +92,34 @@ export default function DealPage({ id }: { id: string }) {
   const you = v.viewerRole ?? 'buyer';
   const other = you === 'buyer' ? 'seller' : 'buyer';
   const ctx: Ctx = { api: d.api, v, role: you, setRole: () => {}, busy: d.busy, error: d.error, run: d.run, fail: d.setError, fixed: true };
-  const mine = needsRole(v) === you;
-
   return (
-    <Shell you={you} busy={d.busy} dealId={v.dealId}>
-      <section className="mb-6" aria-label="Giao dịch">
-        
-        <h1 className="mt-1 font-display text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{v.product}</h1>
-        <p className="mt-1 text-[15px] text-ink-900/70">
-          {v.price ? <span className="font-mono font-bold text-ink-900">{money(v.price)}</span> : null}
-          {v.price ? <span aria-hidden> · </span> : null}
-          <span className={cx('font-semibold', mine ? 'text-ink-900' : 'text-ink-900/70')}>
-            {mine ? <span aria-hidden className="mr-1.5 inline-block size-2 rounded-full bg-coral-500 align-middle" /> : null}{turnLine(v, you)}
-          </span>
-        </p>
-      </section>
+    <Shell busy={d.busy} dealId={v.dealId}>
+      <Link href="/giao-dich" className="dm-back"><ArrowLeft size={17}/> Giao dịch của tôi</Link>
+      <header className="dm-heading"><div><small className="dm-reference">{v.dealId}</small>
+        <h1>{v.product}</h1><p>{ROLE_NAME[you]} · {turnLine(v,you)}{v.price!==null && <> · {money(v.price)}</>}</p>
+      </div><DealTerms v={v}/></header>
       <StepperBar current={stepOf(v)} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <main aria-busy={d.busy} className="min-w-0 space-y-5">
-          {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} /> : null}
-          <div key={v.state} className="anim-fade"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
-        </main>
-        <Aside v={v} you={you} />
-      </div>
+      <div className="dm-directory"><div aria-busy={d.busy} className="min-w-0 space-y-4">
+        <p className="dm-mobile-held">Đang giữ hộ <strong>{money(v.balances.escrow)}</strong></p>
+        {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} /> : null}
+        <div key={v.state} className="dm-action"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
+      </div><aside className="min-w-0 space-y-4">
+        <section className="dm-cover" aria-label="Khoản giữ hộ"><div className="dm-caption"><LockKeyhole size={20}/> Khoản giữ hộ</div>
+          <strong key={v.balances.escrow} className="dm-amount">{money(v.balances.escrow)}</strong>
+          <dl><div><dt>Ví người mua</dt><dd>{money(v.balances.buyer)}</dd></div><div><dt>Ví người bán</dt><dd>{money(v.balances.seller)}</dd></div></dl></section>
+        {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
+      </aside></div>
+      <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>
+        {v.events.map((e,i)=><li key={i}><div>{eventText(e,v)}</div><small>{e.actor===you?'Bạn':ROLE_NAME[e.actor]} · <time>{fmtTime(e.at)}</time></small></li>).reverse()}
+      </ol></section>
     </Shell>
   );
 }
 
-function Shell({ children, you, busy, dealId }: { children: React.ReactNode; you?: 'buyer' | 'seller'; busy?: boolean; dealId?: string }) {
+function Shell({ children, busy, dealId }: { children: React.ReactNode; busy?: boolean; dealId?: string }) {
   const judge = useJudge();
-  return (
-    <div className="min-h-screen">
-      {busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
-      <DemoStrip />
-      <AppBar you={you} />
-      <div className="mx-auto max-w-6xl px-4 py-7">{children}
-        <footer className="mt-12 border-t border-cream-100 pt-6 pb-8 text-center text-xs text-ink-900/55">
-          <span className="mb-1 block font-display text-base text-ink-900/70">{APP_TAGLINE}</span>
-          {TEXT.footer}
-          {dealId && judge ? <> <Link href={`/mo-phong?deal=${dealId}`} className="font-semibold underline underline-offset-4">Hệ thống bên ngoài (mô phỏng)</Link></> : null}
-        </footer>
-      </div>
-    </div>
-  );
+  return <div className="dm-product"><ProductNav current="/giao-dich"/>
+    {busy && <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600"/>}
+    <ProductMotion key={dealId ?? 'loading'}><main className="dm-wrap dm-interior">{children}</main></ProductMotion>
+    <footer className="dm-wrap dm-footer">{APP_TAGLINE}{dealId && judge && <Link href={'/mo-phong?deal='+encodeURIComponent(dealId)}>Bảng vận hành</Link>}</footer></div>;
 }

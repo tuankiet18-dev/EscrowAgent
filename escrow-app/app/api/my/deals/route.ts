@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const { rows } = await db.query<{ id: string; role: 'buyer' | 'seller'; state: string; price: string | null; product: string; created_at: string }>(
       `SELECT d.id, a.role, d.state, d.price, d.extract->>'san_pham' AS product, d.created_at
          FROM deal_access a JOIN deals d ON d.id=a.deal_id
-        WHERE a.account_id=$1 ORDER BY d.created_at DESC LIMIT 50`, [account.id]);
+        WHERE a.account_id=$1 ORDER BY d.created_at DESC, d.id`, [account.id]);
     return privateJson({ deals: rows.map(r => ({
       dealId: r.id, role: r.role, state: r.state, product: r.product, price: r.price === null ? null : Number(r.price),
     })) });

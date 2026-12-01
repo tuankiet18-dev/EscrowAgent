@@ -12,15 +12,16 @@ beforeEach(() => { sessionStorage.clear(); localStorage.clear(); push.mockReset(
 afterEach(cleanup);
 
 describe('trang chủ cho người dùng', () => {
-  it('có tiêu đề, nhãn Ví Demo, thanh tạo giao dịch, quy trình 5 bước và hỏi đáp', () => {
+  it('links the product screens and keeps the creation form accessible', () => {
     render(<Landing />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Mua hàng qua chat');
-    expect(screen.getAllByText(/VÍ DEMO/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /Tạo giao dịch an toàn/ }).length).toBeGreaterThan(0);
-    for (const step of ['Dán chat', 'Hai bên đồng ý', 'Đặt tiền giữ hộ', 'Nhận và kiểm hàng', 'Hoàn tất']) {
-      expect(screen.getAllByText(step).length).toBeGreaterThan(0);
-    }
-    expect(screen.getByText('Tiền trong DealMate có thật không?')).toBeTruthy();
+    expect(screen.getByRole('heading', {level: 1}).textContent).toBe('Giao dịch an tâm, kết nối xứng tầm.');
+    expect(screen.getByRole('link', {name: 'Ví giữ hộ'}).getAttribute('href')).toBe('/vi');
+    expect(screen.getByRole('link', {name: 'Mở giao dịch của tôi'}).getAttribute('href')).toBe('/giao-dich');
+    expect(screen.queryByText(/VÍ DEMO/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Kiểm hàng'}));
+    expect(screen.getByRole('button', {name: 'Kiểm hàng'}).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', {name: 'Tạo giao dịch an toàn'})).toBeTruthy();
+    expect(screen.getByText('AI hỗ trợ phần nào?')).toBeTruthy();
   });
 
   it('bấm lập hợp đồng khi chưa dán chat thì báo lỗi, không gọi API', () => {

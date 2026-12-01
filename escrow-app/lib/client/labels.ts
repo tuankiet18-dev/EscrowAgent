@@ -4,7 +4,7 @@ import type { DealView, ShipStatusName } from '../api-types';
 export const STEP_NAMES = ['Dán chat', 'Hai bên đồng ý', 'Đặt tiền giữ hộ', 'Nhận và kiểm hàng', 'Hoàn tất'] as const;
 
 export const ROLE_NAME = {
-  buyer: 'Người mua', seller: 'Người bán', carrier: 'Vận chuyển (mô phỏng)', arbiter: 'DealMate xem xét', system: 'DealMate',
+  buyer: 'Người mua', seller: 'Người bán', carrier: 'Vận chuyển', arbiter: 'DealMate xem xét', system: 'DealMate',
 } as const;
 
 export const SHIP_TEXT: Record<ShipStatusName, string> = {
