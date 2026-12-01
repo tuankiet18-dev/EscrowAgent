@@ -33,7 +33,7 @@ Mỗi bước ghi rõ ai làm trên thiết bị nào. Dùng đoạn chat mẫu 
 | 3 | Người bán (laptop) | Mở link: xem thỏa thuận, **Đồng ý** | Ai sửa thì hai bên phải đồng ý lại |
 | 4 | Người mua | **Đồng ý**, rồi **Đặt tiền vào giữ hộ** | Cột "Tiền đang ở đâu": dòng giữ hộ sáng, "Người bán chưa nhận được" |
 | 5 | Người bán | Viết mã đối chiếu lên giấy, đặt cạnh gói hàng, **chụp ảnh**, tạo vận đơn | AI chỉ đọc mã và mã máy; người bán không thể bỏ qua ảnh |
-| 6 | Đơn vị vận chuyển (màn mô phỏng) | Đã lấy hàng, đang giao, giao thành công | Giao thành công mới bắt đầu 24 giờ kiểm hàng. Hàng đang trên đường thì không có đồng hồ nào chạy |
+| 6 | Đơn vị vận chuyển (mô phỏng, máy chủ tự chạy sau vài giây; sự cố bấm tay ở màn mô phỏng) | Đã lấy hàng, đang giao, giao thành công | Giao thành công mới bắt đầu 24 giờ kiểm hàng. Hàng đang trên đường thì không có đồng hồ nào chạy |
 | 7 | Người mua | Chụp ảnh kiểm hàng (và ảnh mở hộp) | Hệ thống so từng mục với thỏa thuận. Mục AI không đọc được thì **Chụp lại** hoặc tự quyết kèm lý do |
 | 8 | Người mua | Chấp nhận, chuyển tiền cho người bán | Cổng chuyển tiền: hàng đã giao, chưa khiếu nại, mọi mục đạt, mã máy khớp |
 | 9 | Kết quả | Con dấu "ĐÃ NHẢ TIỀN" | Sổ cái ghi từng bước; "Diễn biến giao dịch" cho cả hai bên cùng thấy |

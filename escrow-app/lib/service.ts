@@ -121,6 +121,49 @@ export class DealTransaction implements LockedPresetDeal {
     return changed;
   }
 
+  /** Đơn vị vận chuyển MÔ PHỎNG chạy phía máy chủ: bật bằng CARRIER_AUTO_MS (mili giây giữa hai mốc), mặc định tắt.
+   *  Mỗi lần giao dịch được đọc hay thao tác, các mốc đã tới hạn (đã lấy, đang giao, giao xong) được áp dụng bằng đúng
+   *  đường đi của webhook (act CARRIER) và đánh dấu raw.auto (nguồn vẫn là 'simulated' theo hợp đồng). Không có hẹn giờ nền: mọi thứ tính theo đồng hồ giao dịch.
+   *  Nếu đã có ai gửi mốc bằng tay qua webhook (màn mô phỏng) thì dừng, để người vận hành toàn quyền. Sự cố luôn bấm tay. */
+  async advanceSimulatedCarrier() {
+    const gap = Number(process.env.CARRIER_AUTO_MS ?? 0);
+    if (!Number.isFinite(gap) || gap <= 0) return false;
+    const next = { created: 'picked', picked: 'delivering', delivering: 'delivered' } as const;
+    let changed = false;
+    let deliveredAt: number | null = null;
+    for (let guard = 0; guard < 4; guard++) {
+      const leg = ['SHIPPED', 'IN_TRANSIT'].includes(this.state) ? 'out'
+        : ['RETURN_SHIPPED', 'RETURN_IN_TRANSIT'].includes(this.state) ? 'return' : null;
+      if (!leg) break;
+      const { rows: [sp] } = await this.tx.query<{ waybill: string; status: keyof typeof next; last_at: string | number; manual: boolean }>(
+        `SELECT s.waybill, s.status,
+                (SELECT max(e.at) FROM shipment_events e WHERE e.waybill=s.waybill) AS last_at,
+                EXISTS(SELECT 1 FROM shipment_events e WHERE e.waybill=s.waybill AND e.status<>'created'
+                       AND coalesce(e.raw->>'auto','') <> 'true') AS manual
+           FROM shipments s WHERE s.deal_id=$1 AND s.leg=$2 AND s.status IN ('created','picked','delivering')
+          ORDER BY s.created_at DESC LIMIT 1`, [this.dealId, leg]);
+      if (!sp || sp.manual) break;
+      const status = next[sp.status];
+      const at = Number(sp.last_at) + gap;
+      if (at > this.now) break;
+      try {
+        await this.act({ type: 'CARRIER', actor: 'carrier', leg, status }, { carrierAt: at });
+      } catch (error) {
+        if (error instanceof DomainError) break;
+        throw error;
+      }
+      await this.tx.query(
+        "INSERT INTO shipment_events(waybill,status,at,source,idem_key,raw) VALUES ($1,$2,$3,'simulated',$4,$5)",
+        [sp.waybill, status, at, status === 'delivering' ? null : `carrier:${sp.waybill}:${status}`, JSON.stringify({ auto: true })]);
+      await this.tx.query('UPDATE shipments SET status=$2 WHERE waybill=$1', [sp.waybill, status]);
+      changed = true;
+      if (status === 'delivered') deliveredAt = at;
+    }
+    // Giao xong muộn có thể làm cửa sổ kiểm hàng đã hết: xử lý ngay như webhook.
+    if (deliveredAt !== null && deliveredAt < this.now) await this.settleDue();
+    return changed;
+  }
+
   async createShipment(leg: 'out' | 'return') {
     for (let attempt = 0; attempt < 10; attempt++) {
       const waybill = 'VD-' + String(randomInt(100_000)).padStart(5, '0');
@@ -162,7 +205,9 @@ export async function withDeal<T>(db: Db, scope: string | PartyAccess, id: strin
     const offset = await sessionOffset(tx, sessionId);
     const deal = await lockDeal(tx, sessionId, id, offset);
     if (typeof scope !== 'string') await verifyAccess(tx, id, scope);
-    if (!(await deal.settleDue(pickup))) return { value: await work(deal) };
+    const settled = await deal.settleDue(pickup);
+    const moved = await deal.advanceSimulatedCarrier();
+    if (!settled && !moved) return { value: await work(deal) };
     // Preserve already-due settlement if the requested action is no longer legal.
     await tx.query('SAVEPOINT requested_action');
     try {

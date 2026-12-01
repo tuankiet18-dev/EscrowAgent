@@ -1,9 +1,6 @@
 'use client';
 import type { DealResponse } from '../../lib/api-types';
 import { ROLE_NAME, SHIP_TEXT, eventText, fmtTime } from '../../lib/client/labels';
-import { useEffect, useMemo } from 'react';
-import { activeShipment } from '../../lib/client/labels';
-import { getApi, type Api } from '../../lib/client/api';
 import { SimTag, cx } from './ui';
 
 export { MoneyRail as Wallet } from './MoneyRail';
@@ -76,43 +73,5 @@ export function Timeline({ v, you = 'buyer' }: { v: DealResponse; you?: 'buyer' 
         })}
       </ol>
     </section>
-  );
-}
-
-
-/** Bước kế tiếp của vận đơn đang chạy, theo thứ tự: đã lấy, đang giao, giao xong. */
-const NEXT_STEP = { created: 'picked', picked: 'delivering', delivering: 'delivered' } as const;
-/** Mỗi mốc cách nhau vài giây để người dùng còn kịp nhìn thấy từng trạng thái. */
-export const AUTO_CARRIER_GAP_MS = 3500;
-const LEASE_MS = 3000;
-
-/** Mô phỏng đơn vị vận chuyển: khi có vận đơn đang chạy, trang đang mở tự gọi cổng webhook công khai theo từng mốc.
- *  Không cần mã nhân viên, không cần chế độ giám khảo. Sự cố (mất, hỏng, trả về) vẫn do màn mô phỏng bấm tay.
- *  Tắt bằng NEXT_PUBLIC_AUTO_CARRIER=0. Hai trang cùng mở: bên nào gửi trước thì bên kia bỏ qua (khóa tạm trong localStorage). */
-export function CarrierAutoplay({ v, api: given, gapMs = AUTO_CARRIER_GAP_MS }: { v: DealResponse; api?: Pick<Api, 'carrierPing'>; gapMs?: number }) {
-  const api = useMemo(() => given ?? getApi(), [given]);
-  const sp = activeShipment(v);
-  const enabled = process.env.NEXT_PUBLIC_AUTO_CARRIER !== '0';
-  const waybill = sp?.waybill;
-  const status = sp?.status as keyof typeof NEXT_STEP | undefined;
-  useEffect(() => {
-    if (!enabled || !waybill || !status || !(status in NEXT_STEP)) return;
-    const next = NEXT_STEP[status];
-    const timer = setTimeout(() => {
-      const key = `dealmate-carrier-${waybill}-${next}`;
-      try {
-        const at = Number(localStorage.getItem(key) ?? 0);
-        if (Date.now() - at < LEASE_MS) return;
-        localStorage.setItem(key, String(Date.now()));
-      } catch { /* không có bộ nhớ thì cứ gửi, máy chủ chống trùng */ }
-      void api.carrierPing({ waybill, status: next }).catch(() => { /* trang đã mở lại sẽ thử tiếp ở lần cập nhật sau */ });
-    }, gapMs);
-    return () => clearTimeout(timer);
-  }, [api, enabled, waybill, status, gapMs]);
-  if (!enabled || !sp) return null;
-  return (
-    <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-      <b className="font-semibold">MÔ PHỎNG</b> · Đơn vị vận chuyển tự gửi trạng thái cho vận đơn {sp.waybill} sau vài giây. Ngoài đời bước này mất vài ngày.
-    </div>
   );
 }

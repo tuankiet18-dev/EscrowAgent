@@ -45,7 +45,7 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 | `npm run db:ping` | Kiểm tra `DATABASE_URL` |
 | `npm run smoke -- <địa chỉ>` | Chạy kịch bản qua HTTP vào máy chủ thật |
 
-Biến môi trường (xem `.env.example`): `DATABASE_URL`, `STAFF_KEY` (mã vận hành cho `/mo-phong`), `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `LLM_DISABLED`, `NEXT_PUBLIC_API_MODE`. Đặt `LLM_DISABLED=1` thì ba kịch bản mẫu vẫn chạy trọn mà không cần AI.
+Biến môi trường (xem `.env.example`): `DATABASE_URL`, `STAFF_KEY` (mã vận hành cho `/mo-phong`), `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `CARRIER_AUTO_MS` (bản dự thi đặt 4000: vận đơn tự đi lấy, đang giao, giao xong sau vài giây, để trống là tắt và chỉ bấm tay ở `/mo-phong`), `LLM_DISABLED`, `NEXT_PUBLIC_API_MODE`. Đặt `LLM_DISABLED=1` thì ba kịch bản mẫu vẫn chạy trọn mà không cần AI.
 
 ## Công nghệ
 
