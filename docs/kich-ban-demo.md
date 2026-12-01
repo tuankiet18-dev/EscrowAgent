@@ -8,17 +8,18 @@ Nguyên tắc: **demo chạy đúng như ngoài đời, chỉ mô phỏng nhữn
 |---|---|---|---|
 | **Người mua** | Dùng DealMate trên điện thoại | Trang giao dịch riêng (link riêng) | **Thật**: chat, thỏa thuận, ảnh, quyết định đều thật. Chỉ ví là mô phỏng |
 | **Người bán** | Dùng DealMate trên thiết bị khác | Trang giao dịch riêng (link mời) | **Thật**, như trên |
-| **Đơn vị vận chuyển** | Tự gửi trạng thái vận đơn qua hệ thống của họ (webhook) | Màn "Hệ thống của đơn vị vận chuyển (mô phỏng)" | **Mô phỏng**, vì chưa ký hợp đồng GHN, GHTK. Cùng cổng `POST /api/carrier/webhook` mà bản thật sẽ dùng |
-| **Nhân viên DealMate** | Xem hồ sơ và quyết định khi có khiếu nại | Màn "Bàn làm việc của nhân viên DealMate" | **Mô phỏng người**, hồ sơ và tóm tắt AI là thật |
+| **Đơn vị vận chuyển** | Tự gửi trạng thái vận đơn qua hệ thống của họ (webhook) | Máy chủ tự gửi các mốc đã lấy, đang giao, giao xong cách nhau vài giây (`CARRIER_AUTO_MS`). Sự cố (mất, hỏng) do tài khoản vận chuyển bấm ở `/mo-phong` | **Mô phỏng**, vì chưa ký hợp đồng GHN, GHTK. Cùng đường xử lý của cổng `POST /api/carrier/webhook` mà bản thật sẽ dùng |
+| **Nhân viên DealMate** | Xem hồ sơ và quyết định khi có khiếu nại | Đăng nhập tài khoản nhân viên, màn "Bàn làm việc của nhân viên DealMate" ở `/mo-phong` (mã vận hành `STAFF_KEY` là đường dự phòng) | **Mô phỏng người**, hồ sơ và tóm tắt AI là thật |
 | **Ví và tiền** | Ví điện tử hoặc ngân hàng có giấy phép | Ví Demo, 50.000.000đ cho người mua | **Mô phỏng**, vì giữ tiền hộ cần giấy phép trung gian thanh toán |
 | **Thời gian** | Chạy thật | Giờ thật. Chỉ tua được ở màn hệ thống bên ngoài | Đồng hồ thử nghiệm chỉ có ở màn mô phỏng |
 
-Người mua và người bán **không** thấy nút nào để tua giờ, giao hàng hộ, hay quyết định thay nhân viên. Những nút đó nằm ở hai màn mô phỏng, chỉ mở bằng chế độ giám khảo (`?judge=1`) và mã vận hành.
+Người mua và người bán **không** thấy nút nào để tua giờ, giao hàng hộ, hay quyết định thay nhân viên. Vận chuyển tự chạy ở máy chủ. Nút tua giờ và quyết định khiếu nại nằm ở màn `/mo-phong`, chỉ dùng được khi đăng nhập tài khoản nhân viên (hoặc có mã vận hành); tài khoản vận chuyển cũng vào `/mo-phong` để bấm sự cố.
 
 ## 2. Cách vào
 
 - **Đường dẫn công khai** (người dùng thường): `https://…` Trang chủ không có giao dịch mẫu, chỉ có khung dán chat.
-- **Đường dẫn cho giám khảo:** `https://…/?judge=1`. Bật thêm ba giao dịch mẫu có sẵn và lối vào hai màn mô phỏng.
+- **Đường dẫn dự phòng khi AI lỗi:** `https://…/?judge=1` bật thêm ba giao dịch mẫu có sẵn và ảnh mẫu, không cần AI.
+- **Tài khoản:** không bắt buộc để mua bán. Có bốn tài khoản dựng sẵn (người mua, người bán, nhân viên, vận chuyển); hai tài khoản đầu công khai trên trang đăng nhập, hai tài khoản sau gửi riêng. Xem `docs/huong-dan-giam-khao.md`.
 - **Hai thiết bị thật:** người mua một thiết bị (điện thoại), người bán thiết bị còn lại (laptop). Người bán vào bằng link mời mà người mua gửi qua Zalo (hoặc quét mã nếu gặp trực tiếp). Mỗi người chỉ thấy phần của mình.
 - **Chỉ có một thiết bị:** vẫn làm được bằng hai tab cùng trình duyệt, nhưng đây là phương án dự phòng, không phải cách trình bày chính.
 
@@ -68,7 +69,7 @@ Nhánh khiếu nại: người bán chọn "nhờ DealMate xem" thì mở màn *
 
 ## 7. Hướng dẫn một trang cho giám khảo (Yến soạn, dựa trên mục này)
 
-- Link công khai và link `?judge=1`; mã vận hành gửi riêng.
+- Link công khai; tài khoản nhân viên và vận chuyển gửi riêng (link `?judge=1` chỉ là dự phòng khi AI lỗi).
 - Sơ đồ một dòng: người mua → DealMate (giữ tiền) → người bán, kèm "đơn vị vận chuyển và nhân viên DealMate nằm ở màn mô phỏng".
 - Cách đóng hai vai: hai thiết bị (ưu tiên) hoặc hai tab.
 - Ba đoạn chat mẫu chép sẵn (hàng đúng, hàng sai, người bán đòi chuyển khoản trước).
