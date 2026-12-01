@@ -1,23 +1,22 @@
 'use client';
 import { HeroForm } from './HeroForm';
-import { HeroStage } from './HeroStage';
+import { PhoneChat } from './PhoneChat';
 import { Faq, Features, FinalCta, Footer, HeroText, Nav, Process } from './Sections';
 
-/**
- * Trang chủ. Hero vừa khít một màn hình khi mở web: chữ và thanh tạo giao dịch ở trên, sân khấu ảnh chiếm phần còn lại,
- * hai bàn tay sát hai mép trang. Quy trình, tính năng, hỏi đáp nằm bên dưới.
- */
+/** Trang chủ: bên trái tiêu đề và khung tạo giao dịch, bên phải một cuộc trò chuyện mẫu có DealMate làm chứng. */
 export default function Landing() {
   return (
     <div className="bg-cream-50">
       <Nav />
       <main>
-        <section id="bat-dau-hero" className="relative flex min-h-[calc(100svh-6.6rem)] flex-col overflow-hidden pt-6 sm:pt-8">
-          <div className="px-4">
-            <div className="anim-rise"><HeroText /></div>
-            <div className="anim-rise mt-4 sm:mt-5" style={{ animationDelay: '80ms' }}><HeroForm /></div>
+        <section id="bat-dau-hero" className="px-4 py-12 sm:py-16 lg:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+            <div>
+              <HeroText />
+              <div className="mt-8 max-w-xl"><HeroForm /></div>
+            </div>
+            <PhoneChat />
           </div>
-          <div className="anim-fade relative mt-1 min-h-[260px] flex-1"><HeroStage /></div>
         </section>
         <Process />
         <Features />

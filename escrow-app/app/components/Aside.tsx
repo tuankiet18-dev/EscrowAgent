@@ -17,7 +17,7 @@ export function ShipmentCard({ s }: { s: DealResponse['shipments'][number] }) {
     <section aria-label={`Theo dõi vận đơn ${s.waybill}`} className="anim-rise rounded-lg bg-white ring-1 ring-cream-100">
       <header className="flex items-start justify-between gap-3 border-b border-cream-100 px-4 py-3">
         <div>
-          <h2 className="font-serif text-lg font-semibold leading-tight tracking-tight text-ink-900">Theo dõi vận đơn</h2>
+          <h2 className="font-display text-lg font-semibold leading-tight tracking-tight text-ink-900">Theo dõi vận đơn</h2>
           <p className="mt-0.5 text-xs text-ink-900/60">{s.leg === 'out' ? 'Chiều giao đi' : 'Chiều trả về'} · mã <b className="font-mono font-semibold text-ink-900">{s.waybill}</b></p>
         </div>
         <SimTag />
@@ -44,24 +44,34 @@ export function ShipmentCard({ s }: { s: DealResponse['shipments'][number] }) {
   );
 }
 
-/** Dòng thời gian: mỗi dòng một sự kiện, giờ ở cột trái như sổ ghi chép. */
-export function Timeline({ v }: { v: DealResponse }) {
+/** Dòng thời gian dạng trò chuyện: việc của bạn bên phải (xanh), việc của bên kia bên trái, DealMate làm chứng ở giữa. */
+export function Timeline({ v, you = 'buyer' }: { v: DealResponse; you?: 'buyer' | 'seller' }) {
+  const days = [...v.events];
   return (
-    <section className="anim-rise rounded-lg bg-white ring-1 ring-cream-100">
+    <section className="anim-rise overflow-hidden rounded-lg bg-white ring-1 ring-cream-100">
       <header className="border-b border-cream-100 px-4 py-3">
-        <h2 className="font-serif text-lg font-semibold leading-tight tracking-tight text-ink-900">Dòng thời gian</h2>
+        <h2 className="font-display text-lg font-semibold leading-tight tracking-tight text-ink-900">Diễn biến giao dịch</h2>
+        <p className="mt-0.5 text-xs text-ink-900/60">DealMate ghi lại mọi bước để cả hai bên cùng thấy.</p>
       </header>
-      <ul className="max-h-80 divide-y divide-cream-100 overflow-auto px-4 text-sm">
-        {[...v.events].reverse().map((e, i) => (
-          <li key={i} className="grid grid-cols-[4.2rem_1fr] gap-3 py-2.5">
-            <time className="pt-0.5 font-mono text-[11px] leading-snug text-ink-900/50">{fmtTime(e.at)}</time>
-            <div>
-              <div className="text-ink-900">{eventText(e, v)}</div>
-              <div className="mt-0.5 text-xs text-ink-900/55">{ROLE_NAME[e.actor]}{e.source === 'simulated' ? ' · mô phỏng' : ''}</div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ol className="flex max-h-[26rem] flex-col gap-2 overflow-auto bg-cream-50 px-3 py-4 text-[14px] leading-snug">
+        {days.map((e, i) => {
+          const mine = e.actor === you;
+          const witness = e.actor !== 'buyer' && e.actor !== 'seller';
+          const text = eventText(e, v);
+          return (
+            <li key={i} className={cx('flex flex-col', witness ? 'items-center' : mine ? 'items-end' : 'items-start')}>
+              <div className={cx('max-w-[88%] px-3.5 py-2',
+                witness ? 'rounded-2xl bg-ink-900 text-center text-slate-100'
+                  : mine ? 'rounded-2xl rounded-br-md bg-brand-600 text-white' : 'rounded-2xl rounded-bl-md bg-white text-ink-900 ring-1 ring-cream-100')}>
+                {text}
+              </div>
+              <time className="mt-0.5 px-1 font-mono text-[11px] text-ink-900/45">
+                {witness ? ROLE_NAME[e.actor] : mine ? 'Bạn' : ROLE_NAME[e.actor]} lúc {fmtTime(e.at)}{e.source === 'simulated' ? ' (mô phỏng)' : ''}
+              </time>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

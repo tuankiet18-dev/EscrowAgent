@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
+import { z } from 'zod';
 import { DealResponseSchema, type DealStateName, type PresetId } from '../lib/api-types';
+
+const wireView = DealResponseSchema.extend({secretCode:z.string().optional(), viewerRole:z.enum(['buyer','seller'])});
+function linkedToken(link: string, origin: string) {
+  const token = new URLSearchParams(new URL(link, origin).hash.slice(1)).get('t');
+  assert.ok(token, 'Expected a party link');
+  return token;
+}
 
 async function main() {
   const origin = new URL(process.argv[2] || 'http://localhost:3000').origin;
   let cookie = '';
-  async function request(path: string, body?: object, expected = 200, sid = cookie) {
+  async function request(path: string, body?: object, expected = 200, token?: string) {
     const headers = new Headers();
-    if (sid) headers.set('cookie', sid);
+    if (path === '/api/deals' && cookie) headers.set('cookie', cookie);
+    if (token) headers.set('authorization', 'Bearer ' + token);
     if (body) headers.set('content-type', 'application/json');
     const response = await fetch(origin + path, {
       method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
@@ -25,19 +34,29 @@ async function main() {
   const milestones = ['picked', 'delivering', 'delivered'];
 
   async function runPreset(preset: PresetId) {
-    const created = DealResponseSchema.parse((await request('/api/deals', {preset,chat:''}, 201)).data);
+    const creator = preset === 'p3' ? 'seller' : 'buyer';
+    const raw = (await request('/api/deals', {preset,chat:'',role:creator}, 201)).data;
+    const created = wireView.parse(raw);
+    const self = linkedToken(raw.accessLinks.self, origin);
+    const invite = linkedToken(raw.accessLinks.invite, origin);
+    const tokens = creator === 'buyer' ? {buyer:self,seller:invite} : {buyer:invite,seller:self};
     assert.equal(created.state, 'DRAFT');
     assert.equal(created.preset, preset);
     const path = '/api/deals/' + created.dealId;
-    const reload = async () => DealResponseSchema.parse((await request(path)).data);
-    async function step(action: string, body: object, state: DealStateName) {
-      const view = DealResponseSchema.parse((await request(path + '/' + action, body)).data);
+    const reload = async () => wireView.parse((await request(path, undefined, 200, tokens.buyer)).data);
+    const joined = wireView.parse((await request(path + '/join', {}, 200, invite)).data);
+    assert.deepEqual(joined.parties, {buyer:true,seller:true});
+    async function step(action: string, {role,...body}: {role:'buyer'|'seller'; [key:string]:unknown}, state: DealStateName) {
+      const view = wireView.parse((await request(path + '/' + action, body, 200, tokens[role])).data);
+      assert.equal(view.viewerRole, role);
+      if (role === 'buyer') assert.equal(view.secretCode, undefined);
       assert.equal(view.state, state, action);
       return view;
     }
     async function deliver(waybill: string, leg: 'out' | 'return') {
       for (const status of [...milestones, 'delivered']) {
-        const view = DealResponseSchema.parse((await request('/api/carrier/webhook', {waybill,status})).data);
+        assert.deepEqual((await request('/api/carrier/webhook', {waybill,status})).data, {waybill,status});
+        const view = await reload();
         const inTransit = leg === 'out' ? 'IN_TRANSIT' : 'RETURN_IN_TRANSIT';
         const delivered = leg === 'out' ? 'INSPECTION' : 'RETURN_DELIVERED';
         assert.equal(view.state, status === 'delivered' ? delivered : inTransit);
@@ -57,7 +76,8 @@ async function main() {
       return;
     }
 
-    assert.equal(created.secretCode, '4821');
+    assert.equal(created.secretCode, undefined);
+    assert.equal((await request(path, undefined, 200, tokens.seller)).data.secretCode, '4821');
     await step('confirm', {role:'buyer',termsVersion:1}, 'DRAFT');
     await step('confirm', {role:'seller',termsVersion:1}, 'AWAITING_FUNDS');
     await Promise.all([1,2].map(() => step('fund', {role:'buyer'}, 'LOCKED')));
@@ -65,7 +85,6 @@ async function main() {
     assert.deepEqual(shipped.shippedIds?.imei_4_cuoi, [preset === 'p1' ? '8842' : '8824']);
     const waybill = shipped.shipments[0].waybill;
     await request(path, undefined, 404, '');
-    await request('/api/carrier/webhook', {waybill,status:'picked'}, 404, '');
     await deliver(waybill, 'out');
     const evidence = await step('evidence', {role:'buyer',usePreset:true}, 'INSPECTION');
     for (const key of ['model','dung_luong']) assert.equal(evidence.terms.find(t => t.key === key)?.result, 'pass', key);
@@ -73,7 +92,7 @@ async function main() {
       assert.equal(evidence.terms.find(t => t.key === key)?.result, preset === 'p1' ? 'pass' : 'fail', key);
     }
     assert.deepEqual(evidence.needsBuyer?.toSorted(), ['mau','tinh_trang_khung']);
-    const reloaded = DealResponseSchema.parse((await request(path)).data);
+    const reloaded = await reload();
     assert.deepEqual(reloaded.needsBuyer, evidence.needsBuyer, 'Reload must retain the outstanding inspection questions');
     assert.deepEqual(reloaded.results, evidence.results, 'Reload must retain the inspection evidence');
     for (const key of evidence.needsBuyer!) await step('answer', {role:'buyer',key,verdict:'pass'}, 'INSPECTION');
@@ -105,7 +124,7 @@ async function main() {
     }
 
     await step('inspect', {role:'buyer',buyerAccepts:false}, 'RELEASED');
-    const final = DealResponseSchema.parse((await request(path)).data);
+    const final = await reload();
     assert.equal(final.state, 'RELEASED');
     assert.deepEqual(final.balances, {buyer:35_000_000,escrow:0,seller:15_000_000});
     assert.deepEqual(final.shipments[0].history.map(entry => entry.status), ['created', ...milestones]);
@@ -117,11 +136,7 @@ async function main() {
     for (const type of ['FUND','INSPECT_RESULT']) assert.equal(final.events.filter(e => e.type === type).length, 1);
     console.log('P1 RELEASED', final.balances, 'shipment history and event counts verified');
   }
-  try {
-    for (const preset of ['p1','p2','p3'] as const) await runPreset(preset);
-  } finally {
-    await request('/api/session', {reset:true});
-  }
+  for (const preset of ['p1','p2','p3'] as const) await runPreset(preset);
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

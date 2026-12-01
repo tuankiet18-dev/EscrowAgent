@@ -1,3 +1,4 @@
+import { attachSession, sessionCookieId, startSession } from '../session';
 import { createHmac } from 'node:crypto';
 import { AI_CALLS_PER_IP_HOUR, AI_CALLS_PER_SESSION, HOUR } from '../config';
 import type { Db } from '../db';
@@ -26,4 +27,19 @@ export async function reserveAiCalls(db: Db, request: Request, sessionId: string
       WHERE rate_ip.calls+EXCLUDED.calls <= $4 RETURNING calls`, [ipHash, hour, count, AI_CALLS_PER_IP_HOUR]);
     if (!ip.rows.length) throw limited();
   });
+}
+
+// The visitor paying for a model call may be using a deal created on another device.
+export function requestQuota(db: Db, request: Request) {
+  let sessionId: string | undefined;
+  return {
+    async reserve(count = 1) {
+      requireLiveAi();
+      sessionId ??= (await startSession(db, sessionCookieId(request))).sessionId;
+      await reserveAiCalls(db, request, sessionId, count);
+    },
+    respond(response: Response) {
+      return sessionId ? attachSession(response, sessionId) : response;
+    },
+  };
 }

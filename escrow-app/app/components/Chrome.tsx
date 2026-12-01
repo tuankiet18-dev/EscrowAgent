@@ -29,12 +29,12 @@ export function StepperBar({ current }: { current: number }) {
   );
 }
 
-export function Aside({ v }: { v: DealResponse }) {
+export function Aside({ v, you }: { v: DealResponse; you?: 'buyer' | 'seller' }) {
   return (
     <aside className="space-y-5">
       <Wallet v={v} />
       {[...v.shipments].reverse().map(s => <ShipmentCard key={s.waybill} s={s} />)}
-      <Timeline v={v} />
+      <Timeline v={v} you={you} />
     </aside>
   );
 }

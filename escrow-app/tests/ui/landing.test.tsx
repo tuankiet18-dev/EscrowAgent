@@ -8,6 +8,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 import Landing from '../../app/components/landing/Landing';
 
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); push.mockReset(); });
+
 afterEach(cleanup);
 
 describe('trang chủ cho người dùng', () => {
@@ -29,10 +30,20 @@ describe('trang chủ cho người dùng', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('người dùng thường không thấy giao dịch mẫu; chế độ giám khảo thì có', async () => {
+    render(<Landing />);
+    expect(screen.queryByRole('button', { name: 'Hàng đúng' })).toBeNull();
+    cleanup();
+    sessionStorage.setItem('dealmate-judge', '1');
+    render(<Landing />);
+    expect((await screen.findAllByRole('button', { name: 'Hàng đúng' })).length).toBeGreaterThan(0);
+  });
+
   it('chọn vai người bán rồi xem thử: tạo giao dịch với đúng vai, lưu mã riêng, vào trang giao dịch', async () => {
+    sessionStorage.setItem('dealmate-judge', '1');
     render(<Landing />);
     fireEvent.click(screen.getAllByRole('radio', { name: 'Người bán' })[0]);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hàng đúng' })[0]);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Hàng đúng' }))[0]);
     await waitFor(() => expect(push).toHaveBeenCalled());
     const path = String(push.mock.calls[0][0]);
     expect(path).toMatch(/^\/d\//);

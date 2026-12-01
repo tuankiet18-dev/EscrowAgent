@@ -1,3 +1,4 @@
+import { accessSchema, partyRequest, staffFixture, staffPost, wireView } from './party-client';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -11,7 +12,6 @@ import { POST as reportMissing } from '../../app/api/deals/[id]/not-received/rou
 import { POST as shipReturn } from '../../app/api/deals/[id]/return-ship/route';
 import { POST as receiveReturn } from '../../app/api/deals/[id]/return-receive/route';
 import { POST as carrier } from '../../app/api/carrier/webhook/route';
-import { DealResponseSchema } from '../../lib/api-types';
 import { DISPUTE_MS, HOUR } from '../../lib/config';
 import * as database from '../../lib/db';
 import { act } from '../../lib/service';
@@ -19,6 +19,8 @@ import { act } from '../../lib/service';
 const db = new PGlite();
 beforeAll(async () => {
   await db.exec(readFileSync(new URL('../../lib/schema.sql', import.meta.url), 'utf8'));
+  await db.exec(accessSchema);
+  vi.stubEnv('STAFF_KEY', staffFixture);
   vi.spyOn(database, 'openDb').mockReturnValue(db);
 });
 afterAll(async () => { vi.restoreAllMocks(); await db.close(); });
@@ -36,7 +38,8 @@ async function funded(state: 'DISPUTED' | 'RETURN_DELIVERED' | 'IN_TRANSIT', tai
   expect(response.status).toBe(201);
   const cookie = response.headers.get('set-cookie')!.split(';')[0];
   const sid = cookie.slice(4);
-  const { dealId } = DealResponseSchema.parse(await response.json());
+  const draft = await response.json();
+  const { dealId } = wireView.parse(draft);
   for (const party of ['buyer','seller'] as const) {
     await act(db,sid,dealId,{type:'CONFIRM',actor:party,party,termsVersion:1});
   }
@@ -47,8 +50,8 @@ async function funded(state: 'DISPUTED' | 'RETURN_DELIVERED' | 'IN_TRANSIT', tai
     [dealId,state,tail ? JSON.stringify({imei_4_cuoi:[tail],serial_cuoi:null}) : null,
       state === 'IN_TRANSIT' ? 'carrier' : state === 'DISPUTED' ? 'buyer' : 'seller',deadline]);
   const ctx = {params:Promise.resolve({id:dealId})};
-  return {dealId,cookie, call:(handler:Handler,body:object) => handler(request(body,cookie),ctx),
-    get:async () => DealResponseSchema.parse(await (await reload(request({},cookie),ctx)).json())};
+  return {dealId,cookie, call:(handler:Handler,body:object) => handler(partyRequest(draft,body),ctx),
+    get:async () => wireView.parse(await (await reload(partyRequest(draft),ctx)).json())};
 }
 const held = {buyer:35_000_000,escrow:15_000_000,seller:0};
 const sellerRead = {role:'seller',usePreset:true};
@@ -117,7 +120,8 @@ it('keeps a replaced return waybill closed when the buyer creates a new one afte
   await d.call(respond,{role:'seller',kind:'refund'});
   const first = await (await d.call(shipReturn,{role:'buyer'})).json();
   const incident = {waybill:first.waybill,status:'damaged'};
-  expect(await (await carrier(request(incident,d.cookie))).json()).toMatchObject({state:'ARBITER',balances:held});
+  expect((await carrier(request(incident,d.cookie))).status).toBe(200);
+  expect(await d.get()).toMatchObject({state:'ARBITER',balances:held});
   await d.call(decide,{role:'arbiter',outcome:'refund',reason:'Buyer will return the parcel'});
   const second = await (await d.call(shipReturn,{role:'buyer'})).json();
   expect(second.waybill).not.toBe(first.waybill);
@@ -139,10 +143,10 @@ it('rejects an excessive requested discount or arbitration split as invalid inpu
 
 it('opens the return after seller silence and preserves escrow while the return is in transit', async () => {
   const d = await funded('DISPUTED');
-  expect((await advance(request({hours:DISPUTE_MS / HOUR + 1},d.cookie))).status).toBe(200);
+  expect((await advance(staffPost({hours:DISPUTE_MS / HOUR + 1,sessionId:d.cookie.slice(4)}))).status).toBe(200);
   expect(await d.get()).toMatchObject({state:'RETURNING',balances:held});
   const shipped = await (await d.call(shipReturn,{role:'buyer'})).json();
   await carrier(request({waybill:shipped.waybill,status:'picked'},d.cookie));
-  for (const hours of [72,72,56]) expect((await advance(request({hours},d.cookie))).status).toBe(200);
+  for (const hours of [72,72,56]) expect((await advance(staffPost({hours,sessionId:d.cookie.slice(4)}))).status).toBe(200);
   expect(await d.get()).toMatchObject({state:'RETURN_IN_TRANSIT',balances:held});
 });

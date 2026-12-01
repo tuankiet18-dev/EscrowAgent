@@ -183,7 +183,6 @@ export async function readUpload(request: Request, action: UploadAction) {
   for (const name of form.keys()) {
     if (!allowed.has(name)) throw invalid();
   }
-  const role = readText(form, 'role');
   let key: TermKey | undefined;
   if (action === 'retake') {
     const parsed = TermKeySchema.safeParse(readText(form, 'key'));
@@ -198,5 +197,5 @@ export async function readUpload(request: Request, action: UploadAction) {
     if (target === null) throw invalid();
     for (const file of files) photos.push(await readImage(target, file));
   }
-  return { role, key, photos };
+  return { key, photos };
 }

@@ -138,18 +138,39 @@ describe('mỗi bên một link riêng (danh tính theo mã)', () => {
     return { m, id, buyer: r.token, seller: r.inviteToken };
   };
 
-  it('người tạo thấy vai của mình và mã mời; bên kia vào bằng mã mời thì mã mời biến mất', () => {
+  it('mỗi bên thấy vai của mình; bên kia mở link (join) thì cờ đã vào bật; mã mời không nằm trong view', () => {
     const { m, id, buyer, seller } = make();
     let v = m.asViewer(buyer, () => m.getDeal(id));
-    expect(v.you).toBe('buyer');
-    expect(v.invite).toBe(seller);
+    expect(v.viewerRole).toBe('buyer');
     expect(v.parties).toEqual({ buyer: true, seller: false });
-    const sv = m.asViewer(seller, () => m.getDeal(id));
-    expect(sv.you).toBe('seller');
-    expect(sv.invite).toBeUndefined();
+    expect(JSON.stringify(v)).not.toContain(seller);
+    // thăm dò (GET) không đánh dấu đã mở link
+    const peek = m.asViewer(seller, () => m.getDeal(id));
+    expect(peek.viewerRole).toBe('seller');
+    expect(m.asViewer(buyer, () => m.getDeal(id)).parties).toEqual({ buyer: true, seller: false });
+    // mở trang bằng link thì mới tính
+    expect(m.asViewer(seller, () => m.joinAs(id)).parties).toEqual({ buyer: true, seller: true });
     v = m.asViewer(buyer, () => m.getDeal(id));
     expect(v.parties).toEqual({ buyer: true, seller: true });
-    expect(v.invite).toBeUndefined();
+    // gọi lại join không đổi gì
+    expect(m.asViewer(seller, () => m.joinAs(id)).parties).toEqual({ buyer: true, seller: true });
+  });
+
+  it('bên mua không thấy mã chụp ảnh gói hàng; bên bán thấy', () => {
+    const { m, id, buyer, seller } = make();
+    expect(m.asViewer(buyer, () => m.getDeal(id)).secretCode).toBeUndefined();
+    expect(m.asViewer(seller, () => m.getDeal(id)).secretCode).toMatch(/^\d{4}$/);
+  });
+
+  it('đổi link mời: link cũ mất hiệu lực, người được mời không đổi được, bên kia đã vào thì 409', () => {
+    const { m, id, buyer, seller } = make();
+    expect(() => m.asViewer(seller, () => m.rotateInvite(id))).toThrow(/không được thực hiện/);
+    const next = m.asViewer(buyer, () => m.rotateInvite(id)).inviteToken;
+    expect(next).not.toBe(seller);
+    expect(() => m.asViewer(seller, () => m.getDeal(id))).toThrow(/Không tìm thấy/);
+    expect(m.asViewer(next, () => m.getDeal(id)).viewerRole).toBe('seller');
+    m.asViewer(next, () => m.joinAs(id));
+    expect(() => m.asViewer(buyer, () => m.rotateInvite(id))).toThrow(/đã vào giao dịch/);
   });
 
   it('vai lấy từ mã, không từ nội dung gửi: người bán không đặt tiền được, người mua không gửi hàng được', () => {
@@ -171,8 +192,8 @@ describe('mỗi bên một link riêng (danh tính theo mã)', () => {
 
   it('createDeal cũ vẫn chạy không cần mã (chế độ một người xem cả hai bên) và không lộ danh tính', () => {
     const v = mk().createDeal({ chat: '', preset: 'p1' });
-    expect(v.you).toBeUndefined();
-    expect(v.invite).toBeUndefined();
+    expect(v.viewerRole).toBeUndefined();
+    expect(v.parties).toBeUndefined();
   });
 
   it('mã vận đơn của hai giao dịch khác nhau, bảng mô phỏng không cập nhật nhầm', () => {

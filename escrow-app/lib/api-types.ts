@@ -61,7 +61,7 @@ export const DealViewSchema = z.object({
   canXemKy: z.array(TermKeySchema),
   missingInfo: z.array(z.string()),
   refusedEscrow: z.boolean(),
-  secretCode: z.string(),
+  secretCode: z.string().optional(), // chỉ bên bán nhận mã chụp ảnh gói hàng (docs/deal-link-contract.md)
   balances: z.object({ buyer: z.number(), escrow: z.number(), seller: z.number() }),
   deadlines: z.object({
     ship: z.number().nullable(), delivery: z.number().nullable(), inspection: z.number().nullable(),
@@ -79,9 +79,10 @@ export const DealViewSchema = z.object({
   })),
   disputeSummary: z.string().optional(),
   // Danh tính theo link riêng từng bên (docs/ban-dung-that.md). Máy chủ cũ chưa có thì giao diện về chế độ một người xem cả hai bên.
-  you: z.enum(['buyer', 'seller']).optional(),
+  viewerRole: z.enum(['buyer', 'seller']).optional(),
   parties: z.object({ buyer: z.boolean(), seller: z.boolean() }).optional(),
-  invite: z.string().optional(),
+  // Chỉ có khi nhân viên đọc (bảng mô phỏng): phiên đích để tua giờ và đặt lại
+  sessionId: z.string().optional(),
   clockNow: z.number(),
 });
 export type DealView = z.infer<typeof DealViewSchema>;
@@ -112,7 +113,7 @@ export type DealResponse = z.infer<typeof DealResponseSchema>;
 export const Bodies = {
   session: z.object({ reset: z.literal(true).optional() }).strict(),
   advance: z.object({ hours: z.number().int().min(1).max(72) }).strict(),
-  createDeal: z.object({ chat: z.string(), chatDate: z.string().optional(), preset: PresetIdSchema.optional() }).strict(),
+  createDeal: z.object({ chat: z.string(), chatDate: z.string().optional(), preset: PresetIdSchema.optional(), role: z.enum(['buyer', 'seller']).optional() }).strict(),
   terms: z.object({
     role: z.enum(['buyer', 'seller']), termsVersion: z.number().int(),
     terms: z.array(z.object({ key: TermKeySchema, value: z.string() })),
