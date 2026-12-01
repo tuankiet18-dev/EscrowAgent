@@ -30,14 +30,3 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Ảnh của tôi có bị lưu không?', a: 'Không lưu ảnh gốc, chỉ giữ thông tin đọc được. Số điện thoại, số tài khoản, CCCD, email được che trước khi gửi cho AI.' },
   { q: 'Ảnh có thể bị làm giả không?', a: 'Có thể. Mã đối chiếu và mã máy (IMEI, số serial) giúp việc giả khó hơn nhưng không loại bỏ hoàn toàn. Hàng không có mã máy thì được bảo vệ yếu hơn.' },
 ];
-
-/**
- * Ảnh siêu thực cho sân khấu hero (docs/hero-images-prompts.md), WebP trong public/images.
- * Đặt `ready` thành false để dùng két vẽ bằng CSS khi chưa có ảnh.
- */
-export const HERO_IMAGES = {
-  ready: true,
-  left: '/images/hand-left.webp',
-  right: '/images/hand-right.webp',
-  vault: '/images/vault.webp',
-};

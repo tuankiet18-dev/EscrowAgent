@@ -69,7 +69,7 @@ export function MoneyRail({ v }: { v: DealResponse }) {
     <section className="anim-rise overflow-hidden rounded-lg bg-white ring-1 ring-cream-100">
       <header className="flex items-start justify-between gap-3 border-b border-cream-100 px-4 py-3">
         <div>
-          <h2 className="font-serif text-lg font-semibold leading-tight tracking-tight text-ink-900">Tiền đang ở đâu</h2>
+          <h2 className="font-display text-lg font-semibold leading-tight tracking-tight text-ink-900">Tiền đang ở đâu</h2>
           <p className="mt-0.5 text-xs text-ink-900/60">{where}</p>
         </div>
         <SimTag>Ví Demo · mô phỏng</SimTag>

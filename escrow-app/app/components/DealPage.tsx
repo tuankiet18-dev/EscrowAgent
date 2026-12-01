@@ -15,16 +15,16 @@ import { useParty } from './useParty';
 /** Thanh trên của trang giao dịch: logo, bạn là ai, lối sang danh sách và tạo mới. */
 export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
   return (
-    <header className="border-b border-cream-100 bg-cream-50 text-ink-900">
+    <header className="border-b border-cream-100 bg-white text-ink-900">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" aria-label="Về trang chủ" className="flex items-center gap-2.5">
           <Mark />
-          <span className="font-serif text-[1.4rem] font-bold tracking-tight">{APP_NAME}</span>
+          <span className="font-display text-[1.35rem] font-semibold tracking-tight">{APP_NAME}</span>
         </Link>
         <nav aria-label="Tài khoản" className="flex items-center gap-2 sm:gap-4">
-          {you ? <span className="rounded-full border border-ink-900/25 px-3 py-1 text-sm"><span className="text-ink-900/60">Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
+          {you ? <span className="rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700"><span>Bạn là </span><b className="font-semibold">{ROLE_NAME[you]}</b></span> : null}
           <Link href="/giao-dich" className="hidden text-sm font-medium text-ink-900/75 hover:text-ink-900 sm:inline">Giao dịch của tôi</Link>
-          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-md border border-ink-900 px-3 py-2 text-sm font-semibold hover:bg-ink-900 hover:text-white"><Plus className="size-4" />Giao dịch mới</Link>
+          <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-800"><Plus className="size-4" />Giao dịch mới</Link>
         </nav>
       </div>
     </header>
@@ -86,8 +86,8 @@ export default function DealPage({ id }: { id: string }) {
   return (
     <Shell you={you} busy={d.busy} dealId={v.dealId}>
       <section className="mb-6" aria-label="Giao dịch">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-900/55">Giao dịch</p>
-        <h1 className="mt-1 font-serif text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{v.product}</h1>
+        
+        <h1 className="mt-1 font-display text-[length:clamp(1.6rem,3vw,2.4rem)] font-semibold leading-tight tracking-tight text-ink-900">{v.product}</h1>
         <p className="mt-1 text-[15px] text-ink-900/70">
           {v.price ? <span className="font-mono font-bold text-ink-900">{money(v.price)}</span> : null}
           {v.price ? <span aria-hidden> · </span> : null}
@@ -102,7 +102,7 @@ export default function DealPage({ id }: { id: string }) {
           {v.invite ? <InvitePanel id={v.dealId} token={v.invite} other={other} joined={!!v.parties?.[other]} /> : null}
           <div key={v.state} className="anim-fade"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
         </main>
-        <Aside v={v} />
+        <Aside v={v} you={you} />
       </div>
     </Shell>
   );
@@ -116,7 +116,7 @@ function Shell({ children, you, busy, dealId }: { children: React.ReactNode; you
       <AppBar you={you} />
       <div className="mx-auto max-w-6xl px-4 py-7">{children}
         <footer className="mt-12 border-t border-cream-100 pt-6 pb-8 text-center text-xs text-ink-900/55">
-          <span className="mb-1 block font-serif text-base text-ink-900/70">{APP_TAGLINE}</span>
+          <span className="mb-1 block font-display text-base text-ink-900/70">{APP_TAGLINE}</span>
           {TEXT.footer}
           {dealId ? <> <Link href={`/mo-phong?deal=${dealId}`} className="font-semibold underline underline-offset-4">Bảng mô phỏng</Link></> : null}
         </footer>

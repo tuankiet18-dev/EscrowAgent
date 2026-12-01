@@ -45,7 +45,7 @@ export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
           <Link href="/" aria-label="Về trang chủ" className="flex items-center gap-3">
             <Mark />
             <div className="leading-tight">
-              <div className="font-serif text-[1.4rem] font-bold tracking-tight text-ink-900">{APP_NAME}</div>
+              <div className="font-display text-[1.4rem] font-bold tracking-tight text-ink-900">{APP_NAME}</div>
               <div className="hidden text-xs text-ink-900/60 sm:block">{APP_SUBTITLE}</div>
             </div>
           </Link>
@@ -89,7 +89,7 @@ export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
           </div>
         ) : null}
         <footer className="mt-10 pb-8 text-center text-xs text-ink-900/50">
-          <span className="mb-1 block font-serif text-base text-ink-900/70">{APP_TAGLINE}</span>
+          <span className="mb-1 block font-display text-base text-ink-900/70">{APP_TAGLINE}</span>
           {TEXT.footer}{judge ? ' Sản phẩm dự thi MoMo Tech Contest 2026.' : ''}
         </footer>
       </div>
