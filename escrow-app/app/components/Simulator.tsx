@@ -93,7 +93,7 @@ export default function Simulator() {
 
         {real && (viaAccount || carrierAccount) ? (
           <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Tài khoản vận hành">
-            <p className="text-sm text-ink-900/75">Đang đăng nhập: <b className="font-semibold text-ink-900">{account?.name}</b>{carrierAccount ? ' (đơn vị vận chuyển mô phỏng)' : ' (nhân viên DealMate)'}. Không cần nhập mã vận hành.</p>
+            <p className="text-sm text-ink-900/75">Đang đăng nhập: <b className="font-semibold text-ink-900">{account?.name}</b>. Không cần nhập mã vận hành.</p>
           </section>
         ) : real && accountReady ? (
           <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Mã vận hành">
