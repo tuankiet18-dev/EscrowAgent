@@ -49,7 +49,7 @@ export default function LoginPage() {
           {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-900/70">
-          Có tài khoản thì bạn mở lại giao dịch ở bất kỳ thiết bị nào. Không có tài khoản vẫn dùng được bằng link mà người kia gửi.
+          Đăng nhập để tạo giao dịch và mở lại giao dịch của bạn ở bất kỳ thiết bị nào. Link người kia gửi chỉ cho biết bạn là bên nào trong giao dịch.
         </p>
         {!enabled ? (
           <Card className="mt-6" title="Bản mô phỏng không có tài khoản">
