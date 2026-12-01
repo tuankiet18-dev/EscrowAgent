@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         dealId: r.id, state: r.state, product: r.product, price: r.price === null ? null : Number(r.price),
         waybill: r.waybill, leg: r.leg, status: r.status,
       }));
-    return privateJson({ role: account.role, deals });
+    const { rows: [flag] } = await db.query<{ value: string }>("SELECT value FROM app_flags WHERE key='carrier_manual'");
+    return privateJson({ role: account.role, manualMode: flag?.value === '1', deals });
   } catch (error) { return errorResponse(error); }
 }

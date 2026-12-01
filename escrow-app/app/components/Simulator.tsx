@@ -27,6 +27,7 @@ export default function Simulator() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [only, setOnly] = useState<string | null>(null);
+  const [manualMode, setManualMode] = useState(false);
   // Máy chủ thật: người vận hành nhập mã nhân viên (STAFF_KEY). Mã chỉ ở bộ nhớ của tab này, không nằm trong bundle.
   const real = api.mode === 'real';
   const [key, setKey] = useState('');
@@ -41,7 +42,7 @@ export default function Simulator() {
   const refresh = useCallback(async () => {
     if (carrierAccount) return;
     let queued: string[] = [];
-    if (viaAccount) { try { queued = (await api.staffQueue()).deals.map(d => d.dealId); } catch { /* bỏ qua */ } }
+    if (viaAccount) { try { const q = await api.staffQueue(); queued = q.deals.map(d => d.dealId); setManualMode(q.manualMode); } catch { /* bỏ qua */ } }
     const ids = api.backend ? api.backend.listAll().map(d => d.id) : [...new Set([...(only ? [only] : []), ...queued, ...myDealIds()])];
     const views: DealResponse[] = [];
     let first: string | null = null;
@@ -111,6 +112,11 @@ export default function Simulator() {
           {api.backend ? <span className="font-mono text-sm text-ink-900/60">{fmtTime(api.backend.clock)}</span> : null}
           <Button disabled={busy} onClick={() => advance(24)}><FastForward className="size-4" />Tua nhanh +24 giờ</Button>
           <Button variant="ghost" disabled={busy} onClick={async () => { try { await sim(() => api.reset()); await refresh(); } catch (e) { setError(message(e)); } }}><RotateCcw className="size-4" />{real ? 'Xóa mọi giao dịch trong phiên này' : 'Xóa mọi giao dịch thử'}</Button>
+          {viaAccount ? (
+            <Button variant="ghost" disabled={busy} onClick={async () => { try { await api.carrierManualMode(!manualMode); setManualMode(!manualMode); } catch (e) { setError(message(e)); } }}>
+              {manualMode ? 'Vận chuyển: đang bấm tay (bấm để tự chạy)' : 'Vận chuyển: tự chạy (bấm để chuyển sang bấm tay)'}
+            </Button>
+          ) : null}
           {only ? <Link href="/mo-phong" className="ml-auto text-sm font-semibold text-brand-600 underline underline-offset-4">Xem mọi giao dịch</Link> : null}
         </section>
         {error ? <p role="alert" className="mt-3 text-sm font-medium text-coral-600">{error}</p> : null}

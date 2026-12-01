@@ -12,6 +12,7 @@ import { POST as join } from '../../app/api/deals/[id]/join/route';
 import { POST as create } from '../../app/api/deals/route';
 import { POST as advance } from '../../app/api/session/advance/route';
 import { GET as queue } from '../../app/api/staff/deals/route';
+import { POST as setMode } from '../../app/api/carrier/mode/route';
 import { createAccount } from '../../lib/auth';
 import * as database from '../../lib/db';
 import { tokenFrom } from './party-client';
@@ -133,6 +134,15 @@ describe('hàng đợi vận hành', () => {
     expect(s.role).toBe('staff');
     expect(c.role).toBe('carrier');
     expect(c.deals.every((d: { waybill: string | null }) => d.waybill)).toBe(true); // vận chuyển chỉ thấy vận đơn
+    // chế độ bấm tay: nhân viên và vận chuyển bật được; người dùng thường và người lạ thì không
+    vi.stubEnv('STAFF_KEY', 'khoa-van-hanh-thu');
+    expect((await setMode(json({ manual: true }, { cookie: carrier }))).status).toBe(200);
+    expect((await (await get(staff)).json()).manualMode).toBe(true);
+    expect((await setMode(json({ manual: false }, { cookie: staff }))).status).toBe(200);
+    expect((await setMode(json({ manual: true }, { cookie: user }))).status).toBe(403);
+    expect((await setMode(json({ manual: true }))).status).toBe(403);
+    expect((await (await get(carrier)).json()).manualMode).toBe(false);
+    vi.unstubAllEnvs();
   });
 });
 

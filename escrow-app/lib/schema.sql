@@ -60,3 +60,9 @@ create table if not exists deal_access (
   created_at timestamptz not null default now(),
   primary key (deal_id, role)
 );
+-- Công tắc toàn hệ thống (ví dụ chế độ bấm tay cho vận chuyển mô phỏng).
+create table if not exists app_flags (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
