@@ -15,6 +15,8 @@ type Body<K extends keyof typeof Bodies> = z.infer<(typeof Bodies)[K]>;
 export interface ShipUpload { image: File; idImage?: File }
 export interface EvidenceUpload { images: File[]; unboxImage?: File }
 export interface ReturnUpload { image: File }
+/** Chụp lại ảnh cho một mục mà AI không đọc được (POST /evidence/retake: tệp `image` và trường `key`). */
+export interface RetakeUpload { key: string; image: File }
 export const MOCK_UPLOAD_MESSAGE = 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh tự tải. Hãy dùng ảnh mẫu để xem toàn bộ luồng.';
 
 export function buildForm(role: string | null, parts: Record<string, File | File[] | undefined>): FormData {
@@ -63,6 +65,7 @@ export interface Api {
   shipUpload(id: string, f: ShipUpload): Promise<DealResponse>;
   evidenceUpload(id: string, f: EvidenceUpload): Promise<DealResponse>;
   returnReceiveUpload(id: string, f: ReturnUpload): Promise<DealResponse>;
+  evidenceRetake(id: string, f: RetakeUpload): Promise<DealResponse>;
 }
 
 /** Chạy một hàm đồng bộ của mock như một lời gọi bất đồng bộ; lỗi vẫn là ApiException. */
@@ -121,6 +124,7 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     shipUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
     evidenceUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
     returnReceiveUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
+    evidenceRetake: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
   };
 }
 
@@ -243,6 +247,11 @@ export function createRealApi(): Api {
     shipUpload: (id, f) => post(id, 'ship', buildForm(null, { image: f.image, idImage: f.idImage })),
     evidenceUpload: (id, f) => post(id, 'evidence', buildForm(null, { images: f.images, unboxImage: f.unboxImage })),
     returnReceiveUpload: (id, f) => post(id, 'return-receive', buildForm(null, { image: f.image })),
+    evidenceRetake: (id, f) => {
+      const form = buildForm(null, { image: f.image });
+      form.append('key', f.key);
+      return post(id, 'evidence/retake', form);
+    },
   };
 }
 

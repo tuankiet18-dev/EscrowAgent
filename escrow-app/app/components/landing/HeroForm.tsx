@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { PresetId } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
+import { useJudge } from '../../../lib/client/judge';
 import { cx } from '../ui';
 
 export const DEAL_KEY = 'dealmate-deal-id';
@@ -22,9 +23,10 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ink = tone === 'ink';
+  const judge = useJudge();
 
   async function go(body: { chat: string; preset?: PresetId }) {
-    if (!body.preset && !body.chat.trim()) { setError('Hãy dán đoạn chat mua bán, hoặc xem thử một giao dịch mẫu.'); return; }
+    if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một giao dịch mẫu.' : 'Hãy dán đoạn chat mua bán.'); return; }
     setBusy(true); setError(null);
     try {
       const api = getApi();
@@ -69,15 +71,17 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
         className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-brand-700 active:translate-y-px disabled:opacity-60">
         {busy ? 'Đang tạo giao dịch…' : 'Tạo giao dịch an toàn'}<ArrowRight className="size-4" />
       </button>
-      <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>
-        <span className="mr-1">Chưa có chat? Xem thử một giao dịch mẫu:</span>
-        {PRESETS.map(p => (
-          <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
-            className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', ink ? 'text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-50')}>
-            {p.label}
-          </button>
-        ))}
-      </div>
+      {judge ? (
+        <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>
+          <span className="mr-1">Chế độ giám khảo, giao dịch mẫu:</span>
+          {PRESETS.map(p => (
+            <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}
+              className={cx('rounded-full px-2.5 py-1 font-medium underline decoration-1 underline-offset-4 transition disabled:opacity-50', ink ? 'text-white hover:bg-white/10' : 'text-ink-900 hover:bg-cream-50')}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {error ? <p role="alert" className={cx('mt-3 text-sm font-medium', ink ? 'text-coral-400' : 'text-coral-600')}>{error}</p> : null}
     </form>
   );

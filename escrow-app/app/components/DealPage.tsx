@@ -7,6 +7,7 @@ import { ROLE_NAME, TEXT, money, needsRole, stepOf, turnLine } from '../../lib/c
 import { dealLink, getIdentity } from '../../lib/client/identity';
 import { Aside, StepperBar } from './Chrome';
 import { Screen } from './Screen';
+import { useJudge } from '../../lib/client/judge';
 import { Button, Card, cx } from './ui';
 import { DemoStrip, Mark } from './landing/Sections';
 import type { Ctx } from './useDeal';
@@ -74,7 +75,7 @@ function InvitePanel({ id, other, joined, run, error }: {
 
 /**
  * Trang giao dịch cho một người: vai cố định theo link, không đổi qua lại. Bên kia làm gì, trang tự cập nhật.
- * Những việc không thể làm thật (vận chuyển, DealMate xem xét) mô phỏng ở /mo-phong.
+ * Những việc nằm ngoài hệ thống (đơn vị vận chuyển, nhân viên DealMate) mô phỏng ở /mo-phong, chỉ mở ở chế độ giám khảo.
  */
 export default function DealPage({ id }: { id: string }) {
   const d = useParty(id);
@@ -125,6 +126,7 @@ export default function DealPage({ id }: { id: string }) {
 }
 
 function Shell({ children, you, busy, dealId }: { children: React.ReactNode; you?: 'buyer' | 'seller'; busy?: boolean; dealId?: string }) {
+  const judge = useJudge();
   return (
     <div className="min-h-screen">
       {busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
@@ -134,7 +136,7 @@ function Shell({ children, you, busy, dealId }: { children: React.ReactNode; you
         <footer className="mt-12 border-t border-cream-100 pt-6 pb-8 text-center text-xs text-ink-900/55">
           <span className="mb-1 block font-display text-base text-ink-900/70">{APP_TAGLINE}</span>
           {TEXT.footer}
-          {dealId ? <> <Link href={`/mo-phong?deal=${dealId}`} className="font-semibold underline underline-offset-4">Bảng mô phỏng</Link></> : null}
+          {dealId && judge ? <> <Link href={`/mo-phong?deal=${dealId}`} className="font-semibold underline underline-offset-4">Hệ thống bên ngoài (mô phỏng)</Link></> : null}
         </footer>
       </div>
     </div>

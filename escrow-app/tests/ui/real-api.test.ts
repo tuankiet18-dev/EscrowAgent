@@ -62,6 +62,19 @@ describe('giao diện nói chuyện với máy chủ thật theo hợp đồng l
     expect(header(calls[0], 'content-type')).toBeUndefined();
   });
 
+  it('chụp lại ảnh: multipart có tệp và mục cần chụp lại, có Bearer, không có role', async () => {
+    saveIdentity('d1', { token: 'ma-cua-toi-12345678' });
+    stub(() => json(view({ viewerRole: 'buyer' })));
+    const f = new File([new Uint8Array(5)], 'imei.jpg', { type: 'image/jpeg' });
+    await createRealApi().evidenceRetake('d1', { key: 'imei_4_so_cuoi', image: f });
+    expect(calls[0].url).toBe('/api/deals/d1/evidence/retake');
+    const form = calls[0].init.body as FormData;
+    expect(form.get('key')).toBe('imei_4_so_cuoi');
+    expect(form.get('image')).toBeInstanceOf(File);
+    expect(form.has('role')).toBe(false);
+    expect(header(calls[0], 'authorization')).toBe('Bearer ma-cua-toi-12345678');
+  });
+
   it('mở trang gọi join; đổi link mời lưu mã mới và nhận 409 khi bên kia đã vào', async () => {
     saveIdentity('d1', { token: 'ma-cua-toi-12345678', invite: 'ma-cu-12345678' });
     stub(c => c.url.endsWith('/join') ? json(view({ viewerRole: 'buyer', parties: { buyer: true, seller: false } }))

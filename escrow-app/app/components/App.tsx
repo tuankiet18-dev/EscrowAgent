@@ -1,5 +1,4 @@
 'use client';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FastForward, Plus, RotateCcw } from 'lucide-react';
 import { APP_NAME, APP_SUBTITLE, APP_TAGLINE } from '../../lib/config';
@@ -9,22 +8,8 @@ import { StartCard } from './Steps123';
 import { Screen } from './Screen';
 import { Button, Notice, cx } from './ui';
 import { DemoStrip, Mark } from './landing/Sections';
+import { useJudge } from '../../lib/client/judge';
 import { availableRoles, useDeal, type Ctx } from './useDeal';
-
-/** Chế độ giám khảo (?judge=1): hiện giờ mô phỏng, tua nhanh, đặt lại. Người dùng thường không thấy các công cụ này. */
-function useJudge(forced?: boolean) {
-  const [judge, setJudge] = useState(!!forced);
-  useEffect(() => {
-    if (forced !== undefined) return;
-    try {
-      const q = new URLSearchParams(window.location.search).get('judge');
-      if (q === '1') sessionStorage.setItem('dealmate-judge', '1');
-      if (q === '0') sessionStorage.removeItem('dealmate-judge');
-      setJudge(sessionStorage.getItem('dealmate-judge') === '1');
-    } catch { /* bỏ qua */ }
-  }, [forced]);
-  return judge;
-}
 
 export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
   const d = useDeal();

@@ -71,10 +71,10 @@ export default function Simulator() {
       <AppBar />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-[11px] font-semibold text-ink-900/55">Bản dùng thử</p>
-        <h1 className="mt-1 font-display text-[length:clamp(1.7rem,3vw,2.5rem)] font-semibold leading-tight tracking-tight text-ink-900">Bảng mô phỏng</h1>
+        <h1 className="mt-1 font-display text-[length:clamp(1.7rem,3vw,2.5rem)] font-semibold leading-tight tracking-tight text-ink-900">Hệ thống bên ngoài (mô phỏng)</h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-900/70">
-          Người mua và người bán dùng trang giao dịch riêng của mình. Trang này thay cho những việc ngoài đời mà bản dùng thử không làm thật được:
-          đơn vị vận chuyển cập nhật trạng thái, DealMate xem xét khi có khiếu nại, và thời gian trôi qua.
+          Ngoài đời, người mua và người bán chỉ dùng trang giao dịch của mình. Hai bên còn lại nằm ở hệ thống khác: đơn vị vận chuyển tự gửi trạng thái vận đơn,
+          nhân viên DealMate xem xét khi có khiếu nại. Bản dùng thử không nối được hai hệ thống đó nên trang này đóng vai chúng. Đồng hồ cũng chỉ tua được ở đây.
         </p>
 
         {real ? (
@@ -96,7 +96,7 @@ export default function Simulator() {
         </section>
         {error ? <p role="alert" className="mt-3 text-sm font-medium text-coral-600">{error}</p> : null}
 
-        <h2 className="mt-8 font-display text-2xl font-semibold text-ink-900">Đơn vị vận chuyển</h2>
+        <h2 className="mt-8 font-display text-2xl font-semibold text-ink-900">Hệ thống của đơn vị vận chuyển</h2>
         {withCarrier.length === 0 ? <p className="mt-2 text-[15px] text-ink-900/60">Chưa có vận đơn nào cần cập nhật.</p> : null}
         <div className="mt-3 space-y-5">
           {withCarrier.map(v => (
@@ -107,7 +107,7 @@ export default function Simulator() {
           ))}
         </div>
 
-        <h2 className="mt-10 font-display text-2xl font-semibold text-ink-900">DealMate xem xét</h2>
+        <h2 className="mt-10 font-display text-2xl font-semibold text-ink-900">Bàn làm việc của nhân viên DealMate</h2>
         {withArbiter.length === 0 ? <p className="mt-2 text-[15px] text-ink-900/60">Chưa có giao dịch nào cần DealMate quyết định.</p> : null}
         <div className="mt-3 space-y-5">
           {withArbiter.map(v => <ArbiterCard key={v.dealId} ctx={ctxFor(v, 'arbiter')} />)}
