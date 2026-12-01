@@ -171,6 +171,10 @@ describe('bắt buộc đăng nhập (REQUIRE_LOGIN=1)', () => {
     // chính chủ đọc giao dịch bằng link kèm đăng nhập vẫn được
     const read = await getDeal(new Request(`${origin}/api/deals/${id}`, { headers: { authorization: 'Bearer ' + self, cookie: buyer } }), ctx(id));
     expect((await read.json()).viewerRole).toBe('buyer');
+    // hai tài khoản dùng chung một máy: trình duyệt còn link của người bán, người mua đăng nhập vẫn vào được bằng vai của mình
+    const shared = await getDeal(new Request(`${origin}/api/deals/${id}`, { headers: { authorization: 'Bearer ' + invite, cookie: buyer } }), ctx(id));
+    expect(shared.status).toBe(200);
+    expect((await shared.json()).viewerRole).toBe('buyer');
     vi.unstubAllEnvs();
   });
 

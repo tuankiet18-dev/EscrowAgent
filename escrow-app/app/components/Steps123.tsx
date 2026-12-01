@@ -124,7 +124,7 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
         ))}
       </ul>
       {v.missingInfo.length ? (
-        <p className="mt-3 text-sm text-ink-900/60"><b className="font-semibold text-ink-900/80">Thông tin còn thiếu (gợi ý, không bắt buộc): </b>{v.missingInfo.join('; ')}.</p>
+        <p className="mt-3 text-sm text-ink-900/60"><b className="font-semibold text-ink-900/80">Thông tin còn thiếu (gợi ý, không bắt buộc): </b>{v.missingInfo.map(k => ({ coc_vnd: 'tiền cọc', han_ban_giao: 'hạn bàn giao' } as Record<string, string>)[k] ?? k).join('; ')}.</p>
       ) : null}
       <div className="mt-4 flex items-center gap-4 text-sm">
         <span className="text-ink-900/60">Đã đồng ý</span>

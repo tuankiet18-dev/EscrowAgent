@@ -48,18 +48,21 @@ export async function readAccess(db: Sql, request: Request, id: string): Promise
       'SELECT d.session_id, a.role FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.token_hash=$2',
       [id, hash]);
     if (row) {
+      let usable = true;
       if (loginRequired()) {
         // Link chỉ cho biết vai; người dùng phải đăng nhập, và vai đó thuộc về đúng một tài khoản.
         const claimant = await claimantId(db, request);
         if (!claimant) throw notSignedIn();
         const { rows: [owner] } = await db.query<{account_id:string|null}>(
           'SELECT account_id FROM deal_access WHERE deal_id=$1 AND role=$2', [id, row.role]);
-        if (owner?.account_id && owner.account_id !== claimant) throw notFound();
-        if (!owner?.account_id) {
+        if (owner?.account_id && owner.account_id !== claimant) {
+          // Trình duyệt còn link của bên kia (hai tài khoản dùng chung một máy): bỏ link, xét vai của chính tài khoản này.
+          usable = false;
+        } else if (!owner?.account_id) {
           await db.query('UPDATE deal_access SET account_id=$3 WHERE deal_id=$1 AND role=$2 AND account_id IS NULL', [id, row.role, claimant]);
         }
       }
-      return {sessionId:row.session_id, role:row.role, digest:hash};
+      if (usable) return {sessionId:row.session_id, role:row.role, digest:hash};
     }
   }
   // Không có link hợp lệ: người đã đăng nhập và đã nhận vai trong giao dịch này vẫn vào được từ thiết bị khác.
