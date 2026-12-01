@@ -41,11 +41,11 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 |---|---|
 | `npm run check` | `tsc --noEmit` và toàn bộ test (chạy trước khi commit) |
 | `npm run build` | Build Next |
-| `npm run db:migrate` | Tạo bảng từ `lib/schema.sql` (một lần cho mỗi cơ sở dữ liệu) |
+| `npm run db:migrate` | Cơ sở dữ liệu mới: tạo bảng từ `lib/schema.sql`. Đã có bảng: áp các tệp trong `lib/migrations` (chạy lại an toàn). Chạy lại mỗi khi cập nhật code có migration mới |
 | `npm run db:ping` | Kiểm tra `DATABASE_URL` |
 | `npm run smoke -- <địa chỉ>` | Chạy kịch bản qua HTTP vào máy chủ thật |
 
-Biến môi trường (xem `.env.example`): `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `LLM_DISABLED`, `NEXT_PUBLIC_API_MODE`. Đặt `LLM_DISABLED=1` thì ba kịch bản mẫu vẫn chạy trọn mà không cần AI.
+Biến môi trường (xem `.env.example`): `DATABASE_URL`, `STAFF_KEY` (mã vận hành cho `/mo-phong`), `OPENAI_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `IP_SALT`, `LLM_DISABLED`, `NEXT_PUBLIC_API_MODE`. Đặt `LLM_DISABLED=1` thì ba kịch bản mẫu vẫn chạy trọn mà không cần AI.
 
 ## Công nghệ
 

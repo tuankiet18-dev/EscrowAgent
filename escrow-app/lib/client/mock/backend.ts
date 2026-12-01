@@ -116,6 +116,33 @@ export class MockBackend {
     this.save();
     return t.role;
   }
+  /** Mở trang bằng link: ghi lần đầu mở link của vai này (lần sau giữ nguyên), trả view theo vai. */
+  joinAs(id: string): DealResponse {
+    this.sync();
+    const d = this.need(id);
+    const me = this.viewerRole(id);
+    if (!me) throw new ApiException(404, 'NotFound', 'Không tìm thấy giao dịch.');
+    this.s.joined[id] = { ...(this.s.joined[id] ?? { buyer: false, seller: false }), [me]: true };
+    this.settle(d);
+    this.save();
+    return this.view(d);
+  }
+  /** Người tạo đổi link mời khi bên kia chưa vào; link cũ mất hiệu lực ngay. */
+  rotateInvite(id: string): { inviteToken: string } {
+    this.sync();
+    this.need(id);
+    const me = this.viewerRole(id);
+    const c = this.s.creators[id];
+    if (!me || !c || c.role !== me) throw new ApiException(403, 'Forbidden', DOMAIN_ERRORS.Forbidden[1]);
+    const other: Party = me === 'buyer' ? 'seller' : 'buyer';
+    if (this.s.joined[id]?.[other]) throw new ApiException(409, 'InviteAlreadyUsed', 'Người kia đã vào giao dịch, không đổi link được nữa.');
+    delete this.s.tokens[c.inviteToken];
+    const inviteToken = rid() + rid();
+    this.s.tokens[inviteToken] = { dealId: id, role: other };
+    this.s.creators[id] = { role: me, inviteToken };
+    this.save();
+    return { inviteToken };
+  }
   listAll(): { id: string; product: string; state: DealState; price: number | null }[] {
     this.sync();
     return Object.values(this.s.deals).map(d => ({ id: d.id, product: d.product, state: d.state, price: d.price }));
@@ -176,8 +203,6 @@ export class MockBackend {
   getDeal(id: string): DealResponse {
     this.sync();
     const d = this.need(id);
-    const me = this.viewerRole(id);
-    if (me) this.s.joined[id] = { ...(this.s.joined[id] ?? { buyer: false, seller: false }), [me]: true };
     this.settle(d);
     this.save();
     return this.view(d);
@@ -390,15 +415,11 @@ export class MockBackend {
   }
 
   // ---------- DealView ----------
-  /** Phần riêng của người xem: vai, bên kia đã vào chưa, và mã mời (chỉ người tạo thấy, tới khi bên kia vào). */
+  /** Phần riêng của người xem: vai và bên nào đã mở link. Mã mời không nằm trong view (chỉ có ở lần tạo và khi đổi link). */
   private identityFields(d: MockDeal) {
-    const you = this.viewerRole(d.id)!;
+    const viewerRole = this.viewerRole(d.id)!;
     const joined = this.s.joined[d.id] ?? { buyer: false, seller: false };
-    const c = this.s.creators[d.id];
-    return {
-      you, parties: { ...joined },
-      ...(c && c.role === you && !joined[you === 'buyer' ? 'seller' : 'buyer'] ? { invite: c.inviteToken } : {}),
-    };
+    return { viewerRole, parties: { ...joined } };
   }
   private view(d: MockDeal): DealResponse {
     const ins = this.inspection(d);
@@ -413,7 +434,7 @@ export class MockBackend {
         return { ...t, ...(r ? { result: r.verdict, shown: r.shown, ...(r.source ? { source: r.source } : {}), ...(r.note ? { note: r.note } : {}) } : {}) };
       }),
       confirmed: { ...c.confirmed }, warnings: [...d.warnings], canXemKy: [], missingInfo: [...d.missingInfo],
-      refusedEscrow: d.refusedEscrow, secretCode: d.secretCode, balances: { ...d.bal },
+      refusedEscrow: d.refusedEscrow, ...(this.viewerRole(d.id) === 'buyer' ? {} : { secretCode: d.secretCode }), balances: { ...d.bal },
       deadlines: {
         ship: c.shipDeadline, delivery: c.deliveryDeadline, inspection: c.inspectionDeadline, dispute: c.disputeDeadline,
         offer: c.offerDeadline, return: c.returnDeadline, returnReceive: c.returnReceiveDeadline,

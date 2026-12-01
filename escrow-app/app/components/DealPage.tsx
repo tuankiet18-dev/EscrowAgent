@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Check, Copy, Plus } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE } from '../../lib/config';
 import { ROLE_NAME, TEXT, money, needsRole, stepOf, turnLine } from '../../lib/client/labels';
-import { dealLink } from '../../lib/client/identity';
+import { dealLink, getIdentity } from '../../lib/client/identity';
 import { Aside, StepperBar } from './Chrome';
 import { Screen } from './Screen';
 import { Button, Card, cx } from './ui';
@@ -31,27 +31,43 @@ export function AppBar({ you }: { you?: 'buyer' | 'seller' }) {
   );
 }
 
-/** Người tạo giao dịch gửi link riêng cho bên kia. Hiện tới khi bên kia mở link. */
-function InvitePanel({ id, token, other, joined }: { id: string; token: string; other: 'buyer' | 'seller'; joined: boolean }) {
+/** Người tạo giao dịch gửi link riêng cho bên kia. Hiện tới khi bên kia mở link. Mất link thì tạo link mới (link cũ hết hiệu lực). */
+function InvitePanel({ id, other, joined, run, error }: {
+  id: string; other: 'buyer' | 'seller'; joined: boolean; run: Ctx['run']; error: string | null;
+}) {
   const [copied, setCopied] = useState(false);
-  const link = dealLink(id, token);
+  const [stored, setStored] = useState<string | undefined>(() => getIdentity(id)?.invite);
   const name = ROLE_NAME[other].toLowerCase();
+  const link = stored ? dealLink(id, stored) : null;
   const copy = async () => {
+    if (!link) return;
     try { await navigator.clipboard.writeText(link); } catch { /* chọn thủ công */ }
     setCopied(true); setTimeout(() => setCopied(false), 2000);
+  };
+  const renew = async () => {
+    const ok = await run(async a => { const r = await a.rotateInvite(id); setStored(r.inviteToken); return a.getDeal(id); });
+    if (ok) setCopied(false);
   };
   return (
     <Card title={`Mời ${name} vào giao dịch`} eyebrow="Bước đầu tiên">
       <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">Gửi link này cho {name} qua Zalo hoặc Facebook. Họ mở link là thấy đúng giao dịch này, không cần tạo tài khoản.</p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input readOnly aria-label={`Link mời ${name}`} value={link} onFocus={e => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-md border-0 bg-cream-50 px-3.5 py-2.5 font-mono text-[13px] text-ink-900 ring-1 ring-ink-900/20" />
-        <Button variant="primary" onClick={copy}>{copied ? <><Check className="size-4" />Đã sao chép</> : <><Copy className="size-4" />Sao chép link</>}</Button>
+      {link ? (
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <input readOnly aria-label={`Link mời ${name}`} value={link} onFocus={e => e.currentTarget.select()}
+            className="min-w-0 flex-1 rounded-md border-0 bg-cream-50 px-3.5 py-2.5 font-mono text-[13px] text-ink-900 ring-1 ring-ink-900/20" />
+          <Button variant="primary" onClick={copy}>{copied ? <><Check className="size-4" />Đã sao chép</> : <><Copy className="size-4" />Sao chép link</>}</Button>
+        </div>
+      ) : (
+        <p className="mt-4 text-sm text-ink-900/70">Trình duyệt này không còn giữ link mời. Tạo link mới để gửi lại.</p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm text-ink-900/70" aria-live="polite">
+          <span className={cx('size-2 rounded-full', joined ? 'bg-vault-500' : 'animate-pulse bg-amber-500')} />
+          {joined ? `${ROLE_NAME[other]} đã vào giao dịch.` : `Chờ ${name} mở link…`}
+        </p>
+        {!joined ? <button type="button" onClick={renew} className="text-sm font-semibold text-brand-600 underline underline-offset-4">{link ? 'Đổi sang link mới' : 'Tạo link mới'}</button> : null}
       </div>
-      <p className="mt-4 flex items-center gap-2 text-sm text-ink-900/70" aria-live="polite">
-        <span className={cx('size-2 rounded-full', joined ? 'bg-vault-500' : 'animate-pulse bg-amber-500')} />
-        {joined ? `${ROLE_NAME[other]} đã vào giao dịch.` : `Chờ ${name} mở link…`}
-      </p>
+      {error ? <p role="alert" className="mt-2 text-sm font-medium text-coral-600">{error}</p> : null}
     </Card>
   );
 }
@@ -78,7 +94,7 @@ export default function DealPage({ id }: { id: string }) {
     );
   }
 
-  const you = v.you ?? 'buyer';
+  const you = v.viewerRole ?? 'buyer';
   const other = you === 'buyer' ? 'seller' : 'buyer';
   const ctx: Ctx = { api: d.api, v, role: you, setRole: () => {}, busy: d.busy, error: d.error, run: d.run, fail: d.setError, fixed: true };
   const mine = needsRole(v) === you;
@@ -99,7 +115,7 @@ export default function DealPage({ id }: { id: string }) {
       <StepperBar current={stepOf(v)} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <main aria-busy={d.busy} className="min-w-0 space-y-5">
-          {v.invite ? <InvitePanel id={v.dealId} token={v.invite} other={other} joined={!!v.parties?.[other]} /> : null}
+          {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} /> : null}
           <div key={v.state} className="anim-fade"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
         </main>
         <Aside v={v} you={you} />

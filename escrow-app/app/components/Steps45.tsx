@@ -201,7 +201,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           <div className="mb-4 grid gap-5 sm:grid-cols-2">
             <PhotoPicker label="Ảnh Cài đặt → Pin, Giới thiệu" hint={`Tối đa ${INSPECT_IMAGES_MAX} ảnh.`} files={photos} onChange={setPhotos}
               multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} onWorking={onWorking} />
-            <PhotoPicker label={`Ảnh mở hộp có mã ${v.secretCode}`} hint="Món hàng cạnh tờ giấy có mã của người bán." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
+            <PhotoPicker label={v.secretCode ? `Ảnh mở hộp có mã ${v.secretCode}` : 'Ảnh mở hộp, thấy tờ giấy mã của người bán'} hint="Món hàng cạnh tờ giấy có mã của người bán trong gói hàng." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="primary" disabled={ctx.busy || packing || !photos.length} onClick={() => {

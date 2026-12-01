@@ -25,18 +25,25 @@ export default function Simulator() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [only, setOnly] = useState<string | null>(null);
+  // Máy chủ thật: người vận hành nhập mã nhân viên (STAFF_KEY). Mã chỉ ở bộ nhớ của tab này, không nằm trong bundle.
+  const real = api.mode === 'real';
+  const [key, setKey] = useState('');
+  const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, key || undefined);
 
   const refresh = useCallback(async () => {
-    const ids = api.backend ? api.backend.listAll().map(d => d.id) : myDealIds();
+    const ids = api.backend ? api.backend.listAll().map(d => d.id) : [...new Set([...(only ? [only] : []), ...myDealIds()])];
     const views: DealResponse[] = [];
     for (const id of ids) {
-      try { views.push(await asSimulator(() => api.getDeal(id))); } catch { /* bỏ qua giao dịch lạ */ }
+      try { views.push(await sim(() => api.getDeal(id))); } catch { /* bỏ qua giao dịch lạ */ }
     }
     setDeals(views);
-  }, [api]);
+  }, [api, key, only]);
 
   useEffect(() => {
-    try { setOnly(new URLSearchParams(window.location.search).get('deal')); } catch { /* bỏ qua */ }
+    try {
+      setOnly(new URLSearchParams(window.location.search).get('deal'));
+      setKey(sessionStorage.getItem('dealmate-staff') ?? '');
+    } catch { /* bỏ qua */ }
     void refresh();
     const t = setInterval(() => { if (!document.hidden) void refresh(); }, 3000);
     return () => clearInterval(t);
@@ -47,7 +54,7 @@ export default function Simulator() {
     api, v, role, setRole: () => {}, busy, error, fail: setError,
     run: async fn => {
       setBusy(true); setError(null);
-      try { await asSimulator(() => fn(api, v.dealId)); await refresh(); return true; }
+      try { await sim(() => fn(api, v.dealId)); await refresh(); return true; }
       catch (e) { setError(message(e)); return false; }
       finally { setBusy(false); }
     },
@@ -56,7 +63,7 @@ export default function Simulator() {
   const shown = only ? deals.filter(d => d.dealId === only) : deals;
   const withCarrier = shown.filter(d => activeShipment(d));
   const withArbiter = shown.filter(d => d.state === 'ARBITER');
-  const advance = async (h: number) => { setBusy(true); setError(null); try { await asSimulator(() => api.advance(h)); await refresh(); } catch (e) { setError(message(e)); } finally { setBusy(false); } };
+  const advance = async (h: number) => { setBusy(true); setError(null); try { await sim(() => api.advance(h)); await refresh(); } catch (e) { setError(message(e)); } finally { setBusy(false); } };
 
   return (
     <div className="min-h-screen">
@@ -70,11 +77,21 @@ export default function Simulator() {
           đơn vị vận chuyển cập nhật trạng thái, DealMate xem xét khi có khiếu nại, và thời gian trôi qua.
         </p>
 
+        {real ? (
+          <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Mã vận hành">
+            <label htmlFor="staff-key" className="text-sm font-semibold text-ink-900">Mã vận hành</label>
+            <p className="mt-0.5 text-sm text-ink-900/65">Bản dùng thử cần mã này để thay đơn vị vận chuyển, DealMate và đồng hồ. Mã chỉ lưu trong tab này.</p>
+            <input id="staff-key" type="password" autoComplete="off" value={key}
+              onChange={e => { setKey(e.target.value); try { sessionStorage.setItem('dealmate-staff', e.target.value); } catch { /* bỏ qua */ } }}
+              className="mt-3 w-full max-w-sm rounded-md border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600" />
+          </section>
+        ) : null}
+
         <section className="mt-8 flex flex-wrap items-center gap-3 border-y border-cream-100 py-4" aria-label="Thời gian">
           <span className="text-sm font-semibold text-ink-900">Thời gian</span>
           {api.backend ? <span className="font-mono text-sm text-ink-900/60">{fmtTime(api.backend.clock)}</span> : null}
           <Button disabled={busy} onClick={() => advance(24)}><FastForward className="size-4" />Tua nhanh +24 giờ</Button>
-          {api.backend ? <Button variant="ghost" disabled={busy} onClick={async () => { await asSimulator(() => api.reset()); await refresh(); }}><RotateCcw className="size-4" />Xóa mọi giao dịch thử</Button> : null}
+          <Button variant="ghost" disabled={busy} onClick={async () => { try { await sim(() => api.reset()); await refresh(); } catch (e) { setError(message(e)); } }}><RotateCcw className="size-4" />{real ? 'Xóa mọi giao dịch trong phiên này' : 'Xóa mọi giao dịch thử'}</Button>
           {only ? <Link href="/mo-phong" className="ml-auto text-sm font-semibold text-brand-600 underline underline-offset-4">Xem mọi giao dịch</Link> : null}
         </section>
         {error ? <p role="alert" className="mt-3 text-sm font-medium text-coral-600">{error}</p> : null}

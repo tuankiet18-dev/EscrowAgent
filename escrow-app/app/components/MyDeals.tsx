@@ -42,7 +42,7 @@ export default function MyDeals() {
         ) : null}
         <ul className="mt-6 divide-y divide-cream-100 border-y border-cream-100">
           {(deals ?? []).map(v => {
-            const you = v.you ?? getIdentity(v.dealId)?.role ?? 'buyer';
+            const you = v.viewerRole ?? getIdentity(v.dealId)?.role ?? 'buyer';
             return (
               <li key={v.dealId}>
                 <Link href={`/d/${v.dealId}`} className="flex items-center justify-between gap-4 py-4 hover:bg-white/60">
