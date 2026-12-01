@@ -1,6 +1,10 @@
 'use client';
 import type { DealResponse } from '../../lib/api-types';
 import { ROLE_NAME, SHIP_TEXT, eventText, fmtTime } from '../../lib/client/labels';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { activeShipment } from '../../lib/client/labels';
+import { getApi } from '../../lib/client/api';
+import { useJudge } from '../../lib/client/judge';
 import { SimTag, cx } from './ui';
 
 export { MoneyRail as Wallet } from './MoneyRail';
@@ -73,5 +77,42 @@ export function Timeline({ v, you = 'buyer' }: { v: DealResponse; you?: 'buyer' 
         })}
       </ol>
     </section>
+  );
+}
+
+
+const AUTO_STEPS = ['picked', 'delivering', 'delivered'] as const;
+const AUTO_GAP_MS = 4500;
+
+/** Chế độ giám khảo: đóng vai đơn vị vận chuyển gọi cổng công khai lần lượt lấy hàng, đang giao, giao xong. Không cần mã nhân viên. */
+export function CarrierAutoplay({ v }: { v: DealResponse }) {
+  const judge = useJudge();
+  const api = useMemo(() => getApi(), []);
+  const sp = activeShipment(v);
+  const [running, setRunning] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
+  if (!judge || !sp) return null;
+  const from = ({ created: 0, picked: 1, delivering: 2 } as Record<string, number>)[sp.status] ?? 3;
+  const go = async () => {
+    setRunning(true); setNote(null);
+    try {
+      for (const status of AUTO_STEPS.slice(from)) {
+        await api.carrierPing({ waybill: sp.waybill, status });
+        if (!alive.current) return;
+        if (status !== 'delivered') await new Promise(r => setTimeout(r, AUTO_GAP_MS));
+      }
+    } catch (e) { setNote(e instanceof Error ? e.message : 'Có lỗi xảy ra.'); }
+    finally { if (alive.current) setRunning(false); }
+  };
+  return (
+    <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+      <p><b className="font-semibold">MÔ PHỎNG</b> · Đơn vị vận chuyển gửi trạng thái cho vận đơn {sp.waybill}. Ngoài đời bước này tự xảy ra qua nhiều ngày.</p>
+      <button type="button" disabled={running} onClick={go} className="mt-3 rounded-md bg-ink-900 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        {running ? 'Đang chạy mô phỏng…' : 'Chạy tự động tới khi giao xong'}
+      </button>
+      {note ? <p role="alert" className="mt-2 font-medium text-coral-600">{note}</p> : null}
+    </div>
   );
 }

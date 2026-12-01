@@ -112,6 +112,15 @@ describe('giao diện nói chuyện với máy chủ thật theo hợp đồng l
     expect(JSON.parse(String(calls[2].init.body))).not.toHaveProperty('role');
   });
 
+  it('đơn vị vận chuyển mô phỏng gọi cổng công khai, không cần và không gửi mã nhân viên', async () => {
+    stub(() => json({ waybill: 'VD-1', status: 'picked' }));
+    await createRealApi().carrierPing({ waybill: 'VD-1', status: 'picked' });
+    expect(calls[0].url).toBe('/api/carrier/webhook');
+    expect(header(calls[0], 'x-staff-key')).toBeUndefined();
+    stub(() => json({ error: 'NotFound', message: 'Không có vận đơn.' }, 404));
+    await expect(createRealApi().carrierPing({ waybill: 'x', status: 'picked' })).rejects.toMatchObject({ status: 404 });
+  });
+
   it('không có mã nhân viên thì bảng mô phỏng báo rõ, không gọi máy chủ', async () => {
     stub(() => json(view()));
     await expect(createRealApi().carrierWebhook({ waybill: 'VD-1', status: 'picked' })).rejects.toBeInstanceOf(ApiException);

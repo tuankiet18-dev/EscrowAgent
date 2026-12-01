@@ -106,6 +106,25 @@ describe('giao diện thật với máy chủ thật: hai người, P1 tới REL
     expect(staff.sessionId).toBeTruthy();
   });
 
+  it('chạy tự động không cần mã nhân viên: cổng công khai đưa vận đơn tới giao xong, người mua thấy kiểm hàng', async () => {
+    const api = createRealApi();
+    const made = await api.createDealAs({ chat: '', preset: 'p1' }, 'buyer');
+    const id = made!.view.dealId;
+    actAs(id, made!.inviteToken); await api.join(id);
+    actAs(id, made!.token!); // người tạo
+    await api.confirm(id, { role: 'buyer', termsVersion: made!.view.termsVersion });
+    actAs(id, made!.inviteToken);
+    await api.confirm(id, { role: 'seller', termsVersion: made!.view.termsVersion });
+    actAs(id, made!.token!);
+    await api.fund(id, { role: 'buyer' });
+    actAs(id, made!.inviteToken);
+    const shipped = await api.ship(id, { role: 'seller', usePreset: true });
+    const waybill = shipped.shipments[0].waybill;
+    for (const status of ['picked', 'delivering', 'delivered'] as const) await api.carrierPing({ waybill, status });
+    actAs(id, made!.token!);
+    expect((await api.getDeal(id)).state).toBe('INSPECTION');
+  });
+
   it('người tạo là người bán: link mời cho người mua, ví người mua vẫn 50 triệu', async () => {
     const api = createRealApi();
     const made = await api.createDealAs({ chat: '', preset: 'p1' }, 'seller');

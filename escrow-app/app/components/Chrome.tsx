@@ -2,7 +2,7 @@
 import { Check } from 'lucide-react';
 import type { DealResponse } from '../../lib/api-types';
 import { STEP_NAMES } from '../../lib/client/labels';
-import { ShipmentCard, Timeline, Wallet } from './Aside';
+import { CarrierAutoplay, ShipmentCard, Timeline, Wallet } from './Aside';
 import { cx } from './ui';
 
 /** Tiến độ năm bước kiểu mục lục: vạch trên mỗi bước, bước xong và bước hiện tại đậm. Màn hẹp chỉ hiện "Bước n/5". */
@@ -34,6 +34,7 @@ export function Aside({ v, you }: { v: DealResponse; you?: 'buyer' | 'seller' })
     <aside className="space-y-5">
       <Wallet v={v} />
       {[...v.shipments].reverse().map(s => <ShipmentCard key={s.waybill} s={s} />)}
+      <CarrierAutoplay v={v} />
       <Timeline v={v} you={you} />
     </aside>
   );

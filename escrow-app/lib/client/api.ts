@@ -62,6 +62,8 @@ export interface Api {
   returnShip(id: string, b: Body<'returnShip'>): Promise<DealResponse>;
   returnReceive(id: string, b: Body<'returnReceive'>): Promise<DealResponse>;
   carrierWebhook(b: Body<'carrierWebhook'>): Promise<DealResponse>;
+  /** Đơn vị vận chuyển gọi cổng công khai, không cần mã nhân viên (như hệ thống thật tự gọi). Chỉ trả xác nhận. */
+  carrierPing(b: Body<'carrierWebhook'>): Promise<void>;
   shipUpload(id: string, f: ShipUpload): Promise<DealResponse>;
   evidenceUpload(id: string, f: EvidenceUpload): Promise<DealResponse>;
   returnReceiveUpload(id: string, f: ReturnUpload): Promise<DealResponse>;
@@ -120,6 +122,7 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     returnShip: (id, b) => as(mock, id, () => mock.returnShip(id, b)),
     returnReceive: (id, b) => as(mock, id, () => mock.returnReceive(id, b)),
     carrierWebhook: b => later(() => mock.carrierWebhook(b)),
+    carrierPing: async b => { await later(() => mock.carrierWebhook(b)); },
     // Mock không có AI để đọc ảnh tự tải: báo giống máy chủ khi AI bận (spec mục 11), gợi ý dùng ảnh mẫu.
     shipUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
     evidenceUpload: () => Promise.reject(new ApiException(503, 'AiUnavailable', MOCK_UPLOAD_MESSAGE)),
@@ -244,6 +247,13 @@ export function createRealApi(): Api {
     returnShip: (id, b) => post(id, 'return-ship', b),
     returnReceive: (id, b) => post(id, 'return-receive', b),
     carrierWebhook: async b => deal('POST', '/api/carrier/webhook', b, undefined, staffOnly()),
+    carrierPing: async b => {
+      const r = await fetch('/api/carrier/webhook', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({})) as { error?: string; message?: string };
+        throw new ApiException(r.status, e.error ?? 'Error', e.message ?? 'Đơn vị vận chuyển (mô phỏng) không cập nhật được.');
+      }
+    },
     shipUpload: (id, f) => post(id, 'ship', buildForm(null, { image: f.image, idImage: f.idImage })),
     evidenceUpload: (id, f) => post(id, 'evidence', buildForm(null, { images: f.images, unboxImage: f.unboxImage })),
     returnReceiveUpload: (id, f) => post(id, 'return-receive', buildForm(null, { image: f.image })),
