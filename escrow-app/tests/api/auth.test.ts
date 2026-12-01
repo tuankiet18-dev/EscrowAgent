@@ -135,3 +135,40 @@ describe('hàng đợi vận hành', () => {
     expect(c.deals.every((d: { waybill: string | null }) => d.waybill)).toBe(true); // vận chuyển chỉ thấy vận đơn
   });
 });
+
+describe('bắt buộc đăng nhập (REQUIRE_LOGIN=1)', () => {
+  it('không đăng nhập thì không tạo được giao dịch; đăng nhập thì tạo và vai gắn với tài khoản', async () => {
+    vi.stubEnv('REQUIRE_LOGIN', '1');
+    expect((await create(json({ preset: 'p1', chat: '', role: 'buyer' }))).status).toBe(401);
+    const buyer = await signUp('bb1@example.com');
+    const made = await create(json({ preset: 'p1', chat: '', role: 'buyer' }, { cookie: buyer }));
+    expect(made.status).toBe(201);
+    const draft = await made.json();
+    const id = draft.dealId as string;
+    const self = tokenFrom(draft.accessLinks.self);
+    const invite = tokenFrom(draft.accessLinks.invite);
+    // có link mà chưa đăng nhập: bị chặn, báo rõ cần đăng nhập
+    const anon = await join(json({}, { authorization: 'Bearer ' + invite }), ctx(id));
+    expect(anon.status).toBe(401);
+    expect((await anon.json()).error).toBe('NotSignedIn');
+    // người bán đăng nhập rồi mở link mời: được vào, vai gắn với tài khoản
+    const seller = await signUp('bs1@example.com');
+    expect((await join(json({}, { authorization: 'Bearer ' + invite, cookie: seller }), ctx(id))).status).toBe(200);
+    // người thứ ba đăng nhập cầm link của người mua hoặc người bán: không vào được
+    const third = await signUp('bt1@example.com');
+    expect((await join(json({}, { authorization: 'Bearer ' + invite, cookie: third }), ctx(id))).status).toBe(404);
+    expect((await join(json({}, { authorization: 'Bearer ' + self, cookie: third }), ctx(id))).status).toBe(404);
+    // chính chủ đọc giao dịch bằng link kèm đăng nhập vẫn được
+    const read = await getDeal(new Request(`${origin}/api/deals/${id}`, { headers: { authorization: 'Bearer ' + self, cookie: buyer } }), ctx(id));
+    expect((await read.json()).viewerRole).toBe('buyer');
+    vi.unstubAllEnvs();
+  });
+
+  it('tài khoản nhân viên không tạo giao dịch như người mua bán', async () => {
+    vi.stubEnv('REQUIRE_LOGIN', '1');
+    await createAccount(db, { email: 'nv3@dealmate.test', name: 'NV', password: 'nhanvien-matkhau-1', role: 'staff' });
+    const staff = cookieOf(await login(json({ email: 'nv3@dealmate.test', password: 'nhanvien-matkhau-1' })));
+    expect((await create(json({ preset: 'p1', chat: '', role: 'buyer' }, { cookie: staff }))).status).toBe(401);
+    vi.unstubAllEnvs();
+  });
+});

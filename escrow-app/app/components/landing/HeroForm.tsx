@@ -1,15 +1,19 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import type { PresetId } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
 import { useJudge } from '../../../lib/client/judge';
+import { useAccount } from '../../../lib/client/useAccount';
 import { cx } from '../ui';
 
 export const DEAL_KEY = 'dealmate-deal-id';
 export const ROLE_KEY = 'dealmate-role';
+const DRAFT_KEY = 'dealmate-draft';
+/** Bản dự thi bắt buộc đăng nhập để tạo giao dịch (NEXT_PUBLIC_REQUIRE_LOGIN=1, cùng REQUIRE_LOGIN ở máy chủ). */
+const REQUIRE_LOGIN = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === '1';
 
 const PRESETS: { id: PresetId; label: string }[] = [
   { id: 'p1', label: 'Hàng đúng' }, { id: 'p2', label: 'Hàng sai' }, { id: 'p3', label: 'Người bán không đồng ý' },
@@ -24,9 +28,29 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
   const [error, setError] = useState<string | null>(null);
   const ink = tone === 'ink';
   const judge = useJudge();
+  const { enabled, account, ready } = useAccount();
+  const needLogin = REQUIRE_LOGIN && enabled && ready && !account;
+
+  // Đăng nhập xong quay lại, giữ nguyên đoạn chat và vai đã chọn
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(DRAFT_KEY);
+      const d = JSON.parse(raw) as { chat?: string; role?: 'buyer' | 'seller' };
+      if (d.chat) setChat(d.chat);
+      if (d.role === 'buyer' || d.role === 'seller') setRole(d.role);
+    } catch { /* bỏ qua */ }
+  }, []);
+
+  function toLogin() {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ chat, role })); } catch { /* bỏ qua */ }
+    router.push('/dang-nhap?next=' + encodeURIComponent('/#' + id));
+  }
 
   async function go(body: { chat: string; preset?: PresetId }) {
     if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một giao dịch mẫu.' : 'Hãy dán đoạn chat mua bán.'); return; }
+    if (needLogin) { toLogin(); return; }
     setBusy(true); setError(null);
     try {
       const api = getApi();
@@ -40,6 +64,7 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
       try { sessionStorage.setItem(DEAL_KEY, view.dealId); sessionStorage.setItem(ROLE_KEY, role); } catch { /* bỏ qua */ }
       router.push('/app');
     } catch (e) {
+      if (e instanceof ApiException && e.status === 401) { toLogin(); return; }
       setError(e instanceof ApiException ? e.message : 'Chưa tạo được giao dịch. Hãy thử lại.');
       setBusy(false);
     }
@@ -69,7 +94,7 @@ export function HeroForm({ id = 'bat-dau', tone = 'light' }: { id?: string; tone
           ink ? 'bg-ink-950/60 text-white ring-white/20 placeholder:text-slate-400' : 'bg-cream-50 text-ink-900 ring-cream-100 placeholder:text-ink-900/45')} />
       <button type="submit" disabled={busy}
         className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-brand-700 active:translate-y-px disabled:opacity-60">
-        {busy ? 'Đang tạo giao dịch…' : 'Tạo giao dịch an toàn'}<ArrowRight className="size-4" />
+        {busy ? 'Đang tạo giao dịch…' : needLogin ? 'Đăng nhập để tạo giao dịch' : 'Tạo giao dịch an toàn'}<ArrowRight className="size-4" />
       </button>
       {judge ? (
         <div className={cx('mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[13px]', soft)}>

@@ -12,9 +12,14 @@ function linkedToken(link: string, origin: string) {
 async function main() {
   const origin = new URL(process.argv[2] || 'http://localhost:3000').origin;
   let cookie = '';
-  async function request(path: string, body?: object, expected = 200, token?: string) {
+  // Máy chủ bắt buộc đăng nhập (REQUIRE_LOGIN=1) thì mỗi vai đăng nhập bằng tài khoản dùng thử. Không có tài khoản thì chạy ẩn danh như cũ.
+  const acct: Record<string, string> = {};
+  const roleOfToken = new Map<string, 'buyer' | 'seller'>();
+  async function request(path: string, body?: object, expected = 200, token?: string, as?: 'buyer' | 'seller') {
     const headers = new Headers();
-    if (path === '/api/deals' && cookie) headers.set('cookie', cookie);
+    const who = as ?? (token ? roleOfToken.get(token) : undefined);
+    const cookies = [path === '/api/deals' && cookie ? cookie : '', who ? acct[who] ?? '' : ''].filter(Boolean).join('; ');
+    if (cookies) headers.set('cookie', cookies);
     if (token) headers.set('authorization', 'Bearer ' + token);
     if (body) headers.set('content-type', 'application/json');
     const response = await fetch(origin + path, {
@@ -26,6 +31,14 @@ async function main() {
     return { response, data };
   }
 
+  for (const [role, email] of [['buyer', 'mua@dealmate.demo'], ['seller', 'ban@dealmate.demo']] as const) {
+    const res = await fetch(origin + '/api/auth/login', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password: process.env.SMOKE_DEMO_PASSWORD || 'dealmate2026' }), signal: AbortSignal.timeout(30_000),
+    }).catch(() => null);
+    const set = res?.ok ? res.headers.get('set-cookie')?.split(';')[0] : '';
+    if (set) acct[role] = set;
+  }
   const session = await request('/api/session', {});
   cookie = session.response.headers.get('set-cookie')?.split(';')[0] || '';
   assert.ok(cookie.startsWith('sid='), 'Expected a session cookie');
@@ -35,11 +48,12 @@ async function main() {
 
   async function runPreset(preset: PresetId) {
     const creator = preset === 'p3' ? 'seller' : 'buyer';
-    const raw = (await request('/api/deals', {preset,chat:'',role:creator}, 201)).data;
+    const raw = (await request('/api/deals', {preset,chat:'',role:creator}, 201, undefined, creator)).data;
     const created = wireView.parse(raw);
     const self = linkedToken(raw.accessLinks.self, origin);
     const invite = linkedToken(raw.accessLinks.invite, origin);
     const tokens = creator === 'buyer' ? {buyer:self,seller:invite} : {buyer:invite,seller:self};
+    roleOfToken.set(tokens.buyer, 'buyer'); roleOfToken.set(tokens.seller, 'seller');
     assert.equal(created.state, 'DRAFT');
     assert.equal(created.preset, preset);
     const path = '/api/deals/' + created.dealId;

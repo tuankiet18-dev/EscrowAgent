@@ -15,6 +15,7 @@ export function useParty(dealId: string) {
   const [v, setV] = useState<DealResponse | null>(null);
   const [ready, setReady] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
@@ -24,9 +25,10 @@ export function useParty(dealId: string) {
   const load = useCallback(async () => {
     try {
       const next = await api.getDeal(dealId);
-      setV(next); setMissing(false);
+      setV(next); setMissing(false); setNeedLogin(false);
     } catch (e) {
-      if (e instanceof ApiException && (e.status === 404 || e.status === 403)) setMissing(true);
+      if (e instanceof ApiException && e.status === 401) setNeedLogin(true);
+      else if (e instanceof ApiException && (e.status === 404 || e.status === 403)) setMissing(true);
     } finally {
       setReady(true);
     }
@@ -44,8 +46,11 @@ export function useParty(dealId: string) {
     // Không có link trên trình duyệt này: vẫn thử, vì người đã đăng nhập và có vai trong giao dịch thì máy chủ cho vào.
     // Mở trang là "vào" giao dịch: ghi lần đầu mở link, rồi mới đọc
     (async () => {
-      try { setV(await api.join(dealId)); setMissing(false); }
-      catch (e) { if (e instanceof ApiException && (e.status === 404 || e.status === 403)) setMissing(true); }
+      try { setV(await api.join(dealId)); setMissing(false); setNeedLogin(false); }
+      catch (e) {
+        if (e instanceof ApiException && e.status === 401) setNeedLogin(true);
+        else if (e instanceof ApiException && (e.status === 404 || e.status === 403)) setMissing(true);
+      }
       finally { setReady(true); }
     })();
   }, [api, dealId]);
@@ -66,5 +71,5 @@ export function useParty(dealId: string) {
     finally { busyRef.current = false; setBusy(false); }
   }, [api, dealId]);
 
-  return { api, v, ready, missing, busy, error, setError, run };
+  return { api, v, ready, missing, needLogin, busy, error, setError, run };
 }
