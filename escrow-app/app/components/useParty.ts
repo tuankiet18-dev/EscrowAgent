@@ -41,7 +41,7 @@ export function useParty(dealId: string) {
         window.history.replaceState(null, '', window.location.pathname);
       }
     } catch { /* bỏ qua */ }
-    if (!getIdentity(dealId)) { setMissing(true); setReady(true); return; }
+    // Không có link trên trình duyệt này: vẫn thử, vì người đã đăng nhập và có vai trong giao dịch thì máy chủ cho vào.
     // Mở trang là "vào" giao dịch: ghi lần đầu mở link, rồi mới đọc
     (async () => {
       try { setV(await api.join(dealId)); setMissing(false); }

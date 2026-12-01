@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     const body = await readBody(request, bodySchema);
     if (body.reset) {
-      requireStaff(request);
+      await requireStaff(request);
       if (!body.sessionId) throw invalid();
       const {sessionId, clockNow} = await startSession(openDb(), body.sessionId, true);
       return privateJson({sessionId, clockNow});

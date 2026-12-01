@@ -7,6 +7,7 @@ import { APP_NAME, APP_TAGLINE } from '../../../lib/config';
 import { TEXT } from '../../../lib/client/labels';
 import { CHAPTERS, FAQ, FEATURES } from './content';
 import { HeroForm } from './HeroForm';
+import { AccountMenu } from '../AccountMenu';
 
 /** Dấu hiệu thương hiệu: ô vuông mực, chữ D. */
 export function Mark({ className = '' }: { className?: string }) {
@@ -32,7 +33,10 @@ export function Nav() {
           <a href="#hoi-dap" className={link}>Hỏi đáp</a>
           <Link href="/giao-dich" className={link}>Giao dịch của tôi</Link>
         </nav>
-        <a href="#bat-dau" className="rounded-lg bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-800">Bắt đầu</a>
+        <div className="flex items-center gap-4">
+          <AccountMenu className="hidden sm:inline-flex" />
+          <a href="#bat-dau" className="rounded-lg bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-800">Bắt đầu</a>
+        </div>
       </div>
       <DemoStrip />
     </header>

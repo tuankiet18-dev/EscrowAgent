@@ -4,6 +4,7 @@ import { maskPii } from '../../../lib/ai/mask';
 import { requireLiveAi, reserveAiCalls } from '../../../lib/ai/quota';
 import { Bodies } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
+import { claimantId } from '../../../lib/auth';
 import { openDb } from '../../../lib/db';
 import { HttpError, errorResponse, invalid, readBody } from '../../../lib/http';
 import { createPartyDeal } from '../../../lib/service';
@@ -29,14 +30,15 @@ export async function POST(request: Request) {
     const db = openDb();
     const { sessionId, clockNow, started } = await startSession(db, sessionCookieId(request));
     activeSession = sessionId;
-    if (preset) return sessionResponse(await createPartyDeal(db, sessionId, {preset}, role, started), sessionId, 201);
+    const owner = await claimantId(db, request);
+    if (preset) return sessionResponse(await createPartyDeal(db, sessionId, {preset}, role, started, owner), sessionId, 201);
     const date = chatDate || new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(clockNow);
     await reserveAiCalls(db, request, sessionId, 2);
     const maskedChat = maskPii(chat);
     const extract = await extractTerms(chat, date, () => reserveAiCalls(db, request, sessionId, 1));
-    return sessionResponse(await createPartyDeal(db, sessionId, {extract, maskedChat}, role, started), sessionId, 201);
+    return sessionResponse(await createPartyDeal(db, sessionId, {extract, maskedChat}, role, started, owner), sessionId, 201);
   } catch (error) {
     const response = errorResponse(error);
     return activeSession ? attachSession(response, activeSession) : response;
