@@ -30,13 +30,18 @@ export default function Simulator() {
   const [key, setKey] = useState('');
   const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, key || undefined);
 
+  const message = (e: unknown) => (e instanceof ApiException ? e.message : e instanceof Error ? e.message : 'Có lỗi xảy ra.');
+
   const refresh = useCallback(async () => {
     const ids = api.backend ? api.backend.listAll().map(d => d.id) : [...new Set([...(only ? [only] : []), ...myDealIds()])];
     const views: DealResponse[] = [];
+    let first: string | null = null;
     for (const id of ids) {
-      try { views.push(await sim(() => api.getDeal(id))); } catch { /* bỏ qua giao dịch lạ */ }
+      try { views.push(await sim(() => api.getDeal(id))); } catch (e) { first ??= message(e); /* bỏ qua giao dịch lạ */ }
     }
     setDeals(views);
+    // Có mã mà vẫn không đọc được giao dịch nào thì nói rõ lý do, đừng để trang trống.
+    setError(real && key && views.length === 0 && first ? first : null);
   }, [api, key, only]);
 
   useEffect(() => {
@@ -49,7 +54,6 @@ export default function Simulator() {
     return () => clearInterval(t);
   }, [refresh]);
 
-  const message = (e: unknown) => (e instanceof ApiException ? e.message : e instanceof Error ? e.message : 'Có lỗi xảy ra.');
   const ctxFor = (v: DealResponse, role: 'carrier' | 'arbiter'): Ctx => ({
     api, v, role, setRole: () => {}, busy, error, fail: setError,
     run: async fn => {
