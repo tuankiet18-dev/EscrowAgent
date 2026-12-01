@@ -36,6 +36,10 @@ export async function sessionForDeal(db: Sql, id: string) {
   return deal.session_id;
 }
 
+/** REQUIRE_LOGIN=1: tạo giao dịch và mọi thao tác của người mua, người bán đều cần đăng nhập, để biết ai là ai. */
+export const loginRequired = () => process.env.REQUIRE_LOGIN === '1';
+export const notSignedIn = () => new HttpError(401, 'NotSignedIn', 'Bạn cần đăng nhập để làm việc này.');
+
 export async function readAccess(db: Sql, request: Request, id: string): Promise<PartyAccess> {
   const match = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.get('authorization') ?? '');
   if (match) {
@@ -43,7 +47,20 @@ export async function readAccess(db: Sql, request: Request, id: string): Promise
     const { rows: [row] } = await db.query<{session_id:string; role:Party}>(
       'SELECT d.session_id, a.role FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.token_hash=$2',
       [id, hash]);
-    if (row) return {sessionId:row.session_id, role:row.role, digest:hash};
+    if (row) {
+      if (loginRequired()) {
+        // Link chỉ cho biết vai; người dùng phải đăng nhập, và vai đó thuộc về đúng một tài khoản.
+        const claimant = await claimantId(db, request);
+        if (!claimant) throw notSignedIn();
+        const { rows: [owner] } = await db.query<{account_id:string|null}>(
+          'SELECT account_id FROM deal_access WHERE deal_id=$1 AND role=$2', [id, row.role]);
+        if (owner?.account_id && owner.account_id !== claimant) throw notFound();
+        if (!owner?.account_id) {
+          await db.query('UPDATE deal_access SET account_id=$3 WHERE deal_id=$1 AND role=$2 AND account_id IS NULL', [id, row.role, claimant]);
+        }
+      }
+      return {sessionId:row.session_id, role:row.role, digest:hash};
+    }
   }
   // Không có link hợp lệ: người đã đăng nhập và đã nhận vai trong giao dịch này vẫn vào được từ thiết bị khác.
   const claimant = await claimantId(db, request);

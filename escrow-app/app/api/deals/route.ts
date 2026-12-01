@@ -6,6 +6,7 @@ import { Bodies } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { claimantId } from '../../../lib/auth';
 import { openDb } from '../../../lib/db';
+import { loginRequired, notSignedIn } from '../../../lib/deal-access';
 import { HttpError, errorResponse, invalid, readBody } from '../../../lib/http';
 import { createPartyDeal } from '../../../lib/service';
 import { attachSession, sessionCookieId, sessionResponse, startSession } from '../../../lib/session';
@@ -28,9 +29,10 @@ export async function POST(request: Request) {
       requireLiveAi();
     }
     const db = openDb();
+    const owner = await claimantId(db, request);
+    if (loginRequired() && !owner) throw notSignedIn();
     const { sessionId, clockNow, started } = await startSession(db, sessionCookieId(request));
     activeSession = sessionId;
-    const owner = await claimantId(db, request);
     if (preset) return sessionResponse(await createPartyDeal(db, sessionId, {preset}, role, started, owner), sessionId, 201);
     const date = chatDate || new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',

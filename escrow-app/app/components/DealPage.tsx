@@ -86,6 +86,16 @@ export default function DealPage({ id }: { id: string }) {
   if (!d.ready) {
     return <Shell><p className="py-24 text-center text-ink-900/60">Đang mở giao dịch…</p></Shell>;
   }
+  if (d.needLogin) {
+    return (
+      <Shell>
+        <Card title="Đăng nhập để vào giao dịch" eyebrow="Cần tài khoản">
+          <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">DealMate cần biết bạn là ai để gắn đúng vai người mua hay người bán trong giao dịch này. Đăng nhập (hoặc tạo tài khoản) rồi bạn sẽ quay lại đúng giao dịch.</p>
+          <div className="mt-5 flex gap-3"><Link href={`/dang-nhap?next=${encodeURIComponent('/d/' + id)}`} className="rounded-md bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-800">Đăng nhập</Link></div>
+        </Card>
+      </Shell>
+    );
+  }
   if (d.missing || !v) {
     return (
       <Shell>
