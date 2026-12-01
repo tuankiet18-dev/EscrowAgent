@@ -1,10 +1,9 @@
 'use client';
 import type { DealResponse } from '../../lib/api-types';
 import { ROLE_NAME, SHIP_TEXT, eventText, fmtTime } from '../../lib/client/labels';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { activeShipment } from '../../lib/client/labels';
-import { getApi } from '../../lib/client/api';
-import { useJudge } from '../../lib/client/judge';
+import { getApi, type Api } from '../../lib/client/api';
 import { SimTag, cx } from './ui';
 
 export { MoneyRail as Wallet } from './MoneyRail';
@@ -81,38 +80,39 @@ export function Timeline({ v, you = 'buyer' }: { v: DealResponse; you?: 'buyer' 
 }
 
 
-const AUTO_STEPS = ['picked', 'delivering', 'delivered'] as const;
-const AUTO_GAP_MS = 4500;
+/** Bước kế tiếp của vận đơn đang chạy, theo thứ tự: đã lấy, đang giao, giao xong. */
+const NEXT_STEP = { created: 'picked', picked: 'delivering', delivering: 'delivered' } as const;
+/** Mỗi mốc cách nhau vài giây để người dùng còn kịp nhìn thấy từng trạng thái. */
+export const AUTO_CARRIER_GAP_MS = 3500;
+const LEASE_MS = 3000;
 
-/** Chế độ giám khảo: đóng vai đơn vị vận chuyển gọi cổng công khai lần lượt lấy hàng, đang giao, giao xong. Không cần mã nhân viên. */
-export function CarrierAutoplay({ v }: { v: DealResponse }) {
-  const judge = useJudge();
-  const api = useMemo(() => getApi(), []);
+/** Mô phỏng đơn vị vận chuyển: khi có vận đơn đang chạy, trang đang mở tự gọi cổng webhook công khai theo từng mốc.
+ *  Không cần mã nhân viên, không cần chế độ giám khảo. Sự cố (mất, hỏng, trả về) vẫn do màn mô phỏng bấm tay.
+ *  Tắt bằng NEXT_PUBLIC_AUTO_CARRIER=0. Hai trang cùng mở: bên nào gửi trước thì bên kia bỏ qua (khóa tạm trong localStorage). */
+export function CarrierAutoplay({ v, api: given, gapMs = AUTO_CARRIER_GAP_MS }: { v: DealResponse; api?: Pick<Api, 'carrierPing'>; gapMs?: number }) {
+  const api = useMemo(() => given ?? getApi(), [given]);
   const sp = activeShipment(v);
-  const [running, setRunning] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
-  if (!judge || !sp) return null;
-  const from = ({ created: 0, picked: 1, delivering: 2 } as Record<string, number>)[sp.status] ?? 3;
-  const go = async () => {
-    setRunning(true); setNote(null);
-    try {
-      for (const status of AUTO_STEPS.slice(from)) {
-        await api.carrierPing({ waybill: sp.waybill, status });
-        if (!alive.current) return;
-        if (status !== 'delivered') await new Promise(r => setTimeout(r, AUTO_GAP_MS));
-      }
-    } catch (e) { setNote(e instanceof Error ? e.message : 'Có lỗi xảy ra.'); }
-    finally { if (alive.current) setRunning(false); }
-  };
+  const enabled = process.env.NEXT_PUBLIC_AUTO_CARRIER !== '0';
+  const waybill = sp?.waybill;
+  const status = sp?.status as keyof typeof NEXT_STEP | undefined;
+  useEffect(() => {
+    if (!enabled || !waybill || !status || !(status in NEXT_STEP)) return;
+    const next = NEXT_STEP[status];
+    const timer = setTimeout(() => {
+      const key = `dealmate-carrier-${waybill}-${next}`;
+      try {
+        const at = Number(localStorage.getItem(key) ?? 0);
+        if (Date.now() - at < LEASE_MS) return;
+        localStorage.setItem(key, String(Date.now()));
+      } catch { /* không có bộ nhớ thì cứ gửi, máy chủ chống trùng */ }
+      void api.carrierPing({ waybill, status: next }).catch(() => { /* trang đã mở lại sẽ thử tiếp ở lần cập nhật sau */ });
+    }, gapMs);
+    return () => clearTimeout(timer);
+  }, [api, enabled, waybill, status, gapMs]);
+  if (!enabled || !sp) return null;
   return (
     <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-      <p><b className="font-semibold">MÔ PHỎNG</b> · Đơn vị vận chuyển gửi trạng thái cho vận đơn {sp.waybill}. Ngoài đời bước này tự xảy ra qua nhiều ngày.</p>
-      <button type="button" disabled={running} onClick={go} className="mt-3 rounded-md bg-ink-900 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60">
-        {running ? 'Đang chạy mô phỏng…' : 'Chạy tự động tới khi giao xong'}
-      </button>
-      {note ? <p role="alert" className="mt-2 font-medium text-coral-600">{note}</p> : null}
+      <b className="font-semibold">MÔ PHỎNG</b> · Đơn vị vận chuyển tự gửi trạng thái cho vận đơn {sp.waybill} sau vài giây. Ngoài đời bước này mất vài ngày.
     </div>
   );
 }
