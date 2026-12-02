@@ -209,3 +209,21 @@ it('tells the model how to read battery, charge cycles and storage in laptop and
   expect(system).toContain('mức tối thiểu bên mua yêu cầu');
   expect(system).toContain('16/512');
 });
+
+it('never fails the whole extraction because of a malformed quote or risk item', async () => {
+  const chat = 'Bán: iPhone 15 Pro pin 92%. Giá 15 triệu. Chuyển khoản trước nha.';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [{ key: 'pin_toi_thieu_pct', value: '92', trich_dan: 123 }, { key: 'model', value: 'iPhone 15 Pro', trich_dan: null }],
+    trich_dan_gia: ['Giá 15 triệu'],
+    dau_hieu_rui_ro: [
+      { loai: 'chuyen_truoc', trich_dan: null },
+      'chuyen_truoc',
+      { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước nha', chi_tiet: 'thừa trường' },
+    ],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.gia_vnd).toBe(5_000_000);
+  expect(result.dau_hieu).toEqual([{ loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước nha' }]);
+  expect(result.trich_dan?.pin_toi_thieu_pct).toBeUndefined();
+});
