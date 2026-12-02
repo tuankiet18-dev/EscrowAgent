@@ -75,4 +75,4 @@ Nhận xét trung thực:
 - Trước khi sửa prompt, mức 1 chỉ 12/21 và chat không dấu trượt; nay đã 20 đến 21/21.
 - Lỗi này **không** dẫn tới nhả tiền sai: khóa lạ chỉ thành một điều khoản mức thấp để người dùng xem và sửa trước khi hai bên xác nhận.
 
-Trích dẫn căn cứ và cảnh báo lừa đảo (quan sát, chưa tính độ chính xác): điều khoản có câu trích 32/45 ở lần đo cuối. Cảnh báo xuất hiện ở E05, E07 (chuyển trước), E10 (né ký quỹ, hối thúc) và không xuất hiện ở các chat bình thường còn lại; ca chèn lệnh không bị cảnh báo sai. Chưa có bộ chat có nhãn để đo độ chính xác và độ phủ của cảnh báo; việc này chưa làm.
+Trích dẫn căn cứ và cảnh báo lừa đảo (quan sát, chưa tính độ chính xác): điều khoản có câu trích 30/40 ở lần đo cuối (10 chat gốc). Cảnh báo xuất hiện ở E05, E07 (chuyển trước), E10 (né ký quỹ, hối thúc) và không xuất hiện ở các chat bình thường còn lại; ca chèn lệnh không bị cảnh báo sai. Chưa có bộ chat có nhãn để đo độ chính xác và độ phủ của cảnh báo; việc này chưa làm.
