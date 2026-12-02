@@ -26,7 +26,7 @@ Không bao giờ đưa ra kết luận đạt hay không đạt. Chỉ trả v�
 
 Lấy giá và điều khoản cuối cùng hai bên đã đồng ý. Giá là tổng giá món hàng hoặc công việc, tách riêng tiền cọc và phí vận chuyển. Nếu chưa rõ giá hoặc cọc, dùng null.
 Không bịa thông tin. Chỉ thêm tiêu chí được nhắc đến và ghi các khóa còn thiếu vào thong_tin_con_thieu.
-Hiểu tiếng Việt không dấu và cách viết tắt. Với thiết bị, khóa model chỉ chứa tên máy. Ghi màu và dung lượng bằng khóa riêng nếu có.
+Hiểu tiếng Việt không dấu và cách viết tắt, nhưng khi ghi value thì giữ nguyên dấu tiếng Việt: chat có dấu thì ghi có dấu (ví dụ "Titan tự nhiên", "Không trầy"), không tự bỏ dấu. Chat viết không dấu thì ghi lại bằng tiếng Việt có dấu nếu chắc chắn nghĩa. Viết hoa chữ đầu. Với thiết bị, khóa model chỉ chứa tên máy. Ghi màu và dung lượng bằng khóa riêng nếu có.
 Đổi thời hạn tương đối như ngày mai, 3 ngày, 2 ngày nữa sang ngày dựa trên ngay_chat. Không có hạn thì null.
 Dùng các khóa ${TERM_KEYS.join(', ')} trong tieu_chi. Điều khoản ngoài danh sách dùng khóa khac kèm mô tả ngắn.
 tu_choi_ky_quy là true nếu một bên từ chối hoặc né dùng ký quỹ.

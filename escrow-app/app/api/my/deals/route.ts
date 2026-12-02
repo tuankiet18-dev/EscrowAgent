@@ -14,8 +14,10 @@ export async function GET(request: Request) {
               COALESCE((SELECT sum(CASE WHEN l.to_acct='escrow' THEN l.amount ELSE 0 END)
                                - sum(CASE WHEN l.from_acct='escrow' THEN l.amount ELSE 0 END)
                           FROM ledger l WHERE l.deal_id=d.id), 0) AS held
-         FROM deal_access a JOIN deals d ON d.id=a.deal_id
-        WHERE a.account_id=$1 ORDER BY d.created_at DESC, d.id`, [account.id]);
+         -- Một tài khoản có thể giữ cả hai vai trong cùng giao dịch: mỗi giao dịch một dòng, vai người mua trước (giống readAccess).
+         FROM (SELECT DISTINCT ON (deal_id) deal_id, role FROM deal_access WHERE account_id=$1 ORDER BY deal_id, role) a
+         JOIN deals d ON d.id=a.deal_id
+        ORDER BY d.created_at DESC, d.id`, [account.id]);
     return privateJson({ deals: rows.map(r => ({
       dealId: r.id, role: r.role, state: r.state, product: r.product, price: r.price === null ? null : Number(r.price), held: Number(r.held),
     })) });

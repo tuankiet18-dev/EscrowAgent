@@ -7,6 +7,7 @@ import { POST as login } from '../../app/api/auth/login/route';
 import { POST as logout } from '../../app/api/auth/logout/route';
 import { GET as me } from '../../app/api/auth/me/route';
 import { GET as myDeals } from '../../app/api/my/deals/route';
+import { GET as notifications } from '../../app/api/my/notifications/route';
 import { GET as getDeal } from '../../app/api/deals/[id]/route';
 import { POST as join } from '../../app/api/deals/[id]/join/route';
 import { POST as create } from '../../app/api/deals/route';
@@ -98,6 +99,20 @@ describe('tài khoản', () => {
 
   it('chưa đăng nhập thì danh sách giao dịch của tôi bị từ chối', async () => {
     expect((await myDeals(new Request(origin))).status).toBe(401);
+  });
+});
+
+describe('một tài khoản giữ cả hai vai', () => {
+  it('danh sách giao dịch và thông báo chỉ hiện giao dịch đó một lần', async () => {
+    const both = await signUp('caihai@example.com');
+    const draft = await (await create(json({ preset: 'p1', chat: '', role: 'buyer' }, { cookie: both }))).json();
+    const id = draft.dealId as string;
+    const joined = await join(json({}, { authorization: 'Bearer ' + tokenFrom(draft.accessLinks.invite), cookie: both }), ctx(id));
+    expect(joined.status).toBe(200);
+    const list = (await (await myDeals(new Request(origin, withCookie(both)))).json()).deals;
+    expect(list.filter((d: { dealId: string }) => d.dealId === id)).toHaveLength(1);
+    const notes = (await (await notifications(new Request(origin, withCookie(both)))).json()).notifications;
+    expect(notes.filter((n: { dealId: string }) => n.dealId === id)).toHaveLength(1);
   });
 });
 

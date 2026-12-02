@@ -28,10 +28,12 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
   const [filter,setFilter] = useState<typeof filters[number]>('Tất cả');
   const [opened, setOpened] = useState<{id:string; owner:string} | null>(null);
   const [receipt, setReceipt] = useState<DealResponse | 'error' | null>(null);
+  // Bản dự thi bắt buộc đăng nhập: chưa đăng nhập thì mời đăng nhập, không tải gì và không hiện "0đ" như số thật.
+  const mustSignIn = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === '1' && api.accounts && ready && !account;
   const opener = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(()=>{
-    if (!ready || failed) return;
+    if (!ready || failed || mustSignIn) return;
     let alive = true;
     let pending = false;
     const update = async () => {
@@ -56,10 +58,10 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
     document.addEventListener('visibilitychange',update);
     window.addEventListener('storage',update);
     return ()=>{ alive=false; clearInterval(timer); document.removeEventListener('visibilitychange',update); window.removeEventListener('storage',update); };
-  },[api,owner,ready,failed,version,opened]);
+  },[api,owner,ready,failed,version,opened,mustSignIn]);
 
   const load = ready && result?.owner===owner ? result : null;
-  const error = failed || load?.error;
+  const error = failed || (mustSignIn ? 'login' : load?.error);
   const data = error ? undefined : load?.data;
   const shown = data?.deals.filter(v => wallet || filter===filters[0] || (filter===filters[2] ? isFinal(v) : needsAttention(v))) ?? [];
   const differentOwner = !!opened && opened.owner !== owner;
@@ -89,7 +91,7 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
   return <div className="dm-product"><ProductNav current={wallet?'/vi':'/giao-dich'}/><ProductMotion><main id="product-content" tabIndex={-1} className="dm-wrap dm-interior">
     <header className="dm-heading"><div><h1 ref={heading} tabIndex={-1}>{wallet?'Ví giữ hộ':'Giao dịch của tôi'}<b>.</b></h1><p>{wallet?'Theo dõi số tiền đang giữ và kết quả thanh toán theo từng giao dịch.':'Mở một giao dịch để xem cam kết, số tiền giữ hộ và việc cần xử lý.'}</p></div>
       {!wallet && <Link className="dm-button dm-dark" href="/giao-dich/moi">Tạo giao dịch <ArrowRight/></Link>}</header>
-    <div className={wallet?'dm-wallet-grid':'dm-directory'}>{wallet && cover}<section data-appear aria-label={wallet?'Chi tiết từng khoản':'Danh sách giao dịch'}>
+    <div className={wallet?'dm-wallet-grid':'dm-directory'}>{wallet && !mustSignIn && cover}<section data-appear aria-label={wallet?'Chi tiết từng khoản':'Danh sách giao dịch'}>
       {wallet ? <h2 className="dm-list-title">Chi tiết từng khoản</h2> : <div className="dm-filters" role="group" aria-label="Lọc giao dịch">{filters.map(f=><button key={f} type="button" aria-pressed={f===filter} onClick={()=>setFilter(f)}>{f}</button>)}</div>}
       {error === 'login' ? <div className="dm-empty" role="alert"><p>Đăng nhập để xem giao dịch và số tiền đang giữ hộ.</p><Link className="dm-button dm-outline" href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link></div>
       : error ? <div className="dm-empty" role="alert"><p>Chưa tải đủ dữ liệu giao dịch. Vui lòng tải lại để xem số tiền chính xác.</p><button className="dm-button dm-outline" onClick={()=>{if(failed)void refresh();else setVersion(v=>v+1)}}><RefreshCw size={16}/>Tải lại</button></div>
@@ -103,7 +105,7 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
         <span className="dm-row-money" id={'dm-sum-'+v.dealId}><strong>{wallet ? money(v.balances.escrow) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small className="dm-state" data-tone={isFinal(v)?'closed':needsAttention(v)?'attention':'active'}>{stateNames[v.state]}</small></span></button>
         <Link className="dm-detail-link" href={'/d/'+encodeURIComponent(v.dealId)} aria-label={'Mở giao dịch '+v.product+' · '+v.dealId}><ArrowRight size={17}/></Link></li>)}</ul></>}
       {!account && ready && api.accounts && error!=='login' && <p className="dm-login-hint"><Link href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link> để xem các giao dịch trên thiết bị khác.</p>}
-    </section>{!wallet && cover}</div>
+    </section>{!wallet && !mustSignIn && cover}</div>
   </main></ProductMotion>{opened && !differentOwner && <QuickReceipt deal={receipt && receipt!=='error' && !failed ? receipt : null}
     stateLabel={receipt && receipt!=='error' ? stateNames[receipt.state] : ''} error={failed || receipt==='error'}
     onRetry={()=>{setReceipt(null); if (failed) void refresh(); else setVersion(v=>v+1);}} onClose={closeReceipt}/>}<ProductFooter/></div>;
