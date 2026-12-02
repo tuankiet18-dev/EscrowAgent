@@ -46,7 +46,8 @@ export interface Api {
   /** Người tạo đổi link mời khi bên kia chưa vào. Trả mã mời mới (đã lưu vào trình duyệt). */
   rotateInvite(id: string): Promise<{ inviteToken: string }>;
   reset(): Promise<void>;
-  advance(hours: number): Promise<void>;
+  /** Tua đồng hồ. `sessionIds`: phiên của các giao dịch đang xem; không truyền thì dùng phiên của giao dịch đọc gần nhất. */
+  advance(hours: number, sessionIds?: string[]): Promise<void>;
   createDeal(b: Body<'createDeal'>): Promise<DealResponse>;
   getDeal(id: string): Promise<DealResponse>;
   editTerms(id: string, b: Body<'terms'>): Promise<DealResponse>;
@@ -250,10 +251,11 @@ export function createRealApi(): Api {
       if (!staffSession) throw new ApiException(400, 'InvalidInput', 'Hãy mở một giao dịch trước để biết phiên cần đặt lại.');
       await request('POST', '/api/session', { sessionId: staffSession, reset: true }, undefined, key);
     },
-    advance: async hours => {
+    advance: async (hours, sessionIds) => {
       const key = staffOnly();
-      if (!staffSession) throw new ApiException(400, 'InvalidInput', 'Hãy mở một giao dịch trước để biết phiên cần tua giờ.');
-      await request('POST', '/api/session/advance', { sessionId: staffSession, hours }, undefined, key);
+      const targets = [...new Set(sessionIds?.length ? sessionIds : staffSession ? [staffSession] : [])];
+      if (!targets.length) throw new ApiException(400, 'InvalidInput', 'Hãy mở một giao dịch trước để biết phiên cần tua giờ.');
+      for (const sessionId of targets) await request('POST', '/api/session/advance', { sessionId, hours }, undefined, key);
     },
     createDeal: b => deal('POST', '/api/deals', b),
     getDeal: async id => {

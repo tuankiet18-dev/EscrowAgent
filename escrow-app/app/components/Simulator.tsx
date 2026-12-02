@@ -74,7 +74,9 @@ export default function Simulator() {
   const shown = only ? deals.filter(d => d.dealId === only) : deals;
   const withCarrier = shown.filter(d => activeShipment(d));
   const withArbiter = shown.filter(d => d.state === 'ARBITER');
-  const advance = async (h: number) => { setBusy(true); setError(null); try { await sim(() => api.advance(h)); await refresh(); } catch (e) { setError(message(e)); } finally { setBusy(false); } };
+  // Tua đúng phiên của các giao dịch đang hiện (mở bằng ?deal= thì chỉ giao dịch đó), không phải giao dịch đọc gần nhất.
+  const sessions = shown.map(d => d.sessionId).filter((s): s is string => !!s);
+  const advance = async (h: number) => { setBusy(true); setError(null); try { await sim(() => api.advance(h, sessions)); await refresh(); } catch (e) { setError(message(e)); } finally { setBusy(false); } };
 
   return (
     <div className="min-h-screen">
@@ -103,7 +105,8 @@ export default function Simulator() {
           <span className="text-sm font-semibold text-ink-900">Thời gian</span>
           {api.backend ? <span className="font-mono text-sm text-ink-900/60">{fmtTime(api.backend.clock)}</span> : null}
           <Button disabled={busy} onClick={() => advance(24)}><FastForward className="size-4" />Tua nhanh +24 giờ</Button>
-          <Button variant="ghost" disabled={busy} onClick={async () => { try { await sim(() => api.reset()); await refresh(); } catch (e) { setError(message(e)); } }}><RotateCcw className="size-4" />{real ? 'Xóa mọi giao dịch trong phiên này' : 'Xóa mọi giao dịch thử'}</Button>
+          {/* Máy chủ thật: không cho xóa phiên từ đây (dễ xóa nhầm giao dịch của người khác). */}
+          {!real ? <Button variant="ghost" disabled={busy} onClick={async () => { try { await sim(() => api.reset()); await refresh(); } catch (e) { setError(message(e)); } }}><RotateCcw className="size-4" />Xóa mọi giao dịch thử</Button> : null}
           {viaAccount ? (
             <Button variant="ghost" disabled={busy} onClick={async () => { try { await api.carrierManualMode(!manualMode); setManualMode(!manualMode); } catch (e) { setError(message(e)); } }}>
               {manualMode ? 'Vận chuyển: đang bấm tay (bấm để tự chạy)' : 'Vận chuyển: tự chạy (bấm để chuyển sang bấm tay)'}
