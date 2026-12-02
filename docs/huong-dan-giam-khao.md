@@ -15,7 +15,7 @@ Người mua  ──tiền──▶  DealMate giữ hộ  ──khi nhận đún
 
 | Bước | Ai | Làm gì |
 |---|---|---|
-| 1 | Người mua | Mở link, dán **đoạn chat mẫu 1** bên dưới, chọn "Tôi là Người mua", bấm **Tạo giao dịch an toàn**. AI lập bảng cam kết. |
+| 1 | Người mua | Mở link, bấm **Tạo giao dịch**, dán **đoạn chat mẫu 1** bên dưới, chọn "Tôi là Người mua", bấm **Tạo giao dịch an toàn**. Khi hiện cam kết vừa tạo, bấm **Mở giao dịch**. |
 | 2 | Người mua | Bấm **Sao chép link mời**, gửi qua Zalo hoặc dán sang thiết bị thứ hai. |
 | 3 | Người bán | Mở link mời, xem bảng cam kết, bấm **Đồng ý**. |
 | 4 | Người mua | Bấm **Đồng ý**, rồi **Đặt tiền vào giữ hộ**. Cột "Tiền đang ở đâu" cho thấy 15.000.000đ đang được giữ. |

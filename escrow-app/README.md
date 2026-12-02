@@ -10,9 +10,9 @@ Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một
 - **Hướng dẫn một trang cho giám khảo:** [docs/huong-dan-giam-khao.md](../docs/huong-dan-giam-khao.md) (có đoạn chat mẫu, ảnh mẫu, tài khoản dùng thử).
 - **Kịch bản demo chi tiết, ai làm gì ở hệ thống nào:** [docs/kich-ban-demo.md](../docs/kich-ban-demo.md).
 - **Không cần tài khoản** để mua bán: người mua tạo giao dịch rồi gửi link mời cho người bán. Có tài khoản (đăng ký hoặc dùng tài khoản dùng thử) thì mở lại giao dịch được ở thiết bị khác.
-- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở `/?judge=1` rồi chọn một trong ba kịch bản mẫu.
+- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở `/?judge=1#bat-dau` rồi chọn một trong ba kịch bản mẫu.
 
-Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-dich`), cam kết và kiểm hàng (`/d/[id]`) và ví (`/vi`). Ví cộng khoản đang giữ của các giao dịch mở được từ tài khoản hoặc link trên thiết bị. Nếu tải thiếu dữ liệu, ví yêu cầu tải lại.
+Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-dich`), cam kết và kiểm hàng (`/d/[id]`) và ví (`/vi`). Ví cộng khoản đang giữ của các giao dịch mở được từ tài khoản hoặc link trên thiết bị. Nếu tải thiếu dữ liệu, ví yêu cầu tải lại. Từ đầu trang chủ, chọn **Tạo giao dịch** để nhập chat rồi mở cam kết vừa tạo. Khi kiểm hàng, chọn **Chỉ xem điểm lệch** để đối chiếu các mục sai. Chạm vào một dòng ở danh sách hoặc ví để xem phiếu giữ hộ và lần cập nhật gần nhất.
 
 ### Tài khoản dùng thử (dữ liệu và ví đều mô phỏng)
 

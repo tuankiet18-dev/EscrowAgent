@@ -81,10 +81,12 @@ export function stepOf(v: DealView | null): number {
 export const isFinal = (v: DealView) => ['RELEASED', 'REFUNDED', 'PARTIAL_RELEASE', 'CANCELLED'].includes(v.state);
 
 /** Vai cần hành động tiếp theo (để chấm màu chip vai và gợi ý chuyển vai). */
-export function needsRole(v: DealView | null): 'buyer' | 'seller' | 'carrier' | 'arbiter' | null {
+export function needsRole(v: DealView | null, viewer?: 'buyer' | 'seller'): 'buyer' | 'seller' | 'carrier' | 'arbiter' | null {
   if (!v) return null;
   switch (v.state) {
-    case 'DRAFT': return !v.confirmed.buyer ? 'buyer' : !v.confirmed.seller ? 'seller' : null;
+    case 'DRAFT':
+      if (viewer && !v.confirmed[viewer]) return viewer;
+      return !v.confirmed.buyer ? 'buyer' : !v.confirmed.seller ? 'seller' : null;
     case 'AWAITING_FUNDS': case 'INSPECTION': case 'DISCOUNT_OFFERED': case 'RETURNING': return 'buyer';
     case 'LOCKED': case 'DISPUTED': case 'RETURN_DELIVERED': return 'seller';
     case 'SHIPPED': case 'IN_TRANSIT': case 'RETURN_SHIPPED': case 'RETURN_IN_TRANSIT': return 'carrier';
@@ -128,7 +130,8 @@ const TASK: Partial<Record<DealView['state'], string>> = {
 /** Một câu nói ngay: đến lượt bạn làm gì, hay đang chờ ai làm gì. Dùng ở đầu trang giao dịch. */
 export function turnLine(v: DealView, you: 'buyer' | 'seller'): string {
   if (isFinal(v)) return 'Giao dịch đã kết thúc.';
-  const need = needsRole(v);
+  if (v.state === 'DRAFT' && v.price === null) return 'Cần bổ sung giá giao dịch trước khi xác nhận.';
+  const need = needsRole(v, you);
   const task = TASK[v.state] ?? 'xử lý';
   if (need === you) return `Đến lượt bạn: ${task}.`;
   if (need === 'carrier') return `Đang chờ đơn vị vận chuyển ${task}.`;

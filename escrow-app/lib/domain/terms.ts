@@ -15,10 +15,15 @@ function normalizeModel(model: string) {
   return model.toLowerCase().normalize('NFD').replace(/[\p{M}\s]/gu, '');
 }
 
+export function firstTermNumber(value: string): number | null {
+  const digits = value.match(/\d+/)?.[0];
+  return digits === undefined ? null : Number(digits);
+}
+
 export function compareTerm(term: Term, read: ReadValue): Verdict {
   const expected = term.value.trim();
   if (!expected || !(read.do_tin_cay >= CONF_MIN) || tierOf(term.key) !== 1) return 'unknown';
-  const digits = expected.match(/\d+/)?.[0];
+  const amount = firstTermNumber(expected);
   switch (term.key) {
     case 'model': {
       const left = normalizeModel(expected);
@@ -27,13 +32,13 @@ export function compareTerm(term: Term, read: ReadValue): Verdict {
       return verdict(left === right);
     }
     case 'dung_luong': {
-      if (!digits || read.dung_luong_gb === null) return 'unknown';
-      return verdict(read.dung_luong_gb === Number(digits) * (/tb/i.test(expected) ? 1024 : 1));
+      if (amount === null || read.dung_luong_gb === null) return 'unknown';
+      return verdict(read.dung_luong_gb === amount * (/tb/i.test(expected) ? 1024 : 1));
     }
     case 'pin_toi_thieu_pct':
-      return !digits || read.pin_pct === null ? 'unknown' : verdict(read.pin_pct >= Number(digits));
+      return amount === null || read.pin_pct === null ? 'unknown' : verdict(read.pin_pct >= amount);
     case 'chu_ky_sac_toi_da':
-      return !digits || read.chu_ky_sac === null ? 'unknown' : verdict(read.chu_ky_sac <= Number(digits));
+      return amount === null || read.chu_ky_sac === null ? 'unknown' : verdict(read.chu_ky_sac <= amount);
     case 'imei_4_so_cuoi':
       return read.imei_4_cuoi.length ? verdict(read.imei_4_cuoi.includes(expected.replace(/\s/g, ''))) : 'unknown';
     case 'serial_cuoi':
