@@ -76,7 +76,7 @@ export function RiskSignals({ v }: { v: Pick<DealResponse, 'riskSignals'> }) {
   return (
     <section aria-label="Cảnh báo trước khi đặt tiền" className="mb-4 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-900"><ShieldAlert className="size-4" aria-hidden />Cảnh báo trước khi đặt tiền</h3>
-      <div className="mt-1 text-xs text-amber-900/80">AI đọc đoạn chat và thấy các dấu hiệu lừa đảo thường gặp dưới đây. Giữ tiền qua {APP_NAME} để không mất tiền nếu người kia không giao đúng hàng.</div>
+      <div className="mt-1 text-xs text-amber-900/80">AI tìm thấy dấu hiệu rủi ro trong các câu trích bên dưới. Bạn có thể đọc lại đoạn chat trước khi quyết định đặt tiền.</div>
       <ul className="mt-2 space-y-1.5">
         {signals.map(s => (
           <li key={s.kind} className="text-sm text-ink-900">

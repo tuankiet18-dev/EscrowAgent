@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Copy, LockKeyhole } from 'lucide-react';
 import { ROLE_NAME, eventText, fmtTime, money, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
 import { ProductFooter, ProductNav } from './product-nav';
-import { ProductMotion } from './product-motion';
+import { CountUp, ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
 import { StepperBar } from './Chrome';
 import { ShipmentCard } from './Aside';
@@ -65,7 +65,7 @@ export default function DealPage({ id }: { id: string }) {
   const { v } = d;
 
   if (!d.ready) {
-    return <Shell><p className="py-24 text-center text-ink-900/60">Đang mở giao dịch…</p></Shell>;
+    return <Shell><div role="status" aria-label="Đang mở giao dịch" className="space-y-4 py-6"><div className="dm-skeleton h-10 w-2/3"/><div className="dm-skeleton h-24"/><div className="dm-skeleton h-56"/></div></Shell>;
   }
   if (d.needLogin) {
     return (
@@ -104,7 +104,7 @@ export default function DealPage({ id }: { id: string }) {
         <div key={v.state} className="dm-action"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
       </div><aside className="min-w-0 space-y-4">
         <section className="dm-cover" aria-label="Khoản giữ hộ"><div className="dm-caption"><LockKeyhole size={20}/> Khoản giữ hộ</div>
-          <strong key={v.balances.escrow} className="dm-amount">{money(v.balances.escrow)}</strong>
+          <strong className="dm-amount"><CountUp value={v.balances.escrow} format={money}/></strong>
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
