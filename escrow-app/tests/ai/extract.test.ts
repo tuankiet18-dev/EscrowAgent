@@ -244,3 +244,13 @@ it('accepts a numeric value and skips a criterion the model left empty instead o
   ]));
   expect(result.tieu_chi.some(t => t.key === 'mau')).toBe(false);
 });
+
+it('tells the model to keep the chat wording and to file scratch and frame condition under tinh_trang_khung', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán Samsung S23 Ultra, trầy góc dưới, 8 triệu', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('tinh_trang_khung');
+  expect(system).toContain('trầy xước');
+  expect(system).toContain('giữ đúng từ ngữ trong chat');
+  expect(system).toContain('không ghi chuyện dùng ký quỹ');
+});
