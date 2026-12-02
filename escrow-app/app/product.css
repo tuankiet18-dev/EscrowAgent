@@ -32,7 +32,7 @@
 .dm-copy { max-width: 730px; }
 .dm-copy h1,.dm-method h2,.dm-two h2,.dm-heading h1 { font-family: var(--font-bricolage),sans-serif; letter-spacing: -.06em; font-weight: 650; line-height: 1.1; text-wrap: balance; }
 .dm-copy h1 { font-size: clamp(55px,5.7vw,89px); }
-.dm-copy h1 em,.dm-method h2 em { display: block; font: italic 400 1em/1.13 Georgia,'Times New Roman',serif; color: var(--dm-mint); letter-spacing: -.06em; }
+.dm-copy h1 em,.dm-method h2 em { display: block; font: italic 400 1em/1.13 var(--font-serif),Georgia,'Times New Roman',serif; color: var(--dm-mint); letter-spacing: -.015em; }
 .dm-copy p { margin: 22px 0 26px; max-width: 42ch; color: #dce9ea; font-size: clamp(16px,1.35vw,20px); line-height: 1.6; }
 .dm-links { flex-wrap: wrap; gap: 20px; }
 .dm-links a,.dm-button,.dm-back { gap: 9px; min-height: 46px; width: fit-content; font-size: 14px; font-weight: 650; }
@@ -221,3 +221,22 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
     @keyframes dm-sheet-in { from {transform:translateY(70%)} to {transform:translateY(0)} }
   }
 }
+/* Biểu mẫu tạo giao dịch: cùng bảng màu với thẻ "Cam kết vừa tạo". */
+.dm-form { width:100%; padding:20px; background:#fcfdf9; color:var(--dm-ink); border-top:4px solid var(--dm-teal); }
+.dm-form-role { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.dm-form-role>span { font-size:14px; font-weight:600; color:var(--dm-soft); }
+.dm-seg { display:inline-flex; padding:4px; border-radius:100px; background:#e5eee7; }
+.dm-seg button { min-height:36px; padding:0 17px; border-radius:100px; font-size:14px; font-weight:650; color:var(--dm-soft); transition:background-color .18s,color .18s; }
+.dm-seg button[aria-checked=true] { background:var(--dm-navy); color:#fff; }
+.dm-input { display:block; width:100%; min-height:96px; margin-top:14px; padding:12px 14px; resize:none; border:1px solid var(--dm-line); border-radius:12px; background:#fff; color:var(--dm-ink); font:inherit; font-size:15px; line-height:1.5; }
+.dm-input::placeholder { color:#6a7f8c; }
+.dm-input:focus-visible { outline:2px solid var(--dm-teal); outline-offset:1px; border-color:var(--dm-teal); }
+.dm-form>.dm-button { width:100%; margin-top:12px; }
+.dm-form>.dm-button:disabled { opacity:.6; }
+.dm-quick { display:grid; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--dm-line); font-size:13px; color:var(--dm-soft); }
+.dm-quick>div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.dm-quick b { flex-basis:100%; font-weight:600; }
+.dm-quick button { min-height:34px; padding:0 13px; border:1px solid var(--dm-line); border-radius:100px; background:#fff; color:var(--dm-ink); font-size:13px; font-weight:600; transition:background-color .18s,border-color .18s; }
+.dm-quick button:disabled { opacity:.5; }
+@media (hover:hover) and (pointer:fine) { .dm-seg button[aria-checked=false]:hover { color:var(--dm-ink); } .dm-quick button:hover:not(:disabled) { background:#e5eee7; border-color:var(--dm-teal); } }
+@media (max-width:420px) { .dm-form { padding:16px; } }
