@@ -59,6 +59,7 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 | `npm run seed:accounts` | In câu SQL tạo bốn tài khoản dùng thử. Thêm `-- --apply` để chạy thẳng vào `DATABASE_URL`. Mật khẩu nhân viên và vận chuyển lấy từ `SEED_STAFF_PASSWORD`, `SEED_CARRIER_PASSWORD` hoặc sinh ngẫu nhiên |
 | `npm run db:ping` | Kiểm tra `DATABASE_URL` |
 | `npm run smoke -- <địa chỉ>` | Chạy ba kịch bản P1 (nhả tiền), P2 (hoàn tiền), P3 (hủy) qua HTTP vào máy chủ thật |
+| `npm run smoke -- http://127.0.0.1:3000 --seed-playable` | Mỗi lần chạy tạo sáu giao dịch mới cho hai tài khoản demo đã seed. Mở Giao dịch để kiểm hàng (người mua), xử lý khiếu nại, từ chối ký quỹ, ký quỹ, gửi hàng hoặc gửi trả. |
 
 ### Biến môi trường
 
