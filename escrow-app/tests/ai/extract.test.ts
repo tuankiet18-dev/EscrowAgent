@@ -191,3 +191,11 @@ it('drops the speaker label at the start of a quote so the card reads naturally'
   const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
   expect(system).toContain('còn mỗi 1 máy');
 });
+
+it('asks for a separate model criterion that holds only the device name', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán iPhone 14 Pro Max 256GB tím, 20 triệu', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('Luôn có tiêu chí "model"');
+  expect(system).toContain('"key": "model", "value": "iPhone 14 Pro Max"');
+});
