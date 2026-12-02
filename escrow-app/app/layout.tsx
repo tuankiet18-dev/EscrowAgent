@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { AccountProvider } from '../lib/client/useAccount';
 import './globals.css';
 import './product.css';
 import { APP_NAME, APP_SUBTITLE, APP_TAGLINE } from '../lib/config';
@@ -16,7 +17,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi" data-scroll-behavior="smooth" className={`${font.variable} ${mono.variable} ${display.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans"><AccountProvider>{children}</AccountProvider></body>
     </html>
   );
 }

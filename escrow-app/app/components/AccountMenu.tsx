@@ -8,7 +8,7 @@ const ROLE_LABEL = { user: '', staff: 'Nhân viên DealMate', carrier: 'Đơn v�
 
 /** Nút đăng nhập hoặc tên người đang đăng nhập kèm nút thoát. Không hiện ở chế độ mô phỏng trong trình duyệt. */
 export function AccountMenu({ className = '' }: { className?: string }) {
-  const { api, enabled, account, ready, announce } = useAccount();
+  const { api, enabled, account, ready, refresh, updateAccount } = useAccount();
   const router = useRouter();
   if (!enabled || !ready) return null;
   if (!account) {
@@ -18,7 +18,15 @@ export function AccountMenu({ className = '' }: { className?: string }) {
       </Link>
     );
   }
-  const out = async () => { try { await api.logout(); } finally { announce(); router.push('/'); } };
+  const out = async () => {
+    try {
+      await api.logout();
+      updateAccount(null);
+    } catch {
+      await refresh();
+    }
+    router.push('/');
+  };
   return (
     <span className={`inline-flex items-center gap-2 text-sm ${className}`}>
       <span className="max-w-[10rem] truncate font-medium text-ink-900" title={account.email}>

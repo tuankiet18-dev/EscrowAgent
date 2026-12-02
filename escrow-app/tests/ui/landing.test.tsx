@@ -3,8 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/', useRouter: () => ({ push }) }));
 
+import { AccountProvider } from '../../lib/client/useAccount';
 import Landing from '../../app/components/landing/Landing';
 
 beforeEach(() => { sessionStorage.clear(); localStorage.clear(); push.mockReset(); });
@@ -13,7 +14,7 @@ afterEach(cleanup);
 
 describe('trang chủ cho người dùng', () => {
   it('links the product screens and keeps the creation form accessible', () => {
-    render(<Landing />);
+    render(<Landing />, { wrapper: AccountProvider });
     expect(screen.getByRole('heading', {level: 1}).textContent).toBe('Giao dịch an tâm, kết nối xứng tầm.');
     expect(screen.getByRole('link', {name: 'Ví giữ hộ'}).getAttribute('href')).toBe('/vi');
     expect(screen.getByRole('link', {name: 'Mở giao dịch của tôi'}).getAttribute('href')).toBe('/giao-dich');
@@ -28,24 +29,24 @@ describe('trang chủ cho người dùng', () => {
   });
 
   it('bấm lập hợp đồng khi chưa dán chat thì báo lỗi, không gọi API', () => {
-    render(<Landing />);
+    render(<Landing />, { wrapper: AccountProvider });
     fireEvent.click(screen.getAllByRole('button', { name: /Tạo giao dịch an toàn/ })[0]);
     expect(screen.getAllByRole('alert')[0].textContent).toContain('dán đoạn chat');
     expect(push).not.toHaveBeenCalled();
   });
 
   it('người dùng thường không thấy giao dịch mẫu; chế độ giám khảo thì có', async () => {
-    render(<Landing />);
+    render(<Landing />, { wrapper: AccountProvider });
     expect(screen.queryByRole('button', { name: 'Hàng đúng' })).toBeNull();
     cleanup();
     sessionStorage.setItem('dealmate-judge', '1');
-    render(<Landing />);
+    render(<Landing />, { wrapper: AccountProvider });
     expect((await screen.findAllByRole('button', { name: 'Hàng đúng' })).length).toBeGreaterThan(0);
   });
 
   it('chọn vai người bán rồi xem thử: tạo giao dịch với đúng vai, lưu mã riêng, vào trang giao dịch', async () => {
     sessionStorage.setItem('dealmate-judge', '1');
-    render(<Landing />);
+    render(<Landing />, { wrapper: AccountProvider });
     fireEvent.click(screen.getAllByRole('radio', { name: 'Người bán' })[0]);
     fireEvent.click((await screen.findAllByRole('button', { name: 'Hàng đúng' }))[0]);
     await waitFor(() => expect(push).toHaveBeenCalled());

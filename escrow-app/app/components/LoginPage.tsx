@@ -16,7 +16,7 @@ export const DEMO_ACCOUNTS = [
 const field = 'mt-1.5 w-full rounded-md border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600';
 
 export default function LoginPage() {
-  const { api, enabled, announce } = useAccount();
+  const { api, enabled, updateAccount } = useAccount();
   const judge = useJudge();
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -33,7 +33,7 @@ export default function LoginPage() {
       const account = mode === 'login'
         ? await api.login({ email, password })
         : await api.register({ email, name, password });
-      announce();
+      updateAccount(account);
       const next = new URLSearchParams(window.location.search).get('next');
       router.push(homeFor(account, next));
     } catch (err) {
