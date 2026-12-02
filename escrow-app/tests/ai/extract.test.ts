@@ -227,3 +227,20 @@ it('never fails the whole extraction because of a malformed quote or risk item',
   expect(result.dau_hieu).toEqual([{ loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước nha' }]);
   expect(result.trich_dan?.pin_toi_thieu_pct).toBeUndefined();
 });
+
+it('accepts a numeric value and skips a criterion the model left empty instead of failing', async () => {
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [
+      { key: 'pin_toi_thieu_pct', value: 90 },
+      { key: 'mau', value: null },
+      { key: 'dung_luong', value: '256GB' },
+    ],
+  }));
+  const result = await extractTerms('Bán iPhone pin từ 90%, 256GB', chatDate);
+  expect(result.tieu_chi).toEqual(expect.arrayContaining([
+    { key: 'pin_toi_thieu_pct', value: '90', tier: 1 },
+    { key: 'dung_luong', value: '256GB', tier: 1 },
+  ]));
+  expect(result.tieu_chi.some(t => t.key === 'mau')).toBe(false);
+});

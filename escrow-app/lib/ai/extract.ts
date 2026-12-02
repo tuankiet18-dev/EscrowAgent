@@ -15,7 +15,7 @@ const extraction = z.strictObject({
   coc_vnd: amount,
   han_ban_giao: day.nullable(),
   // Câu trích và dấu hiệu rủi ro là phần phụ: sai định dạng thì bỏ riêng phần đó, không làm hỏng cả lần trích xuất.
-  tieu_chi: z.array(z.strictObject({ key: z.string().trim().min(1), value: z.string().trim().min(1), trich_dan: z.unknown().optional() })),
+  tieu_chi: z.array(z.strictObject({ key: z.string().trim().min(1), value: z.union([z.string(), z.number(), z.null()]).optional(), trich_dan: z.unknown().optional() })),
   thong_tin_con_thieu: z.array(z.string().trim().min(1)),
   tu_choi_ky_quy: z.boolean(),
   trich_dan_gia: z.unknown().optional(),
@@ -71,9 +71,12 @@ function termKey(value: string): TermKey {
 function termValues(raw: Extraction) {
   const groups = new Map<TermKey, string[]>();
   for (const term of raw.tieu_chi) {
+    // Model đôi khi trả số thay vì chuỗi hoặc để trống một tiêu chí: nhận số, bỏ tiêu chí trống, không làm hỏng cả lần đọc.
+    const value = String(term.value ?? '').trim();
+    if (!value) continue;
     const key = termKey(term.key);
     const values = groups.get(key) ?? [];
-    if (!values.includes(term.value)) values.push(term.value);
+    if (!values.includes(value)) values.push(value);
     groups.set(key, values);
   }
   if (raw.san_pham && !groups.has('model')) groups.set('model', [raw.san_pham]);
@@ -160,7 +163,7 @@ export async function extractTerms(chat: string, chatDate: string, beforeFallbac
   const trich_dan: NonNullable<ExtractResult['trich_dan']> = {};
   for (const term of tieu_chi) {
     if (term.key === 'khac') continue;
-    const quote = quoteIn(masked, first.tieu_chi.find(raw => termKey(raw.key) === term.key && raw.value === term.value)?.trich_dan);
+    const quote = quoteIn(masked, first.tieu_chi.find(raw => termKey(raw.key) === term.key && String(raw.value ?? '').trim() === term.value)?.trich_dan);
     if (quote) trich_dan[term.key] = quote;
   }
   const priceQuote = quoteIn(masked, first.trich_dan_gia);
