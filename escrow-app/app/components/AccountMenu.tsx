@@ -14,7 +14,7 @@ export function AccountMenu({ className = '' }: { className?: string }) {
   if (!account) {
     return (
       <Link href="/dang-nhap" className={`inline-flex items-center gap-1.5 text-sm font-medium text-ink-900/75 hover:text-ink-900 ${className}`}>
-        <LogIn className="size-4" aria-hidden />Đăng nhập
+        <LogIn className="size-4" aria-hidden /><span className="dm-login-label">Đăng nhập</span>
       </Link>
     );
   }
@@ -24,7 +24,7 @@ export function AccountMenu({ className = '' }: { className?: string }) {
       <span className="max-w-[10rem] truncate font-medium text-ink-900" title={account.email}>
         {account.name}{ROLE_LABEL[account.role] && !account.name.includes(ROLE_LABEL[account.role]) ? <span className="ml-1 font-normal text-ink-900/55">· {ROLE_LABEL[account.role]}</span> : null}
       </span>
-      <button type="button" onClick={out} className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-ink-900/70 hover:bg-cream-50 hover:text-ink-900">
+      <button type="button" onClick={out} title={account.name + ' · Thoát'} className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-ink-900/70 hover:bg-cream-50 hover:text-ink-900">
         <LogOut className="size-4" aria-hidden /><span className="max-sm:sr-only">Thoát</span>
       </button>
     </span>

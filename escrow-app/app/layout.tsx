@@ -10,12 +10,12 @@ const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', 
 const display = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext', 'vietnamese'], weight: ['500', '600', '700'], variable: '--font-bricolage', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin', 'vietnamese'], weight: ['500', '700'], variable: '--font-mono', display: 'swap' });
 
-export const metadata: Metadata = { title: `${APP_NAME}: ${APP_TAGLINE}`, description: APP_SUBTITLE };
+export const metadata: Metadata = { title: `${APP_NAME}: ${APP_TAGLINE}`, description: APP_SUBTITLE, icons: {icon:'/images/dealmate-mark.webp'} };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${font.variable} ${mono.variable} ${display.variable}`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={`${font.variable} ${mono.variable} ${display.variable}`}>
       <body className="font-sans">{children}</body>
     </html>
   );

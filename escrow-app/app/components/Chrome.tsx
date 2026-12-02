@@ -17,7 +17,7 @@ export function StepperBar({ current }: { current: number }) {
           const cur = n === current;
           return (
             <li key={name} aria-current={cur ? 'step' : undefined}>
-              <span className={cx('block h-1 rounded-full transition-colors duration-500', done ? 'bg-brand-600' : cur ? 'bg-ink-900' : 'bg-cream-100')} />
+              <span className={cx('dm-step-meter block h-1 rounded-full transition-colors duration-500', done ? 'bg-brand-600' : cur ? 'bg-ink-900' : 'bg-cream-100')} />
               <span className={cx('mt-2 hidden items-center gap-1.5 text-[13px] sm:flex', cur ? 'font-semibold text-ink-900' : done ? 'text-ink-900/70' : 'text-ink-900/40')}>
                 {done ? <Check className="size-3.5 text-brand-600" /> : <span className="font-mono text-[11px]">0{n}</span>}{name}
               </span>

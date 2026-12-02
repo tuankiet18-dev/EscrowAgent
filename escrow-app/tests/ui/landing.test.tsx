@@ -17,6 +17,9 @@ describe('trang chủ cho người dùng', () => {
     expect(screen.getByRole('heading', {level: 1}).textContent).toBe('Giao dịch an tâm, kết nối xứng tầm.');
     expect(screen.getByRole('link', {name: 'Ví giữ hộ'}).getAttribute('href')).toBe('/vi');
     expect(screen.getByRole('link', {name: 'Mở giao dịch của tôi'}).getAttribute('href')).toBe('/giao-dich');
+    const method = screen.getByRole('link', {name: 'Cách hoạt động'});
+    expect(document.querySelector(method.getAttribute('href')!)?.tagName).toBe('SECTION');
+    expect(screen.getByRole('link', {name:'Hỏi đáp'}).getAttribute('href')).toBe('/#hoi-dap');
     expect(screen.queryByText(/VÍ DEMO/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', {name: 'Kiểm hàng'}));
     expect(screen.getByRole('button', {name: 'Kiểm hàng'}).getAttribute('aria-pressed')).toBe('true');

@@ -2,10 +2,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, LockKeyhole } from 'lucide-react';
-import { APP_TAGLINE } from '../../lib/config';
 import { ROLE_NAME, eventText, fmtTime, money, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
-import { ProductNav } from './product-nav';
+import { ProductFooter, ProductNav } from './product-nav';
 import { ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
 import { StepperBar } from './Chrome';
@@ -98,14 +97,15 @@ export default function DealPage({ id }: { id: string }) {
       <header className="dm-heading"><div><small className="dm-reference">{v.dealId}</small>
         <h1>{v.product}</h1><p>{ROLE_NAME[you]} · {turnLine(v,you)}{v.price!==null && <> · {money(v.price)}</>}</p>
       </div><DealTerms v={v}/></header>
-      <StepperBar current={stepOf(v)} />
       <div className="dm-directory"><div aria-busy={d.busy} className="min-w-0 space-y-4">
+        <StepperBar current={stepOf(v)} />
         <p className="dm-mobile-held">Đang giữ hộ <strong>{money(v.balances.escrow)}</strong></p>
         {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} /> : null}
         <div key={v.state} className="dm-action"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
       </div><aside className="min-w-0 space-y-4">
         <section className="dm-cover" aria-label="Khoản giữ hộ"><div className="dm-caption"><LockKeyhole size={20}/> Khoản giữ hộ</div>
           <strong key={v.balances.escrow} className="dm-amount">{money(v.balances.escrow)}</strong>
+          <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví người mua</dt><dd>{money(v.balances.buyer)}</dd></div><div><dt>Ví người bán</dt><dd>{money(v.balances.seller)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
       </aside></div>
@@ -120,6 +120,6 @@ function Shell({ children, busy, dealId }: { children: React.ReactNode; busy?: b
   const judge = useJudge();
   return <div className="dm-product"><ProductNav current="/giao-dich"/>
     {busy && <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600"/>}
-    <ProductMotion key={dealId ?? 'loading'}><main className="dm-wrap dm-interior">{children}</main></ProductMotion>
-    <footer className="dm-wrap dm-footer">{APP_TAGLINE}{dealId && judge && <Link href={'/mo-phong?deal='+encodeURIComponent(dealId)}>Bảng vận hành</Link>}</footer></div>;
+    <ProductMotion key={dealId ?? 'loading'}><main id="product-content" tabIndex={-1} className="dm-wrap dm-interior">{children}</main></ProductMotion>
+    <ProductFooter>{dealId && judge && <Link href={'/mo-phong?deal='+encodeURIComponent(dealId)}>Bảng vận hành</Link>}</ProductFooter></div>;
 }

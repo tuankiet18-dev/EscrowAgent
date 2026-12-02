@@ -8,7 +8,7 @@ import { myDealIds } from '../../lib/client/identity';
 import { isFinal, money, needsRole, turnLine } from '../../lib/client/labels';
 import { loadPortfolio } from '../../lib/client/portfolio';
 import { useAccount } from '../../lib/client/useAccount';
-import { ProductNav } from './product-nav';
+import { ProductFooter, ProductNav } from './product-nav';
 
 const stateNames: Record<DealStateName,string> = {
   DRAFT:'Chờ xác nhận', AWAITING_FUNDS:'Chờ ký quỹ', LOCKED:'Đã giữ hộ', SHIPPED:'Chờ lấy hàng',
@@ -60,7 +60,7 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
     <strong className="dm-amount">{data ? money(data.held) : '—'}</strong>
     <p>{data ? 'Đang giữ hộ cho '+data.deals.filter(v=>v.balances.escrow>0).length+' giao dịch.' : 'Tổng tiền theo sổ giao dịch.'}</p>
     {!wallet && <Link href="/vi" className="dm-button dm-glass">Xem chi tiết ví <ArrowRight/></Link>}</section>;
-  return <div className="dm-product"><ProductNav current={wallet?'/vi':'/giao-dich'}/><main className="dm-wrap dm-interior">
+  return <div className="dm-product"><ProductNav current={wallet?'/vi':'/giao-dich'}/><main id="product-content" tabIndex={-1} className="dm-wrap dm-interior">
     <header className="dm-heading"><div><h1>{wallet?'Ví giữ hộ':'Giao dịch của tôi'}<b>.</b></h1><p>{wallet?'Theo dõi số tiền đang giữ và kết quả thanh toán theo từng giao dịch.':'Mở một giao dịch để xem cam kết, số tiền giữ hộ và việc cần xử lý.'}</p></div>
       {!wallet && <Link className="dm-button dm-dark" href="/#bat-dau">Tạo giao dịch <ArrowRight/></Link>}</header>
     <div className={wallet?'dm-wallet-grid':'dm-directory'}>{wallet && cover}<section aria-label={wallet?'Chi tiết từng khoản':'Danh sách giao dịch'}>
@@ -72,8 +72,8 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
           {!data.deals.length && <p>Dán đoạn chat để <Link href="/#bat-dau">tạo giao dịch</Link> hoặc mở link mời của bên kia.</p>}</div>
       : <ul className="dm-rows">{shown.map(v=><li key={v.dealId}><Link className="dm-row" href={'/d/'+encodeURIComponent(v.dealId)}>
         <span className="dm-symbol">{wallet?<LockKeyhole/>:<Package/>}</span><span className="dm-row-name"><strong>{v.product}</strong><small>{v.viewerRole ? turnLine(v,v.viewerRole) : stateNames[v.state]}</small></span>
-        <span className="dm-row-money"><strong>{wallet ? money(v.balances.escrow) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small>{stateNames[v.state]}</small></span><ArrowRight className="dm-row-arrow" size={17}/></Link></li>)}</ul>}
+        <span className="dm-row-money"><strong>{wallet ? money(v.balances.escrow) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small className="dm-state" data-tone={isFinal(v)?'closed':needsAttention(v)?'attention':'active'}>{stateNames[v.state]}</small></span><ArrowRight className="dm-row-arrow" size={17}/></Link></li>)}</ul>}
       {!account && ready && api.accounts && error!=='login' && <p className="dm-login-hint"><Link href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link> để xem các giao dịch trên thiết bị khác.</p>}
     </section>{!wallet && cover}</div>
-  </main></div>;
+  </main><ProductFooter/></div>;
 }

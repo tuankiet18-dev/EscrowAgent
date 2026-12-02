@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown, FileText, LockKeyhole, Package, ScanLine } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE } from '../../../lib/config';
 import { HeroForm } from './HeroForm';
-import { ProductNav } from '../product-nav';
+import { ProductFooter, ProductNav } from '../product-nav';
 import { ProductMotion } from '../product-motion';
 
 const features = [
@@ -21,12 +21,12 @@ export default function Landing() {
   const [feature,setFeature] = useState(0);
   const active = features[feature];
   const [first,second] = APP_TAGLINE.split(', ');
-  return <div className="dm-product"><ProductNav current="/"/><ProductMotion><main>
+  return <div className="dm-product"><ProductNav current="/"/><ProductMotion><main id="product-content" tabIndex={-1}>
     <section className="dm-hero"><div className="dm-lens"><img src="/images/dealmate-unboxing.webp" width={1680} height={840} fetchPriority="high" alt="Đôi tay đang lấy chiếc điện thoại màu titan ra khỏi hộp giao hàng."/></div>
       <div className="dm-wrap dm-hero-inner"><div className="dm-copy"><h1>{first}, <em>{second}</em></h1>
         <p>Từ lời hẹn trong đoạn chat đến món hàng trên tay. Chốt cam kết, giữ tiền và kiểm hàng cùng {APP_NAME}.</p>
-        <div className="dm-links"><Link className="dm-button dm-bright" href="/giao-dich">Mở giao dịch của tôi <ArrowRight/></Link><a href="#bat-dau">Tạo giao dịch <ArrowUpRight size={16}/></a></div></div>
-        <a className="dm-tag" href="#quy-trinh"><Package/><span><small>Kiểm hàng theo cam kết</small><strong>iPhone 15 Pro · 256 GB</strong></span><ChevronDown size={17}/></a>
+        <div className="dm-links"><Link className="dm-button dm-bright" href="/giao-dich">Mở giao dịch của tôi <ArrowRight/></Link><a href="#quy-trinh">Cách hoạt động <ChevronDown size={16}/></a></div></div>
+        <a className="dm-tag" href="#method-card" onClick={()=>setFeature(2)}><i className="dm-tag-icon"><Package/></i><span><small>Kiểm hàng theo cam kết</small><strong>iPhone 15 Pro · 256 GB</strong></span><ArrowUpRight size={17}/></a>
       </div>
     </section>
     <section id="quy-trinh" className="dm-wrap dm-method"><div data-appear><h2>Từ tin nhắn <br/>đến <em>nhận hàng.</em></h2><p>Ba việc cần biết trước khi xuống tiền.</p>
@@ -34,6 +34,6 @@ export default function Landing() {
       <div className="dm-photo" data-appear><img src="/images/dealmate-parcel.webp" alt="" width={1080} height={810} loading="lazy"/><div id="method-card" aria-live="polite"><div className="dm-ticket" key={feature}><small><active.icon size={16}/>{active.title}</small><strong>{active.heading}</strong><dl>{active.rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></div></div>
     </section>
     <section className="dm-create"><div className="dm-wrap dm-two"><div data-appear><h2>Tạo giao dịch</h2><p>Dán đoạn chat và chọn vai của bạn. Hai bên sẽ nhận được cùng một bản cam kết để kiểm tra trước khi đặt tiền.</p></div><HeroForm/></div></section>
-    <section className="dm-wrap dm-two dm-faq" id="hoi-dap"><h2 data-appear>Bạn muốn biết gì?</h2><div data-appear>{questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></section>
-  </main></ProductMotion></div>;
+    <section className="dm-questions" id="hoi-dap"><div className="dm-wrap dm-two dm-faq"><h2 data-appear>Bạn muốn biết gì?</h2><div data-appear>{questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></section>
+  </main></ProductMotion><ProductFooter/></div>;
 }
