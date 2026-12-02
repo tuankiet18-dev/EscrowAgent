@@ -28,14 +28,12 @@ export default function Simulator() {
   const [error, setError] = useState<string | null>(null);
   const [only, setOnly] = useState<string | null>(null);
   const [manualMode, setManualMode] = useState(false);
-  // Máy chủ thật: người vận hành nhập mã nhân viên (STAFF_KEY). Mã chỉ ở bộ nhớ của tab này, không nằm trong bundle.
   const real = api.mode === 'real';
-  const [key, setKey] = useState('');
-  // Nhân viên đăng nhập bằng tài khoản thì không cần dán mã vận hành; mã vẫn là đường dự phòng.
+  // Nhân viên và đơn vị vận chuyển (mô phỏng) vào bằng tài khoản; không còn ô nhập mã vận hành.
   const { account, ready: accountReady } = useAccount();
   const viaAccount = account?.role === 'staff';
   const carrierAccount = account?.role === 'carrier';
-  const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, key || undefined, viaAccount);
+  const sim = <T,>(fn: () => Promise<T>) => asSimulator(fn, undefined, viaAccount);
 
   const message = (e: unknown) => (e instanceof ApiException ? e.message : e instanceof Error ? e.message : 'Có lỗi xảy ra.');
 
@@ -51,13 +49,12 @@ export default function Simulator() {
     }
     setDeals(views);
     // Có mã mà vẫn không đọc được giao dịch nào thì nói rõ lý do, đừng để trang trống.
-    setError(real && (key || viaAccount) && views.length === 0 && first ? first : null);
-  }, [api, key, only, viaAccount, carrierAccount]);
+    setError(real && viaAccount && views.length === 0 && first ? first : null);
+  }, [api, only, viaAccount, carrierAccount]);
 
   useEffect(() => {
     try {
       setOnly(new URLSearchParams(window.location.search).get('deal'));
-      setKey(sessionStorage.getItem('dealmate-staff') ?? '');
     } catch { /* bỏ qua */ }
     void refresh();
     const t = setInterval(() => { if (!document.hidden) void refresh(); }, 3000);
@@ -93,16 +90,11 @@ export default function Simulator() {
 
         {real && (viaAccount || carrierAccount) ? (
           <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Tài khoản vận hành">
-            <p className="text-sm text-ink-900/75">Đang đăng nhập: <b className="font-semibold text-ink-900">{account?.name}</b>. Không cần nhập mã vận hành.</p>
+            <p className="text-sm text-ink-900/75">Đang đăng nhập: <b className="font-semibold text-ink-900">{account?.name}</b>.</p>
           </section>
         ) : real && accountReady ? (
-          <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Mã vận hành">
-            <p className="mb-3 text-sm text-ink-900/75">Nhân viên hoặc đơn vị vận chuyển: <Link href="/dang-nhap?next=/mo-phong" className="font-semibold text-brand-600 underline underline-offset-4">đăng nhập tài khoản vận hành</Link>, hoặc nhập mã vận hành bên dưới.</p>
-            <label htmlFor="staff-key" className="text-sm font-semibold text-ink-900">Mã vận hành</label>
-            <p className="mt-0.5 text-sm text-ink-900/65">Bản dùng thử cần mã này để thay đơn vị vận chuyển, DealMate và đồng hồ. Mã chỉ lưu trong tab này.</p>
-            <input id="staff-key" type="password" autoComplete="off" value={key}
-              onChange={e => { setKey(e.target.value); try { sessionStorage.setItem('dealmate-staff', e.target.value); } catch { /* bỏ qua */ } }}
-              className="mt-3 w-full max-w-sm rounded-md border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600" />
+          <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Đăng nhập vận hành">
+            <p className="text-sm text-ink-900/75">Trang này dành cho nhân viên DealMate và đơn vị vận chuyển (mô phỏng). <Link href="/dang-nhap?next=/mo-phong" className="font-semibold text-brand-600 underline underline-offset-4">Đăng nhập tài khoản vận hành</Link> để thay đơn vị vận chuyển, xử lý khiếu nại và tua đồng hồ.</p>
           </section>
         ) : null}
 
