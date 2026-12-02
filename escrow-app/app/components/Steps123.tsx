@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Banknote, CheckCircle2, FileCheck2, PackageX, ShieldAlert, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
-import { APP_SUBTITLE } from '../../lib/config';
+import { APP_NAME, APP_SUBTITLE } from '../../lib/config';
 import type { DealResponse, PresetId } from '../../lib/api-types';
 import { TERM_LABEL, TEXT, TIER_BADGE, money } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
@@ -76,7 +76,7 @@ export function RiskSignals({ v }: { v: Pick<DealResponse, 'riskSignals'> }) {
   return (
     <section aria-label="Cảnh báo trước khi đặt tiền" className="mb-4 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-900"><ShieldAlert className="size-4" aria-hidden />Cảnh báo trước khi đặt tiền</h3>
-      <p className="mt-1 text-xs text-amber-900/80">AI đọc đoạn chat và thấy các dấu hiệu lừa đảo thường gặp dưới đây. Giữ tiền qua DealMate để không mất tiền nếu người kia không giao đúng hàng.</p>
+      <div className="mt-1 text-xs text-amber-900/80">AI đọc đoạn chat và thấy các dấu hiệu lừa đảo thường gặp dưới đây. Giữ tiền qua {APP_NAME} để không mất tiền nếu người kia không giao đúng hàng.</div>
       <ul className="mt-2 space-y-1.5">
         {signals.map(s => (
           <li key={s.kind} className="text-sm text-ink-900">
