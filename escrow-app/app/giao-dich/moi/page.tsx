@@ -1,9 +1,11 @@
-import { ProductNav } from '../../components/product-nav';
+import { ProductFooter, ProductNav } from '../../components/product-nav';
 import { HeroForm } from '../../components/landing/HeroForm';
+import { APP_NAME } from '../../../lib/config';
 
+// Bọc trong .dm-product: các màu của biểu mẫu (navy, mint, teal) là biến CSS khai báo ở khung này.
 export default function CreateDealPage() {
-  return <><ProductNav/><main className="dm-wrap py-12" id="product-content">
-    <h1 className="mb-5 text-3xl font-bold">Tạo giao dịch mới</h1>
-    <HeroForm/>
-  </main></>;
+  return <div className="dm-product"><ProductNav current="/giao-dich"/><main className="dm-wrap dm-interior" id="product-content" tabIndex={-1}>
+    <header className="dm-heading"><div><h1>Tạo giao dịch mới<b>.</b></h1><p>Dán đoạn chat mua bán, {APP_NAME} lập bản cam kết để hai bên cùng xác nhận.</p></div></header>
+    <div style={{ maxWidth: 640 }}><HeroForm/></div>
+  </main><ProductFooter/></div>;
 }

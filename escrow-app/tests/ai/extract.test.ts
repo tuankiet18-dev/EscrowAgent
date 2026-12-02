@@ -145,3 +145,10 @@ it.each(['9 triệu. Chốt 8 triệu 200k', '9 000 000. Chốt 8 200 000', '9 t
     expect(result.can_xem_ky).toContain('gia_vnd');
   },
 );
+
+it('asks the model to keep Vietnamese diacritics in extracted values as written in the chat', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán iPhone 15 Pro màu titan tự nhiên, khung không trầy, 15 triệu', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toMatch(/giữ nguyên dấu tiếng Việt/i);
+});
