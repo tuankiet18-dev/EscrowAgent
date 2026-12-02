@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { Banknote, CheckCircle2, FileCheck2, PackageX, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { Banknote, CheckCircle2, FileCheck2, PackageX, ShieldAlert, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { APP_SUBTITLE } from '../../lib/config';
-import type { PresetId } from '../../lib/api-types';
+import type { DealResponse, PresetId } from '../../lib/api-types';
 import { TERM_LABEL, TEXT, TIER_BADGE, money } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { Badge, Button, Card, ErrorText, Notice, Row, cx, inputCls } from './ui';
@@ -69,6 +69,32 @@ export function StartCard({ busy, error, onStart }: {
 const TIER_TONE = { 1: 'info', 2: 'warn', 3: 'mute' } as const;
 
 /** Bước 2: thỏa thuận, sửa, hai bên xác nhận hoặc người bán từ chối. */
+/** Dấu hiệu lừa đảo AI tìm thấy trong chat, kèm câu trích nguyên văn. Chỉ cảnh báo, không đổi trạng thái hay tiền. */
+export function RiskSignals({ v }: { v: Pick<DealResponse, 'riskSignals'> }) {
+  const signals = v.riskSignals ?? [];
+  if (!signals.length) return null;
+  return (
+    <section aria-label="Cảnh báo trước khi đặt tiền" className="mb-4 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-900"><ShieldAlert className="size-4" aria-hidden />Cảnh báo trước khi đặt tiền</h3>
+      <p className="mt-1 text-xs text-amber-900/80">AI đọc đoạn chat và thấy các dấu hiệu lừa đảo thường gặp dưới đây. Giữ tiền qua DealMate để không mất tiền nếu người kia không giao đúng hàng.</p>
+      <ul className="mt-2 space-y-1.5">
+        {signals.map(s => (
+          <li key={s.kind} className="text-sm text-ink-900">
+            <b className="font-semibold">{s.label}</b>
+            <span className="block text-xs italic text-ink-900/70">“{s.quote}”</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Câu chat làm căn cứ cho một điều khoản (AI trích, code đã kiểm có thật trong chat). */
+export function Quote({ text }: { text?: string }) {
+  if (!text) return null;
+  return <div className="mt-0.5 text-xs text-ink-900/55"><span className="sr-only">Trích từ chat: </span><span aria-hidden className="mr-1 not-italic">Trích từ chat:</span><span className="italic">“{text}”</span></div>;
+}
+
 export function TermsCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -94,6 +120,7 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
     <Card title="Thỏa thuận mua bán" icon={<FileCheck2 className="size-5" />}
       sub="Cả hai bên cùng xem. Nếu có ai sửa, hai bên phải đồng ý lại.">
       {v.warnings.map(w => <Notice key={w} tone="warn">{w}</Notice>)}
+      <RiskSignals v={v} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-cream-50 px-4 py-3 ring-1 ring-cream-100">
         <div>
           <div className="text-xs text-ink-900/60">Sản phẩm</div>
@@ -104,6 +131,7 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
           {showInputs
             ? <input aria-label="Giá" inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} className={cx(inputCls, 'w-40 text-right')} />
             : <div className="text-lg font-bold text-brand-700">{v.price ? money(v.price) : '–'}</div>}
+          {!showInputs ? <Quote text={v.priceQuote} /> : null}
         </div>
       </div>
       <ul className="divide-y divide-cream-100 rounded-lg ring-1 ring-cream-100">
@@ -117,7 +145,7 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
               {showInputs
                 ? <input aria-label={TERM_LABEL[t.key]} value={edits[t.key] ?? t.value}
                     onChange={e => setEdits(s => ({ ...s, [t.key]: e.target.value }))} className={cx(inputCls, 'mt-1 w-56 py-1.5')} />
-                : <div className="font-medium text-ink-900">{t.value}</div>}
+                : <><div className="font-medium text-ink-900">{t.value}</div><Quote text={t.quote} /></>}
             </div>
             <Badge tone={TIER_TONE[t.tier]}>{TIER_BADGE[t.tier]}</Badge>
           </li>
@@ -155,6 +183,7 @@ export function FundCard({ ctx }: { ctx: Ctx }) {
   if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text="Hai bên đã đồng ý. Đang chờ người mua đặt tiền vào giữ hộ." />;
   return (
     <Card title="Đặt tiền vào giữ hộ" icon={<Wallet className="size-5" />} sub="Tiền nằm ở DealMate, người bán chưa nhận được.">
+      <RiskSignals v={v} />
       <Notice tone="info">{TEXT.depositNote}</Notice>
       <div className="rounded-lg bg-cream-50 px-4 py-2 ring-1 ring-cream-100">
         <Row label="Số dư ví của bạn">{money(v.balances.buyer ?? 0)}</Row>

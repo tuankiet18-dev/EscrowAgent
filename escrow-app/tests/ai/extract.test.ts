@@ -152,3 +152,30 @@ it('asks the model to keep Vietnamese diacritics in extracted values as written 
   const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
   expect(system).toMatch(/giữ nguyên dấu tiếng Việt/i);
 });
+
+it('keeps only quotes that really appear in the chat and only known risk signals', async () => {
+  const chat = 'Bán: iPhone 15 Pro pin 92%, IMEI đuôi 8842. Giá 15 triệu. Chuyển khoản trước giúp mình nha, 5 phút nữa bán người khác.';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [
+      { key: 'pin_toi_thieu_pct', value: '92', trich_dan: 'pin 92%' },
+      { key: 'imei_4_so_cuoi', value: '8842', trich_dan: 'IMEI đuôi 8842 bảo hành 12 tháng' },
+    ],
+    trich_dan_gia: 'Giá 15 triệu',
+    dau_hieu_rui_ro: [
+      { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước giúp mình nha' },
+      { loai: 'hoi_thuc', trich_dan: '5 phút nữa bán người khác' },
+      { loai: 'gia_bat_thuong', trich_dan: 'giá chỉ 1 triệu' },
+      { loai: 'khong_co_that', trich_dan: 'pin 92%' },
+    ],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.trich_dan).toEqual({ pin_toi_thieu_pct: 'pin 92%', gia_vnd: 'Giá 15 triệu' });
+  expect(result.dau_hieu).toEqual([
+    { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước giúp mình nha' },
+    { loai: 'hoi_thuc', trich_dan: '5 phút nữa bán người khác' },
+  ]);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('trich_dan');
+  expect(system).toContain('dau_hieu_rui_ro');
+});

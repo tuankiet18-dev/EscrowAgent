@@ -28,6 +28,8 @@ export const TermViewSchema = z.object({
   key: TermKeySchema,
   value: z.string(),
   tier: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  // Câu chép nguyên văn từ chat làm căn cứ cho điều khoản này (AI trích, code đã kiểm có thật trong chat).
+  quote: z.string().optional(),
   result: VerdictSchema.optional(),
   shown: z.string().nullable().optional(),
   source: z.enum(['code', 'buyer', 'buyer_after_unknown']).optional(),
@@ -61,6 +63,9 @@ export const DealViewSchema = z.object({
   canXemKy: z.array(TermKeySchema),
   missingInfo: z.array(z.string()),
   refusedEscrow: z.boolean(),
+  priceQuote: z.string().optional(),
+  // Dấu hiệu lừa đảo AI tìm thấy trong chat, kèm câu trích. Chỉ để cảnh báo trước khi đặt tiền.
+  riskSignals: z.array(z.object({ kind: z.string(), label: z.string(), quote: z.string() })).optional(),
   secretCode: z.string().optional(), // chỉ bên bán nhận mã chụp ảnh gói hàng (docs/deal-link-contract.md)
   // Mỗi bên chỉ thấy ví của mình và khoản đang giữ hộ; ví bên kia là null (nhân viên và bàn mô phỏng thấy đủ).
   balances: z.object({ buyer: z.number().nullable(), escrow: z.number(), seller: z.number().nullable() }),

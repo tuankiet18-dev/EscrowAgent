@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TermKeySchema, TERM_KEYS } from '../api-types';
 import { CHAT_MAX_CHARS } from '../config';
 import { tierOf } from '../domain/terms';
-import type { ExtractResult, ReviewKey, Term, TermKey } from '../domain/types';
+import { RISK_KINDS, type ExtractResult, type ReviewKey, type RiskSignal, type Term, type TermKey } from '../domain/types';
 import { HttpError, invalid } from '../http';
 import { callJson, llmModels } from './llm';
 import { foldVietnamese, maskPii } from './mask';
@@ -14,9 +14,11 @@ const extraction = z.strictObject({
   gia_vnd: amount,
   coc_vnd: amount,
   han_ban_giao: day.nullable(),
-  tieu_chi: z.array(z.strictObject({ key: z.string().trim().min(1), value: z.string().trim().min(1) })),
+  tieu_chi: z.array(z.strictObject({ key: z.string().trim().min(1), value: z.string().trim().min(1), trich_dan: z.string().trim().nullable().optional() })),
   thong_tin_con_thieu: z.array(z.string().trim().min(1)),
   tu_choi_ky_quy: z.boolean(),
+  trich_dan_gia: z.string().trim().nullable().optional(),
+  dau_hieu_rui_ro: z.array(z.strictObject({ loai: z.string().trim(), trich_dan: z.string().trim() })).optional(),
 });
 type Extraction = z.infer<typeof extraction>;
 
@@ -30,6 +32,8 @@ Hiểu tiếng Việt không dấu và cách viết tắt, nhưng khi ghi value 
 Đổi thời hạn tương đối như ngày mai, 3 ngày, 2 ngày nữa sang ngày dựa trên ngay_chat. Không có hạn thì null.
 Dùng các khóa ${TERM_KEYS.join(', ')} trong tieu_chi. Điều khoản ngoài danh sách dùng khóa khac kèm mô tả ngắn.
 tu_choi_ky_quy là true nếu một bên từ chối hoặc né dùng ký quỹ.
+Với mỗi tiêu chí, trich_dan là đoạn ngắn (dưới 80 ký tự) chép NGUYÊN VĂN từ chat làm căn cứ cho value; không có căn cứ thì null. trich_dan_gia là đoạn nguyên văn nói về giá cuối.
+dau_hieu_rui_ro liệt kê dấu hiệu lừa đảo thường gặp, mỗi dấu hiệu kèm trich_dan nguyên văn: chuyen_truoc (đòi chuyển khoản hoặc đặt cọc trước, ngoài ký quỹ), ne_ky_quy (từ chối hoặc né ký quỹ), hoi_thuc (hối thúc, ép quyết nhanh), doi_kenh (đòi chuyển sang kênh khác, gửi link hoặc mã lạ), gia_bat_thuong (giá thấp bất thường so với món hàng). Không có thì mảng rỗng. Chỉ ghi điều có trong chat, không suy đoán.
 Khi không có nội dung mua bán, dùng san_pham là chuỗi rỗng và gia_vnd là null.
 
 Các khóa JSON bắt buộc:
@@ -38,10 +42,22 @@ Các khóa JSON bắt buộc:
   "gia_vnd": <số nguyên hoặc null>,
   "coc_vnd": <số nguyên hoặc null>,
   "han_ban_giao": "<YYYY-MM-DD hoặc null>",
-  "tieu_chi": [{"key": "<khóa>", "value": "<giá trị>"}],
+  "tieu_chi": [{"key": "<khóa>", "value": "<giá trị>", "trich_dan": "<nguyên văn hoặc null>"}],
   "thong_tin_con_thieu": ["<khóa>"],
-  "tu_choi_ky_quy": <true hoặc false>
+  "tu_choi_ky_quy": <true hoặc false>,
+  "trich_dan_gia": "<nguyên văn hoặc null>",
+  "dau_hieu_rui_ro": [{"loai": "<một trong các loại trên>", "trich_dan": "<nguyên văn>"}]
 }`;
+
+// Chỉ giữ câu trích thật sự có trong chat (so không phân biệt hoa thường, dấu cách), để AI không bịa căn cứ.
+function normalize(text: string) {
+  return text.normalize('NFC').toLowerCase().replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replace(/\s+/gu, ' ').trim();
+}
+function quoteIn(chat: string, quote: string | null | undefined): string | null {
+  const text = quote?.trim();
+  if (!text || text.length > 200) return null;
+  return normalize(chat).includes(normalize(text)) ? text : null;
+}
 
 function termKey(value: string): TermKey {
   const key = TermKeySchema.safeParse(value);
@@ -137,5 +153,20 @@ export async function extractTerms(chat: string, chatDate: string, beforeFallbac
   const thong_tin_con_thieu = first.thong_tin_con_thieu.filter(key =>
     key !== 'model' || !first.san_pham);
 
-  return { ...first, tieu_chi, thong_tin_con_thieu, can_xem_ky };
+  const trich_dan: NonNullable<ExtractResult['trich_dan']> = {};
+  for (const term of tieu_chi) {
+    if (term.key === 'khac') continue;
+    const quote = quoteIn(masked, first.tieu_chi.find(raw => termKey(raw.key) === term.key && raw.value === term.value)?.trich_dan);
+    if (quote) trich_dan[term.key] = quote;
+  }
+  const priceQuote = quoteIn(masked, first.trich_dan_gia);
+  if (priceQuote) trich_dan.gia_vnd = priceQuote;
+  const dau_hieu: RiskSignal[] = [];
+  for (const signal of first.dau_hieu_rui_ro ?? []) {
+    const loai = RISK_KINDS.find(kind => kind === signal.loai);
+    const quote = quoteIn(masked, signal.trich_dan);
+    if (loai && quote && !dau_hieu.some(seen => seen.loai === loai)) dau_hieu.push({ loai, trich_dan: quote });
+  }
+  const { trich_dan_gia: _price, dau_hieu_rui_ro: _risks, ...base } = first;
+  return { ...base, tieu_chi, thong_tin_con_thieu, can_xem_ky, trich_dan, dau_hieu };
 }

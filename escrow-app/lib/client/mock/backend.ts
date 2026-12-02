@@ -433,10 +433,15 @@ export class MockBackend {
       deposit: null, deadline: d.deadline,
       terms: d.terms.map(t => {
         const r = showResults ? resultOf.get(t.key) : undefined;
-        return { ...t, ...(r ? { result: r.verdict, shown: r.shown, ...(r.source ? { source: r.source } : {}), ...(r.note ? { note: r.note } : {}) } : {}) };
+        const preset = MOCK_PRESETS[d.preset];
+        const original = preset.terms.find(x => x.key === t.key && x.value === t.value);
+        const quote = original ? preset.quotes?.[t.key] : undefined;
+        return { ...t, ...(quote ? { quote } : {}), ...(r ? { result: r.verdict, shown: r.shown, ...(r.source ? { source: r.source } : {}), ...(r.note ? { note: r.note } : {}) } : {}) };
       }),
       confirmed: { ...c.confirmed }, warnings: [...d.warnings], canXemKy: [], missingInfo: [...d.missingInfo],
-      refusedEscrow: d.refusedEscrow, ...(this.viewerRole(d.id) === 'buyer' ? {} : { secretCode: d.secretCode }), balances: { ...d.bal },
+      refusedEscrow: d.refusedEscrow,
+      ...(MOCK_PRESETS[d.preset].quotes?.gia_vnd && d.price === MOCK_PRESETS[d.preset].price ? { priceQuote: MOCK_PRESETS[d.preset].quotes!.gia_vnd } : {}),
+      riskSignals: [...(MOCK_PRESETS[d.preset].riskSignals ?? [])], ...(this.viewerRole(d.id) === 'buyer' ? {} : { secretCode: d.secretCode }), balances: { ...d.bal },
       deadlines: {
         ship: c.shipDeadline, delivery: c.deliveryDeadline, inspection: c.inspectionDeadline, dispute: c.disputeDeadline,
         offer: c.offerDeadline, return: c.returnDeadline, returnReceive: c.returnReceiveDeadline,
