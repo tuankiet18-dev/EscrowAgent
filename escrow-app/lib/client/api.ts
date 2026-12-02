@@ -19,7 +19,7 @@ export interface ReturnUpload { image: File }
 export interface RetakeUpload { key: string; image: File }
 /** Tài khoản đăng nhập (xem lib/auth.ts). Người mua/bán vẫn vào giao dịch bằng link riêng; tài khoản giúp mở lại ở thiết bị khác. */
 export interface AccountInfo { id: string; email: string; name: string; role: 'user' | 'staff' | 'carrier' }
-export interface MyDeal { dealId: string; role: 'buyer' | 'seller'; state: string; product: string; price: number | null }
+export interface MyDeal { dealId: string; role: 'buyer' | 'seller'; state: string; product: string; price: number | null; /** Tiền đang giữ hộ của giao dịch này, tính sẵn ở máy chủ. */ held?: number }
 export interface QueueDeal { dealId: string; state: string; product: string; price: number | null; waybill: string | null; leg: string | null; status: string | null }
 export const MOCK_UPLOAD_MESSAGE = 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh tự tải. Hãy dùng ảnh mẫu để xem toàn bộ luồng.';
 

@@ -108,6 +108,20 @@ it('hides the deal from an unknown or missing credential, including its creation
   expect(await writes(id)).toEqual(before);
 });
 
+it('shows each party only its own wallet and the held amount, never the other wallet', async () => {
+  const { draft, path, ctx } = await newDraft();
+  const { buyer, seller } = tokens(draft);
+  const version = { termsVersion: draft.termsVersion };
+  await confirm(request(path + '/confirm', seller, { ...version, role: 'seller' }), ctx);
+  await confirm(request(path + '/confirm', buyer, version), ctx);
+  await fund(request(path + '/fund', buyer, {}), ctx);
+  const asBuyer = await (await read(request(path, buyer), ctx)).json();
+  const asSeller = await (await read(request(path, seller), ctx)).json();
+  expect(asBuyer.balances).toEqual({ buyer: 35_000_000, escrow: 15_000_000, seller: null });
+  expect(asSeller.balances).toEqual({ buyer: null, escrow: 15_000_000, seller: 0 });
+  expect(JSON.stringify(asBuyer)).not.toContain('"seller":0');
+});
+
 it('records each confirmation for its own party and reserves funding for the buyer', async () => {
   const { draft, id, path, ctx } = await newDraft();
   const { buyer, seller } = tokens(draft);
@@ -198,7 +212,7 @@ it('rotates only an unopened invitation and joins once for a seller-created pres
   expect((await join(request(path + '/join', newToken, {}), ctx)).status).toBe(200);
   expect((await timestamps()).rows).toEqual(first.rows);
   expect((await rotate(request(path + '/invite/rotate', seller, {}), ctx)).status).toBe(409);
-  expect(opened.balances).toEqual({ buyer:50_000_000, escrow:0, seller:0 });
+  expect(opened.balances).toEqual({ buyer:50_000_000, escrow:0, seller:null });
 });
 it('requires a configured staff key for arbitration, clock advance and reset', async () => {
   const { POST: decide } = await import('../../app/api/deals/[id]/decide/route');

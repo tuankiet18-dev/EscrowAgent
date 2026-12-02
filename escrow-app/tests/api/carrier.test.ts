@@ -59,7 +59,7 @@ it('rejects fractional and unsafe timestamps without changing the deal or shipme
   const read = await get(new Request(`https://example.test/api/deals/${dealId}`, { headers: partyHeaders(draft) }), context);
   expect(read.status).toBe(200);
   expect(wireView.parse(await read.json())).toMatchObject({
-    state: 'SHIPPED', shipments: before.shipments, events: before.events, balances: before.balances,
+    state: 'SHIPPED', shipments: before.shipments, events: before.events, balances: expect.objectContaining({ escrow: before.balances.escrow }),
   });
 
   const valid = await webhook(post({ ...pickup, at }, cookie));

@@ -62,7 +62,8 @@ export const DealViewSchema = z.object({
   missingInfo: z.array(z.string()),
   refusedEscrow: z.boolean(),
   secretCode: z.string().optional(), // chỉ bên bán nhận mã chụp ảnh gói hàng (docs/deal-link-contract.md)
-  balances: z.object({ buyer: z.number(), escrow: z.number(), seller: z.number() }),
+  // Mỗi bên chỉ thấy ví của mình và khoản đang giữ hộ; ví bên kia là null (nhân viên và bàn mô phỏng thấy đủ).
+  balances: z.object({ buyer: z.number().nullable(), escrow: z.number(), seller: z.number().nullable() }),
   deadlines: z.object({
     ship: z.number().nullable(), delivery: z.number().nullable(), inspection: z.number().nullable(),
     dispute: z.number().nullable(), offer: z.number().nullable(), return: z.number().nullable(),

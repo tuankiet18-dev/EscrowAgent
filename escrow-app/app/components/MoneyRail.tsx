@@ -80,9 +80,9 @@ export function MoneyRail({ v }: { v: DealResponse }) {
         <SimTag>Ví Demo · mô phỏng</SimTag>
       </header>
       <ul className="divide-y divide-cream-100">
-        <Line label="Ví người mua" value={buyer} />
+        {buyer !== null ? <Line label={v.viewerRole === 'buyer' ? 'Ví của bạn' : 'Ví người mua'} value={buyer} /> : null}
         <Line label="Đang giữ hộ" value={escrow} held={escrow > 0} note={escrow > 0 ? 'Người bán chưa nhận được' : undefined} />
-        <Line label="Ví người bán" value={seller} />
+        {seller !== null ? <Line label={v.viewerRole === 'seller' ? 'Ví của bạn' : 'Ví người bán'} value={seller} /> : null}
       </ul>
     </section>
   );

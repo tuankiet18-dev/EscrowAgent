@@ -118,10 +118,18 @@ export function withoutPhotoCode<T extends object>(view: T) {
   return safe;
 }
 
+/** Ví của bên kia không thuộc về người xem: giấu ở máy chủ, không chỉ trên giao diện. */
+export function hideOtherWallet<T extends object>(view: T, role: Party): T {
+  const funds = (view as { balances?: { buyer: number | null; escrow: number; seller: number | null } }).balances;
+  if (!funds) return view;
+  return { ...view, balances: { ...funds, [role === 'buyer' ? 'seller' : 'buyer']: null } };
+}
+
 export async function partyView<T extends object>(tx: Sql, id: string, role: Party, view: T) {
   const {rows} = await tx.query<{role:Party; seen:boolean}>(
     'SELECT role, first_seen_at IS NOT NULL AS seen FROM deal_access WHERE deal_id=$1', [id]);
   const parties = {buyer:false, seller:false};
   for (const row of rows) parties[row.role] = row.seen;
-  return { ...(role === 'seller' ? view : withoutPhotoCode(view)), viewerRole:role, parties };
+  const visible = role === 'seller' ? view : withoutPhotoCode(view);
+  return { ...hideOtherWallet(visible, role), viewerRole:role, parties };
 }

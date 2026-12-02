@@ -102,12 +102,12 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
       : !data ? <p role="status" className="dm-empty">Đang tải giao dịch…</p> : !shown.length ?
         <div className="dm-empty"><h2>{data.deals.length?'Chưa có giao dịch trong mục này':'Bạn chưa có giao dịch nào'}</h2>
           {!data.deals.length && <p>Dán đoạn chat để <Link href="/#bat-dau">tạo giao dịch</Link> hoặc mở link mời của bên kia.</p>}</div>
-      : <ul className="dm-rows">{shown.map(v=><li className="dm-quick-row" key={v.dealId}><button type="button" className="dm-row"
+      : <>{data.total > data.deals.length && <p className="dm-login-hint" role="status">Đang hiển thị {data.deals.length} giao dịch mới nhất trên tổng {data.total}.</p>}<ul className="dm-rows">{shown.map(v=><li className="dm-quick-row" key={v.dealId}><button type="button" className="dm-row"
         aria-label={'Xem nhanh '+v.product+' · '+v.dealId} aria-haspopup="dialog" aria-describedby={'dm-turn-'+v.dealId+' dm-sum-'+v.dealId}
         onClick={e=>{opener.current=e.currentTarget; setReceipt(null); setOpened({id:v.dealId,owner});}}>
         <span className="dm-symbol">{wallet?<LockKeyhole/>:<Package/>}</span><span className="dm-row-name"><strong>{v.product}</strong><small id={'dm-turn-'+v.dealId}>{v.viewerRole ? turnLine(v,v.viewerRole) : stateNames[v.state]}</small></span>
         <span className="dm-row-money" id={'dm-sum-'+v.dealId}><strong>{wallet ? money(v.balances.escrow) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small className="dm-state" data-tone={isFinal(v)?'closed':needsAttention(v)?'attention':'active'}>{stateNames[v.state]}</small></span></button>
-        <Link className="dm-detail-link" href={'/d/'+encodeURIComponent(v.dealId)} aria-label={'Mở giao dịch '+v.product+' · '+v.dealId}><ArrowRight size={17}/></Link></li>)}</ul>}
+        <Link className="dm-detail-link" href={'/d/'+encodeURIComponent(v.dealId)} aria-label={'Mở giao dịch '+v.product+' · '+v.dealId}><ArrowRight size={17}/></Link></li>)}</ul></>}
       {!account && ready && api.accounts && error!=='login' && <p className="dm-login-hint"><Link href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link> để xem các giao dịch trên thiết bị khác.</p>}
     </section>{!wallet && cover}</div>
   </main></ProductMotion>{opened && !differentOwner && <QuickReceipt deal={receipt && receipt!=='error' && !failed ? receipt : null}
