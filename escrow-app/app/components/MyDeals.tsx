@@ -12,13 +12,7 @@ import { QuickReceipt } from './quick-receipt';
 import { ProductMotion } from './product-motion';
 import { ProductFooter, ProductNav } from './product-nav';
 
-const stateNames: Record<DealStateName,string> = {
-  DRAFT:'Chờ xác nhận', AWAITING_FUNDS:'Chờ ký quỹ', LOCKED:'Đã giữ hộ', SHIPPED:'Chờ lấy hàng',
-  IN_TRANSIT:'Đang giao hàng', INSPECTION:'Đang kiểm hàng', DISPUTED:'Tranh chấp', DISCOUNT_OFFERED:'Đề nghị giảm giá',
-  RETURNING:'Chờ trả hàng', RETURN_SHIPPED:'Chờ lấy hàng trả', RETURN_IN_TRANSIT:'Đang giao trả',
-  RETURN_DELIVERED:'Chờ kiểm hàng trả', ARBITER:'Đang xem xét', RELEASED:'Đã thanh toán',
-  REFUNDED:'Đã hoàn tiền', PARTIAL_RELEASE:'Đã chia tiền', CANCELLED:'Đã hủy',
-};
+import { stateNames } from '../../lib/client/state-names';
 type Portfolio = Awaited<ReturnType<typeof loadPortfolio>>;
 type Load = {owner:string; data?: Portfolio; error?: 'login'|'retry'};
 const filters = ['Tất cả','Cần chú ý','Đã kết thúc'] as const;
@@ -94,14 +88,14 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
     {!wallet && <Link href="/vi" className="dm-button dm-glass">Xem chi tiết ví <ArrowRight/></Link>}</section>;
   return <div className="dm-product"><ProductNav current={wallet?'/vi':'/giao-dich'}/><ProductMotion><main id="product-content" tabIndex={-1} className="dm-wrap dm-interior">
     <header className="dm-heading"><div><h1 ref={heading} tabIndex={-1}>{wallet?'Ví giữ hộ':'Giao dịch của tôi'}<b>.</b></h1><p>{wallet?'Theo dõi số tiền đang giữ và kết quả thanh toán theo từng giao dịch.':'Mở một giao dịch để xem cam kết, số tiền giữ hộ và việc cần xử lý.'}</p></div>
-      {!wallet && <Link className="dm-button dm-dark" href="/#bat-dau">Tạo giao dịch <ArrowRight/></Link>}</header>
+      {!wallet && <Link className="dm-button dm-dark" href="/giao-dich/moi">Tạo giao dịch <ArrowRight/></Link>}</header>
     <div className={wallet?'dm-wallet-grid':'dm-directory'}>{wallet && cover}<section data-appear aria-label={wallet?'Chi tiết từng khoản':'Danh sách giao dịch'}>
       {wallet ? <h2 className="dm-list-title">Chi tiết từng khoản</h2> : <div className="dm-filters" role="group" aria-label="Lọc giao dịch">{filters.map(f=><button key={f} type="button" aria-pressed={f===filter} onClick={()=>setFilter(f)}>{f}</button>)}</div>}
       {error === 'login' ? <div className="dm-empty" role="alert"><p>Đăng nhập để xem giao dịch và số tiền đang giữ hộ.</p><Link className="dm-button dm-outline" href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link></div>
       : error ? <div className="dm-empty" role="alert"><p>Chưa tải đủ dữ liệu giao dịch. Vui lòng tải lại để xem số tiền chính xác.</p><button className="dm-button dm-outline" onClick={()=>{if(failed)void refresh();else setVersion(v=>v+1)}}><RefreshCw size={16}/>Tải lại</button></div>
       : !data ? <p role="status" className="dm-empty">Đang tải giao dịch…</p> : !shown.length ?
         <div className="dm-empty"><h2>{data.deals.length?'Chưa có giao dịch trong mục này':'Bạn chưa có giao dịch nào'}</h2>
-          {!data.deals.length && <p>Dán đoạn chat để <Link href="/#bat-dau">tạo giao dịch</Link> hoặc mở link mời của bên kia.</p>}</div>
+          {!data.deals.length && <p>Dán đoạn chat để <Link href="/giao-dich/moi">tạo giao dịch</Link> hoặc mở link mời của bên kia.</p>}</div>
       : <>{data.total > data.deals.length && <p className="dm-login-hint" role="status">Đang hiển thị {data.deals.length} giao dịch mới nhất trên tổng {data.total}.</p>}<ul className="dm-rows">{shown.map(v=><li className="dm-quick-row" key={v.dealId}><button type="button" className="dm-row"
         aria-label={'Xem nhanh '+v.product+' · '+v.dealId} aria-haspopup="dialog" aria-describedby={'dm-turn-'+v.dealId+' dm-sum-'+v.dealId}
         onClick={e=>{opener.current=e.currentTarget; setReceipt(null); setOpened({id:v.dealId,owner});}}>
