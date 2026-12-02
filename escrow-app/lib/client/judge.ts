@@ -1,18 +1,19 @@
-// Chế độ giám khảo (?judge=1): bật những lối tắt chỉ có ở bản dùng thử: giao dịch mẫu có sẵn, lối vào bảng mô phỏng
-// (hệ thống của đơn vị vận chuyển và nhân viên DealMate), tua giờ. Người dùng thường KHÔNG thấy các lối này:
-// sản phẩm mặc định là đúng nghiệp vụ thật, người mua và người bán chỉ làm việc của chính mình.
-// Cờ được nhớ trong tab (sessionStorage); ?judge=0 tắt.
+// Lối tắt dùng thử (giao dịch mẫu, chat mẫu, nút "Điền sẵn" tài khoản, lối vào bảng vận hành): bản dự thi BẬT SẴN,
+// để giám khảo chỉ cần một link và mọi tab, kể cả cửa sổ ẩn danh mở từ link mời, đều có lối tắt.
+// Bản thật đặt NEXT_PUBLIC_DEMO_SHORTCUTS=0 để tắt. ?judge=0 tắt trong tab này (xem sản phẩm thuần), ?judge=1 bật lại.
+// Máy chủ không phân biệt chế độ này: mọi quyền vẫn kiểm ở API.
 import { useEffect, useState } from 'react';
 
 const KEY = 'dealmate-judge';
 
 export function readJudge(): boolean {
+  const byDefault = process.env.NEXT_PUBLIC_DEMO_SHORTCUTS !== '0';
   try {
     const q = new URLSearchParams(window.location.search).get('judge');
-    if (q === '1') sessionStorage.setItem(KEY, '1');
-    if (q === '0') sessionStorage.removeItem(KEY);
-    return sessionStorage.getItem(KEY) === '1';
-  } catch { return false; }
+    if (q === '1' || q === '0') sessionStorage.setItem(KEY, q);
+    const stored = sessionStorage.getItem(KEY);
+    return stored === null ? byDefault : stored === '1';
+  } catch { return byDefault; }
 }
 
 /** `forced` dùng cho test; không truyền thì đọc từ địa chỉ trang và bộ nhớ tab. */
