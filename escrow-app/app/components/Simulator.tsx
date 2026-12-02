@@ -96,7 +96,7 @@ export default function Simulator() {
           </section>
         ) : real && accountReady ? (
           <section className="mt-6 rounded-lg bg-white p-4 ring-1 ring-cream-100" aria-label="Đăng nhập vận hành">
-            <p className="text-sm text-ink-900/75">Trang này dành cho nhân viên DealMate và đơn vị vận chuyển (mô phỏng). <Link href="/dang-nhap?next=/mo-phong" className="font-semibold text-brand-600 underline underline-offset-4">Đăng nhập tài khoản vận hành</Link> để thay đơn vị vận chuyển, xử lý khiếu nại và tua đồng hồ.</p>
+            <p className="text-sm text-ink-900/75">Trang này dành cho nhân viên DealMate và đơn vị vận chuyển (mô phỏng). <Link href={'/dang-nhap?next=' + encodeURIComponent('/mo-phong' + (only ? '?deal=' + encodeURIComponent(only) : ''))} className="font-semibold text-brand-600 underline underline-offset-4">Đăng nhập tài khoản vận hành</Link> để thay đơn vị vận chuyển, xử lý khiếu nại và tua đồng hồ.</p>
           </section>
         ) : null}
 
