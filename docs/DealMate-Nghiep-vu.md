@@ -45,6 +45,8 @@ Màn hình luôn có thanh 5 bước ở trên: **1 Dán chat · 2 Hai bên xác
 - Ba nút kịch bản mẫu: **Giao đúng hàng**, **Giao sai pin / IMEI**, **Bên bán từ chối ký quỹ**. Bấm là có giao dịch ngay, không cần chờ AI.
 - Nút **"Lập hợp đồng ký quỹ"**: AI đọc chat trong 5–15 giây.
 - Chat không có mua bán, hoặc AI bận: báo lỗi dễ hiểu và gợi ý dùng kịch bản mẫu.
+- **AI chỉ ra căn cứ:** dưới mỗi điều khoản và dưới giá có câu chat gốc ("Trích từ chat: “pin từ 90%”"). Hệ thống kiểm câu đó có thật trong chat; câu AI bịa bị bỏ.
+- **AI cảnh báo lừa đảo trước khi đặt tiền:** nếu chat có đòi chuyển khoản hoặc cọc trước, né giữ hộ, hối thúc, rủ sang kênh khác hoặc giá thấp bất thường, hiện thẻ "Cảnh báo trước khi đặt tiền", mỗi dấu hiệu kèm câu trích. Chỉ để cảnh báo: không chặn, không đổi trạng thái, không đụng tới tiền.
 
 ### Bước 2. Hai bên xác nhận
 

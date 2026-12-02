@@ -258,6 +258,8 @@ stateDiagram-v2
 6. Không có tranh chấp đang mở.
 7. Không có cảnh báo rủi ro gian lận chưa xử lý.
 
+> **Bản MVP đã làm (03/12):** máy trạng thái bảo đảm điều kiện 1 và 2 ngay từ lúc khóa tiền (không có đường nào sang bước giao hàng nếu chưa khóa). Cổng hiện ra trên màn hình kiểm hàng gồm **4 điều kiện**: hàng đã giao (3), chưa có khiếu nại (6), mọi mục đạt hoặc đã được người mua xác nhận (4 và 5), mã máy khớp lúc gửi (chống tráo hàng). Điều kiện 7 chưa là điều kiện chặn: AI **cảnh báo** dấu hiệu lừa đảo trước khi đặt tiền (spec mục 6.1b) nhưng không tự quyết định gì về tiền. Slide ghi "4 điều kiện" là bản MVP; "7 điều kiện" là thiết kế đầy đủ của Pilot.
+
 **Digital Evidence Passport (Hồ sơ bằng chứng số 6 chặng — lưu dấu thời gian & nguồn):**
 1. **Before Shipping:** Thông tin sản phẩm, ảnh ngoại quan, mã định danh (IMEI/Serial), mã xác thực 4 số gắn giao dịch.
 2. **Pickup (Checkpoint 01):** Mã vận đơn, mã niêm phong, xác nhận lấy hàng từ đối tác vận chuyển.
@@ -435,7 +437,7 @@ Giả định giao dịch thành công trung bình **10.000.000đ** → Doanh th
 
 $$\text{Điểm hòa vốn} = \frac{60{,}000{,}000}{80{,}000 - 40{,}000} = 1{,}500\text{ giao dịch thành công/tháng}$$
 
-*(Lưu ý: Với đơn 15 triệu — phí 120.000đ, biến phí cơ bản 35.000đ, tỷ lệ tranh chấp 5% × 150.000đ = 7.500đ kỳ vọng → biên đóng góp kỳ vọng đạt 77.500đ/giao dịch. Mô hình chưa tính thuế, ưu đãi và tỷ lệ giao dịch hủy; cần kiểm chứng thực tế willingness-to-pay ở Phase 2.)*
+*(Lưu ý: bảng trên dùng đơn trung bình 10 triệu, biến phí 40.000đ. Riêng ví dụ sau dùng đơn lớn hơn nên biến phí khác, không phải hai bộ số mâu thuẫn. Với đơn 15 triệu — phí 120.000đ, biến phí cơ bản 35.000đ, tỷ lệ tranh chấp 5% × 150.000đ = 7.500đ kỳ vọng → biên đóng góp kỳ vọng đạt 77.500đ/giao dịch. Mô hình chưa tính thuế, ưu đãi và tỷ lệ giao dịch hủy; cần kiểm chứng thực tế willingness-to-pay ở Phase 2.)*
 
 ### Biểu đồ 7: So sánh Doanh thu vs. Tổng chi phí theo các kịch bản quy mô (triệu đồng/tháng)
 
