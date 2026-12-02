@@ -26,7 +26,6 @@ export const TEXT = {
   aiNote: 'Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ.',
   simBand: 'MÔ PHỎNG · Bảng này thay cho tín hiệu của đơn vị vận chuyển (như GHN, GHTK). Bản thật nhận tự động qua webhook.',
   inTransit: 'Hàng đang trên đường. Bạn có 24 giờ để kiểm hàng, tính từ lúc nhận.',
-  demoBanner: 'VÍ DEMO – tiền mô phỏng, không phải tiền thật',
   footer: 'DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật.',
   startTitle: 'Mua hàng qua chat, không lo mất tiền oan.',
   startFoot: 'Ví Demo · tiền và dữ liệu đều là mô phỏng',

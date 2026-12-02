@@ -17,10 +17,10 @@ describe('giao diện chạy trên MockBackend', () => {
     expect(document.querySelector('[aria-current="step"]')?.textContent).toContain('Hai bên đồng ý');
   });
 
-  it('màn hình đầu có banner Ví Demo, 3 kịch bản mẫu và slogan', async () => {
+  it('màn hình đầu không còn dải Ví Demo, có 3 kịch bản mẫu và slogan', async () => {
     render(<App judge />);
     await screen.findByText('Tạo giao dịch an toàn');
-    expect(screen.getByText(/VÍ DEMO/)).toBeTruthy();
+    expect(screen.queryByText(/VÍ DEMO/)).toBeNull();
     for (const t of ['Hàng đúng', 'Hàng sai', 'Người bán không đồng ý']) expect(screen.getByText(t)).toBeTruthy();
     expect(screen.getByText('Giao dịch an tâm, kết nối xứng tầm.')).toBeTruthy();
   });
@@ -140,7 +140,7 @@ describe('người dùng thường (không phải giám khảo)', () => {
     expect(screen.queryByText('Đặt lại')).toBeNull();
     expect(screen.queryByText(/Giờ mô phỏng/)).toBeNull();
     expect(screen.getByText('Giao dịch mới')).toBeTruthy();
-    expect(screen.getByText(/VÍ DEMO/)).toBeTruthy();
+    expect(screen.queryByText(/VÍ DEMO/)).toBeNull();
   });
 });
 

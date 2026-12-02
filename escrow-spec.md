@@ -178,7 +178,7 @@ Giao diện vận hành một phiên (`/app`) có các thành phần sau.
 - Đầu trang: tên sản phẩm **DealMate** (`APP_NAME`), câu mô tả (phụ đề tiếng Việt), công tắc vai (**Bên mua / Bên bán**, thêm **Vận chuyển (mô phỏng)** khi có vận đơn đang chạy, thêm **Người xử lý** khi ở `ARBITER`), đồng hồ phiên ("Giờ mô phỏng: 14:05 30/11") và nút **"Tua nhanh +24 giờ"**, nút **"Đặt lại"**. Chip vai đang cần hành động có chấm màu nhấn.
 - Dưới đầu trang: thanh bước `1 Dán chat` · `2 Hai bên xác nhận` · `3 Khóa tiền` · `4 Giao và kiểm hàng` · `5 Kết quả`. Bước hiện tại tô màu; bước đã qua có dấu ✓.
 - Dòng hướng dẫn một lần: "Bạn đang đóng cả hai vai. Dùng công tắc ở trên để đổi giữa bên mua và bên bán."
-- Bảng vận hành ở `/app` và `/mo-phong` giữ banner **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"**.
+- Bảng vận hành ở `/app` và `/mo-phong` không còn banner "VÍ DEMO" (bỏ ngày 02/12/2026); trang vẫn ghi rõ "Hệ thống bên ngoài (mô phỏng)".
 - Cột phải từ bước 3: số dư ba ô và dòng thời gian (giờ mô phỏng, ai làm, việc gì).
 - Màn hình hẹp (điện thoại): một cột, cột phải xuống dưới. Chiều rộng tối thiểu hỗ trợ 360 px.
 - Màu: trung tính, một màu nhấn không phải hồng hay tím của MoMo (gợi ý xanh dương đậm `#1d4ed8`). Màu trạng thái: xanh lá đạt, đỏ không đạt, xám chưa xác định, vàng cảnh báo.

@@ -9,7 +9,6 @@ import { activeShipment, fmtTime, turnLine } from '../../lib/client/labels';
 import { ArbiterCard, CarrierPanel } from './Steps45';
 import { ProductNav } from './product-nav';
 import { Button, Card } from './ui';
-import { DemoStrip } from './landing/Sections';
 import { CarrierDesk } from './CarrierDesk';
 import { useAccount } from '../../lib/client/useAccount';
 import type { Ctx } from './useDeal';
@@ -80,7 +79,6 @@ export default function Simulator() {
 
   return (
     <div className="min-h-screen">
-      <DemoStrip />
       <ProductNav />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-[11px] font-semibold text-ink-900/55">Bản dùng thử</p>
