@@ -7,108 +7,108 @@
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 210mm; height: 297mm; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #111; font-size: 8.4pt; line-height: 1.32; padding: 8mm 10mm 6mm; }
-  a { color: inherit; }
-  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; border-bottom: .5mm solid #111; padding-bottom: 1.5mm; }
-  h1 { font-size: 14pt; line-height: 1.1; }
-  .top p { color: #444; margin-top: .5mm; }
-  .url { text-align: right; flex: none; }
-  .url a { font-size: 13pt; font-weight: 700; text-decoration: none; }
-  .url span { display: block; color: #444; font-size: 7.6pt; }
-  h2 { font-size: 9.2pt; margin: 2.6mm 0 1mm; border-bottom: .2mm solid #999; padding-bottom: .4mm; }
-  h2 i { font-style: normal; font-weight: 400; color: #555; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; vertical-align: top; padding: .7mm 1.4mm; border-bottom: .2mm solid #d4d4d4; }
-  th { font-size: 7.6pt; color: #444; font-weight: 600; background: #f2f2f2; }
-  .m, code { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1a1a1a; font-size: 8.9pt; line-height: 1.38; padding: 8.5mm 13mm 6mm; }
+  a { color: inherit; text-decoration: none; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+  h1 { font-size: 16pt; font-weight: 700; }
+  .url { font-size: 13pt; font-weight: 700; color: #116450; }
+  .lead { color: #555; margin-top: .6mm; }
+  h2 { font-size: 10.5pt; font-weight: 700; color: #116450; margin: 3.2mm 0 1mm; }
   b { font-weight: 650; }
-  .k { display: inline-block; padding: 0 1mm; border: .2mm solid #999; border-radius: .7mm; font-weight: 600; font-size: 7.9pt; white-space: nowrap; background: #fafafa; line-height: 1.25; }
-  .r { font-weight: 700; font-size: 7.2pt; padding: 0 .9mm; border-radius: .5mm; color: #fff; background: #333; white-space: nowrap; }
-  ol { padding-left: 4.2mm; }
-  ol li { margin: .45mm 0; }
-  ul { padding-left: 3.8mm; }
-  ul li { margin: .3mm 0; }
-  .grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 4mm; }
-  .chat { border: .2mm solid #999; border-radius: .8mm; padding: 1mm 1.6mm; background: #fafafa; white-space: pre-wrap; font-family: Consolas, "Courier New", monospace; font-size: 7.7pt; line-height: 1.3; margin-top: .6mm; }
-  .note { color: #444; }
-  .cases td:first-child { width: 3.5mm; color: #555; }
-  .cases td:nth-child(2) { width: 29mm; font-weight: 600; }
-  .cases td:nth-child(4) { width: 39mm; }
-  .foot { margin-top: 1.8mm; color: #555; font-size: 7.4pt; border-top: .2mm solid #999; padding-top: .8mm; }
+  .muted { color: #666; }
+  table { border-collapse: collapse; }
+  .acc td { padding: .35mm 7mm .35mm 0; white-space: nowrap; }
+  .acc td:first-child { font-weight: 650; }
+  .mono, code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+  ol, ul { padding-left: 5mm; }
+  li { margin: .35mm 0; }
+  .who { font-weight: 700; }
+  .ok { margin-top: .8mm; padding: 1mm 3mm; background: #eef6f1; border-radius: 1.5mm; }
+  .case { margin-top: 1.5mm; }
+  .case > b:first-child { display: block; }
+  .case ul { margin-top: .4mm; }
+  .arrow { color: #116450; font-weight: 700; }
+  .chat { margin-top: 1mm; padding: 1.6mm 2.6mm; background: #f4f4f4; border-radius: 1.5mm; font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; line-height: 1.4; white-space: pre-wrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  footer { margin-top: 2.4mm; padding-top: 1.5mm; border-top: .2mm solid #ccc; color: #666; font-size: 8pt; }
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div>
-    <h1>DealMate: hướng dẫn dùng thử cho Ban giám khảo</h1>
-    <p>Giữ hộ tiền khi mua bán qua chat. AI chỉ đọc chat và ảnh; quy tắc cố định quyết định đạt hay không và chuyển tiền.</p>
-  </div>
-  <div class="url"><a href="https://dealmate-escrow.vercel.app">dealmate-escrow.vercel.app</a><span>Máy tính hoặc điện thoại, không cần cài đặt</span></div>
+<header>
+  <h1>DealMate · hướng dẫn dùng thử</h1>
+  <a class="url" href="https://dealmate-escrow.vercel.app">dealmate-escrow.vercel.app</a>
+</header>
+<p class="lead">Giữ hộ tiền khi mua bán qua chat: tiền chỉ tới người bán khi hàng đúng như đã hẹn. AI chỉ đọc chat và ảnh; quy tắc cố định quyết định. Ví, vận chuyển và nhân viên trong bản dùng thử đều là mô phỏng.</p>
+
+<h2>1. Chuẩn bị</h2>
+<table class="acc">
+  <tr><td>Người mua</td><td class="mono">mua@dealmate.demo</td><td class="mono">dealmate2026</td><td class="muted">tạo giao dịch, đặt tiền, kiểm hàng</td></tr>
+  <tr><td>Người bán</td><td class="mono">ban@dealmate.demo</td><td class="mono">dealmate2026</td><td class="muted">đồng ý, gửi hàng, trả lời khiếu nại</td></tr>
+  <tr><td>Nhân viên</td><td class="mono">nhanvien@dealmate.demo</td><td class="mono">St-SGrKmeoqRRir</td><td class="muted">phân xử, tua đồng hồ (tình huống A, D)</td></tr>
+  <tr><td>Vận chuyển</td><td class="mono">vanchuyen@dealmate.demo</td><td class="mono">Ca-2lv5eveMSQwU</td><td class="muted">tạo sự cố vận chuyển (tình huống C)</td></tr>
+</table>
+<p style="margin-top:1mm">Mở <b>2 cửa sổ</b>: thường cho người mua, <b>ẩn danh</b> cho người bán. Trang đăng nhập có nút <b>Điền sẵn</b>. Nhân viên, vận chuyển: dùng trình duyệt khác, hoặc <b>Thoát</b> rồi đăng nhập lại.</p>
+
+<h2>2. Luồng chính (khoảng 5 phút)</h2>
+<ol>
+  <li><span class="who">Người mua:</span> đăng nhập, bấm <b>Tạo giao dịch</b> <span class="arrow">›</span> <b>Chat mẫu, ảnh đúng</b> <span class="arrow">›</span> <b>Tạo giao dịch an toàn</b>. AI đọc chat và lập bản cam kết.</li>
+  <li><span class="who">Người mua:</span> bấm <b>Mở giao dịch</b> <span class="arrow">›</span> <b>Sao chép link</b>, dán link vào cửa sổ ẩn danh.</li>
+  <li><span class="who">Người bán:</span> đăng nhập, bấm <b>Đồng ý</b>. Người mua cũng bấm <b>Đồng ý</b>.</li>
+  <li><span class="who">Người mua:</span> bấm <b>Đặt 15.000.000đ vào giữ hộ</b>. Tiền nằm ở DealMate, người bán chưa nhận.</li>
+  <li><span class="who">Người bán:</span> bấm <b>Gửi hàng và tạo vận đơn</b>. Khoảng 12 giây sau hàng tới.</li>
+  <li><span class="who">Người mua:</span> bấm <b>Dùng ảnh mẫu</b>. Mục ghi "bạn tự xem" bấm <b>Đạt</b>, rồi <b>Chấp nhận, chuyển tiền cho người bán</b>.</li>
+</ol>
+<p class="ok"><b>Kết quả:</b> giao dịch hiện "ĐÃ NHẢ TIỀN", ví người bán nhận 15.000.000đ. Mỗi bên chỉ thấy ví của mình.</p>
+
+<h2>3. Thử các tình huống khác <span class="muted" style="font-weight:400;font-size:9pt">(mỗi tình huống là một giao dịch mới)</span></h2>
+
+<div class="case"><b>A. Hàng không đúng</b>
+  Làm như luồng chính nhưng chọn <b>Chat mẫu, ảnh sai</b>. Ở bước 6, pin 81% và IMEI 8824 bị báo không đạt; người mua bấm <b>Báo hàng không đúng</b>. Người bán chọn một trong ba cách:
+  <ul>
+    <li><b>Nhận lại hàng và hoàn tiền</b> <span class="arrow">›</span> người mua <b>Tạo vận đơn trả</b> <span class="arrow">›</span> người bán <b>Dùng ảnh mẫu</b>, chọn "Đúng như lúc gửi", <b>Xác nhận</b>. Kết quả: "ĐÃ HOÀN TIỀN".</li>
+    <li><b>Gửi đề nghị</b> giảm giá <span class="arrow">›</span> người mua <b>Đồng ý, giữ hàng</b> ("ĐÃ CHIA TIỀN") hoặc <b>Từ chối</b> (chuyển nhân viên).</li>
+    <li><b>Tôi không đồng ý, nhờ DealMate xem</b> <span class="arrow">›</span> nhân viên vào <code>/mo-phong</code>, ghi lý do, bấm <b>Hoàn tiền</b>, <b>Nhả tiền</b> hoặc <b>Chia</b>.</li>
+  </ul>
 </div>
 
-<h2>1. Tài khoản <i>(ví, vận chuyển và nhân viên đều là mô phỏng)</i></h2>
-<table>
-  <tr><th>Vai</th><th>Email</th><th>Mật khẩu</th><th>Làm gì</th></tr>
-  <tr><td><span class="r">MUA</span> Người mua</td><td class="m">mua@dealmate.demo</td><td class="m">dealmate2026</td><td>Tạo giao dịch, đặt tiền, kiểm hàng (ví có 50.000.000đ)</td></tr>
-  <tr><td><span class="r">BÁN</span> Người bán</td><td class="m">ban@dealmate.demo</td><td class="m">dealmate2026</td><td>Đồng ý thỏa thuận, gửi hàng, trả lời khiếu nại</td></tr>
-  <tr><td><span class="r">NV</span> Nhân viên</td><td class="m">nhanvien@dealmate.demo</td><td class="m">St-SGrKmeoqRRir</td><td>Phân xử, tua đồng hồ ở <code>/mo-phong</code></td></tr>
-  <tr><td><span class="r">VC</span> Vận chuyển</td><td class="m">vanchuyen@dealmate.demo</td><td class="m">Ca-2lv5eveMSQwU</td><td>Gửi trạng thái vận đơn, tạo sự cố ở <code>/mo-phong</code></td></tr>
-</table>
-<p class="note" style="margin-top:.8mm"><b>Hai vai, hai cửa sổ:</b> người mua ở cửa sổ thường, người bán ở <b>cửa sổ ẩn danh</b> (trang đăng nhập có nút <span class="k">Điền sẵn</span>). Nhân viên, vận chuyển: dùng trình duyệt khác, hoặc <span class="k">Thoát</span> rồi đăng nhập lại; giao dịch mở lại ở mục <b>Giao dịch</b>.</p>
+<div class="case"><b>B. Người bán đòi chuyển khoản trước</b>
+  Ở trang chủ chọn hồ sơ <b>Người bán không đồng ý</b>. Hệ thống cảnh báo rủi ro; người bán bấm <b>Từ chối</b>, giao dịch "ĐÃ HỦY", không mất tiền.</div>
 
-<h2>2. Luồng chính, khoảng 5 phút <i>(hàng đúng, tiền về người bán)</i></h2>
-<ol>
-  <li><span class="r">MUA</span> Đăng nhập, bấm <span class="k">Tạo giao dịch</span>, <span class="k">Chat mẫu, ảnh đúng</span> (hoặc dán chat 1 ở mục 4), rồi <span class="k">Tạo giao dịch an toàn</span>. AI lập cam kết: máy, dung lượng, màu, pin, IMEI, giá.</li>
-  <li><span class="r">MUA</span> Bấm <span class="k">Mở giao dịch</span>, <span class="k">Sao chép link</span>, mở link ở cửa sổ ẩn danh.</li>
-  <li><span class="r">BÁN</span> Đăng nhập, bấm <span class="k">Đồng ý</span>. <span class="r">MUA</span> cũng bấm <span class="k">Đồng ý</span>.</li>
-  <li><span class="r">MUA</span> Bấm <span class="k">Đặt 15.000.000đ vào giữ hộ</span>. Mỗi bên chỉ thấy ví của mình và khoản đang giữ hộ.</li>
-  <li><span class="r">BÁN</span> Bấm <span class="k">Gửi hàng và tạo vận đơn</span> (không chọn ảnh thì dùng ảnh mẫu). Khoảng 12 giây sau hàng tới.</li>
-  <li><span class="r">MUA</span> Bấm <span class="k">Dùng ảnh mẫu</span>: AI đọc ảnh, quy tắc so từng mục. Mục "bạn tự xem" (màu, khung) bấm <span class="k">Đạt</span>, rồi <span class="k">Chấp nhận, chuyển tiền cho người bán</span>. <b>Kết quả:</b> "ĐÃ NHẢ TIỀN", người bán nhận 15.000.000đ.</li>
-</ol>
+<div class="case"><b>C. Sự cố vận chuyển</b>
+  Đăng nhập vận chuyển, vào <code>/mo-phong</code>, bấm <b>Chuyển sang chế độ bấm tay</b>. Khi người bán gửi hàng: bấm <b>Đã lấy hàng</b> <span class="arrow">›</span> <b>Sự cố</b> <span class="arrow">›</span> <b>Thất lạc</b> hoặc <b>Hàng hỏng</b>. Giao dịch chuyển nhân viên, tiền vẫn giữ. <b>Xong nhớ bấm lại để vận chuyển tự chạy.</b></div>
 
-<h2>3. Các tình huống khác <i>(mỗi dòng một giao dịch mới)</i></h2>
-<table class="cases">
-  <tr><th>#</th><th>Tình huống</th><th>Cách làm</th><th>Kết quả đúng</th></tr>
-  <tr><td>A</td><td>Hàng sai, trả hàng</td><td>Tạo bằng <span class="k">Chat mẫu, ảnh sai</span>; ở bước 6 pin 81%, IMEI 8824 báo không đạt. MUA <span class="k">Báo hàng không đúng</span>. BÁN <span class="k">Nhận lại hàng và hoàn tiền</span>. MUA <span class="k">Tạo vận đơn trả</span>, chờ 12 giây. BÁN <span class="k">Dùng ảnh mẫu (đọc mã định danh)</span>, chọn "Đúng như lúc gửi", <span class="k">Xác nhận</span>.</td><td>Tiền giữ trong lúc trả hàng, rồi "ĐÃ HOÀN TIỀN" cho người mua.</td></tr>
-  <tr><td>B</td><td>Đề nghị giảm giá</td><td>Như A, BÁN nhập số tiền giảm, <span class="k">Gửi đề nghị</span>. MUA <span class="k">Đồng ý, giữ hàng</span> hoặc <span class="k">Từ chối</span>.</td><td>Đồng ý: "ĐÃ CHIA TIỀN". Từ chối: sang nhân viên (C).</td></tr>
-  <tr><td>C</td><td>Nhân viên phân xử</td><td>Như A, BÁN <span class="k">Tôi không đồng ý, nhờ DealMate xem</span>. NV vào <code>/mo-phong</code>, ghi lý do, bấm <span class="k">Hoàn tiền</span>, <span class="k">Nhả tiền</span> hoặc <span class="k">Chia</span>.</td><td>Bắt buộc có lý do; tiền đi đúng quyết định.</td></tr>
-  <tr><td>D</td><td>Đòi chuyển khoản trước</td><td>Tạo bằng hồ sơ <span class="k">Người bán không đồng ý</span>. BÁN bấm <span class="k">Từ chối</span>.</td><td>Cảnh báo rủi ro; "ĐÃ HỦY", ví không đổi.</td></tr>
-  <tr><td>E</td><td>Sự cố vận chuyển</td><td>VC vào <code>/mo-phong</code>, bấm <span class="k">Chuyển sang chế độ bấm tay</span>. BÁN gửi hàng; ở vận đơn bấm <span class="k">Đã lấy hàng</span>, <span class="k">Sự cố</span>, <b>Thất lạc</b> hoặc <b>Hàng hỏng</b>. <b>Xong bấm lại để chạy tự động.</b></td><td>Sang nhân viên (C), tiền vẫn giữ.</td></tr>
-  <tr><td>F</td><td>Hết hạn kiểm hàng</td><td>Hàng tới thì không kiểm. Cuối trang giao dịch bấm <span class="k">Bảng vận hành</span>, đăng nhập NV tại đó, bấm <span class="k">Tua nhanh +24 giờ</span>.</td><td>Tự "ĐÃ NHẢ TIỀN".</td></tr>
-  <tr><td>G</td><td>Chưa nhận được hàng</td><td>Như E, chỉ bấm <span class="k">Đã lấy hàng</span>. Ở <span class="k">Bảng vận hành</span> tua +24 giờ ba lần. MUA bấm <span class="k">Chưa nhận được hàng</span>.</td><td>Nút mở sau 3 ngày từ lúc lấy hàng; sang nhân viên.</td></tr>
-  <tr><td>H</td><td>Người bán không gửi</td><td>Đặt tiền xong, BÁN không gửi. Tua +24 giờ ba lần, MUA bấm <span class="k">Hủy và hoàn tiền</span>.</td><td>Trước hạn không hủy được; quá hạn hoàn đủ.</td></tr>
-  <tr><td>I</td><td>Chat và ảnh của bạn</td><td>Dán chat của bạn. BÁN chọn ảnh bất kỳ làm ảnh gói hàng. Khi kiểm hàng, MUA chọn ảnh ở mục 4 hoặc ảnh thật, <span class="k">Gửi ảnh kiểm hàng</span>.</td><td>AI đọc ảnh thật. Cảnh báo "chưa thấy mã xác thực" là bình thường.</td></tr>
-</table>
+<div class="case"><b>D. Thời hạn</b>
+  Cuối trang giao dịch bấm <b>Bảng vận hành</b>, đăng nhập nhân viên ngay tại đó, rồi bấm <b>Tua nhanh +24 giờ</b>:
+  <ul>
+    <li>Hàng tới mà người mua không kiểm, tua 1 lần: tự "ĐÃ NHẢ TIỀN".</li>
+    <li>Người bán không gửi hàng, tua 3 lần: người mua bấm <b>Hủy và hoàn tiền</b>.</li>
+    <li>Hàng đã lấy nhưng không tới (vận chuyển bấm tay, chỉ bấm <b>Đã lấy hàng</b>), tua 3 lần: người mua bấm <b>Chưa nhận được hàng</b>.</li>
+  </ul>
+</div>
 
-<div class="grid">
+<div class="case"><b>E. Dùng chat và ảnh của bạn</b>
+  Dán đoạn chat của bạn vào ô chat. Người bán chọn ảnh bất kỳ làm ảnh gói hàng. Khi kiểm hàng, người mua chọn ảnh mẫu bên dưới hoặc ảnh thật, bấm <b>Gửi ảnh kiểm hàng</b>. Cảnh báo "chưa thấy mã xác thực" là bình thường.</div>
+
+<h2>4. Dữ liệu mẫu</h2>
+<div class="two">
   <div>
-    <h2>4. Dữ liệu mẫu</h2>
-    <b>Chat 1</b> <span class="note">(khớp ảnh đúng: pin 90%, IMEI 8842; sửa số để thấy AI đọc lại)</span>
+    <b>Đoạn chat</b> <span class="muted">(khớp ảnh đúng; sửa số pin hay IMEI để thấy AI đọc lại)</span>
     <div class="chat">Bán: Mình pass iPhone 15 Pro 256GB màu titan tự nhiên, pin từ 90%, IMEI đuôi 8842, khung không trầy. Giá 15 triệu, giao trong 2 ngày.
 Mua: Ok chốt, mình dùng DealMate giữ tiền nhé.</div>
-    <b style="display:block;margin-top:1mm">Chat 2</b> <span class="note">(đòi chuyển khoản trước, giống tình huống D)</span>
-    <div class="chat">Bán: chuyển khoản thẳng cho nhanh, không ký quỹ gì hết.
-Mua: mình muốn dùng ký quỹ, iPhone 13 128GB 6 triệu nha.</div>
   </div>
   <div>
-    <h2>Ảnh mẫu <i>(tải về, chọn khi kiểm hàng)</i></h2>
-    <table>
-      <tr><td><a class="m" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png">/anh-mau/gioi-thieu-dung.png</a></td><td>15 Pro, 256GB, IMEI 8842</td></tr>
-      <tr><td><a class="m" href="https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png">/anh-mau/pin-dung.png</a></td><td>Pin 90%</td></tr>
-      <tr><td><a class="m" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png">/anh-mau/gioi-thieu-sai.png</a></td><td>IMEI 8824 (sai)</td></tr>
-      <tr><td><a class="m" href="https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png">/anh-mau/pin-sai.png</a></td><td>Pin 81% (sai)</td></tr>
-    </table>
-    <h2>Nếu gặp trục trặc</h2>
-    <ul>
-      <li>Chưa thấy thay đổi: đợi vài giây hoặc tải lại trang.</li>
-      <li>"AI đang bận": thử lại sau ít phút hoặc dùng chat mẫu.</li>
-      <li>"Chưa đến hạn": dùng <span class="k">Tua nhanh +24 giờ</span> (F).</li>
+    <b>Ảnh mẫu</b> <span class="muted">(mở link, lưu ảnh, chọn khi kiểm hàng)</span>
+    <ul style="margin-top:1mm">
+      <li><a href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png"><code>/anh-mau/gioi-thieu-dung.png</code></a>: IMEI 8842</li>
+      <li><a href="https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png"><code>/anh-mau/pin-dung.png</code></a>: pin 90%</li>
+      <li><a href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png"><code>/anh-mau/gioi-thieu-sai.png</code></a>: IMEI 8824</li>
+      <li><a href="https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png"><code>/anh-mau/pin-sai.png</code></a>: pin 81%</li>
     </ul>
   </div>
 </div>
 
-<p class="foot">Mọi số tiền là Ví Demo mô phỏng; mỗi bên chỉ thấy ví của mình. Sản phẩm không dùng logo hay tên của MoMo hay đơn vị vận chuyển. · DealMate · MoMo Tech Contest 2026 · Nhóm BetweenUs</p>
+<footer>Chưa thấy thay đổi: đợi vài giây hoặc tải lại trang. "AI đang bận": thử lại sau ít phút hoặc dùng chat mẫu. · DealMate · MoMo Tech Contest 2026 · Nhóm BetweenUs</footer>
 
 </body>
 </html>
