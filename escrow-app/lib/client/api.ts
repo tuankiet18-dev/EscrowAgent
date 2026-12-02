@@ -296,6 +296,6 @@ export function createRealApi(): Api {
 
 let singleton: Api | null = null;
 export function getApi(): Api {
-  if (!singleton) singleton = process.env.NEXT_PUBLIC_API_MODE === 'real' ? createRealApi() : createMockApi();
+  if (!singleton) singleton = process.env.NEXT_PUBLIC_API_MODE === 'mock' ? createMockApi() : createRealApi();
   return singleton;
 }

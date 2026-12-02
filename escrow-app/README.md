@@ -10,7 +10,9 @@ Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một
 - **Hướng dẫn một trang cho giám khảo:** [docs/huong-dan-giam-khao.md](../docs/huong-dan-giam-khao.md) (có đoạn chat mẫu, ảnh mẫu, tài khoản dùng thử).
 - **Kịch bản demo chi tiết, ai làm gì ở hệ thống nào:** [docs/kich-ban-demo.md](../docs/kich-ban-demo.md).
 - **Không cần tài khoản** để mua bán: người mua tạo giao dịch rồi gửi link mời cho người bán. Có tài khoản (đăng ký hoặc dùng tài khoản dùng thử) thì mở lại giao dịch được ở thiết bị khác.
-- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở `/?judge=1` rồi chọn một trong ba kịch bản mẫu.
+- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở `/?judge=1#bat-dau` rồi chọn một trong ba kịch bản mẫu.
+
+Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-dich`), cam kết và kiểm hàng (`/d/[id]`) và ví (`/vi`). Ví cộng khoản đang giữ của các giao dịch mở được từ tài khoản hoặc link trên thiết bị. Nếu tải thiếu dữ liệu, ví yêu cầu tải lại. Từ đầu trang chủ, chọn **Tạo giao dịch** để nhập chat rồi mở cam kết vừa tạo. Khi kiểm hàng, chọn **Chỉ xem điểm lệch** để đối chiếu các mục sai. Chạm vào một dòng ở danh sách hoặc ví để xem phiếu giữ hộ và lần cập nhật gần nhất.
 
 ### Tài khoản dùng thử (dữ liệu và ví đều mô phỏng)
 
@@ -22,8 +24,8 @@ Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một
 
 ## Điều cần biết (giới hạn trung thực)
 
-- **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Mọi màn hình có tiền đều ghi "VÍ DEMO – tiền mô phỏng, không phải tiền thật".
-- **Vận chuyển là mô phỏng và được nén thời gian.** Ngoài đời giao hàng mất vài ngày và đơn vị vận chuyển tự gửi trạng thái qua webhook. Trong bản dự thi, máy chủ tự gửi các mốc (đã lấy, đang giao, giao thành công) cách nhau vài giây (`CARRIER_AUTO_MS`), qua đúng đường xử lý của `POST /api/carrier/webhook` mà webhook GHN, GHTK sẽ gọi ở bản thật. Sự cố (mất, hỏng, giao không thành) do tài khoản vận chuyển bấm tay. Giao diện luôn ghi rõ "mô phỏng". **Chưa tích hợp GHN, GHTK thật.** Mã vận đơn mô phỏng ngắn; bản thật cần chữ ký webhook.
+- **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Dải "VÍ DEMO – tiền mô phỏng, không phải tiền thật" hiện trong giao diện vận hành. Trên giao diện mua bán, **Ví giữ hộ** hiển thị số tiền đang giữ theo sổ cái.
+- **Vận chuyển là mô phỏng và được nén thời gian.** Ngoài đời giao hàng mất vài ngày và đơn vị vận chuyển tự gửi trạng thái qua webhook. Trong bản dự thi, máy chủ tự gửi các mốc (đã lấy, đang giao, giao thành công) cách nhau vài giây (`CARRIER_AUTO_MS`), qua đúng đường xử lý của `POST /api/carrier/webhook` mà webhook GHN, GHTK sẽ gọi ở bản thật. Sự cố (mất, hỏng, giao không thành) do tài khoản vận chuyển bấm tay. Bảng vận hành ghi rõ "mô phỏng". **Chưa tích hợp GHN, GHTK thật.** Mã vận đơn mô phỏng ngắn; bản thật cần chữ ký webhook.
 - **Nhân viên DealMate là người thật ngoài đời**, ở đây do một tài khoản đóng vai: xem hồ sơ khiếu nại (bản tóm tắt trung lập do AI viết, bảng kết quả kiểm hàng, lịch sử vận đơn) và quyết định hoàn tiền, nhả tiền hay chia tiền, bắt buộc ghi lý do.
 - **AI chỉ đọc và viết.** AI trích tiêu chí từ chat, đọc giá trị trong ảnh, tóm tắt hồ sơ khiếu nại. Việc so sánh với cam kết, chuyển trạng thái và chuyển tiền do code làm, ghi sổ cái chống ghi trùng. Lược đồ đầu ra của AI không có trường "đạt hay không". AI không chắc thì tiền được giữ, không tự nhả.
 - **Ảnh có thể bị làm giả.** AI kiểm tính nhất quán, không phát hiện ảnh giả. Mã đối chiếu viết tay mỗi giao dịch và mã máy (IMEI, serial) chỉ làm việc giả khó hơn. Độ tin cậy thấp thì giữ tiền. Hàng không có mã định danh được bảo vệ yếu hơn.
@@ -47,7 +49,7 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 | Giá trị | Ý nghĩa |
 |---|---|
 | `mock` | Máy chủ giả chạy trong trình duyệt (`MockBackend`), dùng máy trạng thái thật; không cần cơ sở dữ liệu, không cần AI, không có tài khoản. Chỉ chạy trong một trình duyệt |
-| `real` | Gọi máy chủ thật (cần `DATABASE_URL`) |
+| `real` (mặc định) | Gọi máy chủ thật (cần `DATABASE_URL`) |
 
 | Lệnh | Việc |
 |---|---|

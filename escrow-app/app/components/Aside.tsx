@@ -10,7 +10,7 @@ const MILESTONE_LABEL = ['Chờ lấy', 'Đã lấy', 'Đang giao', 'Đã giao']
 const BAD = ['lost', 'damaged', 'failed', 'returned_to_sender'];
 
 /** Theo dõi vận đơn: bốn mốc trên một vạch, lịch sử bên dưới, mỗi mốc ghi rõ nguồn mô phỏng. */
-export function ShipmentCard({ s }: { s: DealResponse['shipments'][number] }) {
+export function ShipmentCard({ s, showSource=true }: { showSource?: boolean; s: DealResponse['shipments'][number] }) {
   const reached = MILESTONES.map(m => s.history.some(h => h.status === m));
   const bad = s.history.find(h => ['lost', 'damaged', 'returned_to_sender'].includes(h.status));
   return (
@@ -20,7 +20,7 @@ export function ShipmentCard({ s }: { s: DealResponse['shipments'][number] }) {
           <h2 className="font-display text-lg font-semibold leading-tight tracking-tight text-ink-900">Theo dõi vận đơn</h2>
           <p className="mt-0.5 text-xs text-ink-900/60">{s.leg === 'out' ? 'Chiều giao đi' : 'Chiều trả về'} · mã <b className="font-mono font-semibold text-ink-900">{s.waybill}</b></p>
         </div>
-        <SimTag />
+        {showSource && <SimTag />}
       </header>
       <div className="px-4 pt-4">
         <ol className="grid grid-cols-4 gap-1.5">

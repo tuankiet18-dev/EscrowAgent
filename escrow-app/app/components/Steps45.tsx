@@ -8,6 +8,7 @@ import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, n
 import { ErrorLine, WaitFor } from './Common';
 import { INSPECT_IMAGES_MAX } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
+import { InspectionReadings } from './inspection-readings';
 import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
 import { PhotoPicker, useWorking } from './PhotoPicker';
 import { AnimatedMoney } from './MoneyRail';
@@ -38,7 +39,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
       if (v.preset) return ctx.run((a, id) => a.ship(id, { role: 'seller', usePreset: true }));
       return setLocalErr('Cần ảnh gói hàng có mã xác thực.');
     }
-    if (!pack.length) return setLocalErr('Cần ảnh gói hàng có mã xác thực. Hoặc bỏ hết ảnh để dùng ảnh mẫu.');
+    if (!pack.length) return setLocalErr('Cần ảnh gói hàng có mã xác thực.');
     const sizeError = checkSizes([...pack, ...idPhoto]);
     if (sizeError) return setLocalErr(sizeError);
     return ctx.run((a, id) => a.shipUpload(id, { image: pack[0], idImage: idPhoto[0] }));
@@ -54,7 +55,7 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
         <PhotoPicker label="Ảnh gói hàng có mã đối chiếu" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
         <PhotoPicker label="Ảnh mã máy (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
       </div>
-      {v.preset ? <p className="mb-4 text-xs text-ink-900/60">Giao dịch mẫu: không chọn ảnh nào thì dùng ảnh mẫu.</p> : null}
+      {v.preset ? <p className="mb-4 text-xs text-ink-900/60">Nếu không tải ảnh mới, giao dịch sẽ dùng ảnh đã lưu.</p> : null}
       <Button variant="primary" disabled={ctx.busy || packing} onClick={send}>
         <Truck className="size-4" />{pack.length ? 'Gửi hàng kèm ảnh' : 'Gửi hàng và tạo vận đơn'}
       </Button>
@@ -196,7 +197,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           <div className="text-xs text-ink-900/60">Còn lại để kiểm</div>
           <div className="text-3xl font-bold tracking-tight text-brand-700">{fmtLeft(v.deadlines.inspection, v.clockNow)}</div>
         </div>
-        {v.deadlines.inspection ? <div className="text-xs text-ink-900/60">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} <SimTag /></div> : null}
+        {v.deadlines.inspection ? <div className="text-xs text-ink-900/60">Giao thành công lúc {fmtTime(v.deadlines.inspection - 86_400_000)} {!ctx.fixed && <SimTag />}</div> : null}
       </div>
       {!hasEvidence ? (
         <>
@@ -212,17 +213,19 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
               setLocalErr(null);
               return ctx.run((a, id) => a.evidenceUpload(id, { images: photos, unboxImage: unbox[0] }));
             }}>Gửi ảnh kiểm hàng</Button>
-            {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>Dùng ảnh mẫu</Button> : null}
+            {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>{ctx.fixed ? 'Dùng ảnh đã lưu' : 'Dùng ảnh mẫu'}</Button> : null}
           </div>
           {localErr ? <ErrorText>{localErr}</ErrorText> : null}
         </>
       ) : (
         <>
           {v.warnings.map(w => <Notice key={w} tone="warn">{w}</Notice>)}
+          {ctx.fixed && <InspectionReadings v={v}/>}
           <ul className="divide-y divide-cream-100 rounded-lg ring-1 ring-cream-100">
             {v.terms.map(t => {
               const r = byKey.get(t.key);
               const verdict = r?.verdict ?? 'unknown';
+              if (ctx.fixed && verdict !== 'unknown') return null;
               return (
                 <li key={t.key} className="px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -414,7 +417,7 @@ export function ReturnDeliveredCard({ ctx }: { ctx: Ctx }) {
             <PhotoPicker label="Ảnh mã máy của hàng nhận lại" files={retPhoto} onChange={setRetPhoto} disabled={ctx.busy} onWorking={onWorking} />
             <div className="flex flex-wrap gap-2">
               <Button disabled={ctx.busy || packing || !retPhoto.length} onClick={() => ctx.run((a, dealId) => a.returnReceiveUpload(dealId, { image: retPhoto[0] }))}>Gửi ảnh kiểm hàng</Button>
-              {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />Dùng ảnh mẫu (đọc mã định danh)</Button> : null}
+              {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, dealId) => a.returnReceive(dealId, { role: 'seller', usePreset: true }))}><Camera className="size-4" />{ctx.fixed ? 'Đọc mã từ ảnh đã lưu' : 'Dùng ảnh mẫu (đọc mã định danh)'}</Button> : null}
             </div>
           </div>
         )

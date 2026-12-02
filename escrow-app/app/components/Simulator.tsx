@@ -7,7 +7,7 @@ import { ApiException, asSimulator, getApi, type Api } from '../../lib/client/ap
 import { myDealIds } from '../../lib/client/identity';
 import { activeShipment, fmtTime, turnLine } from '../../lib/client/labels';
 import { ArbiterCard, CarrierPanel } from './Steps45';
-import { AppBar } from './DealPage';
+import { ProductNav } from './product-nav';
 import { Button, Card } from './ui';
 import { DemoStrip } from './landing/Sections';
 import { CarrierDesk } from './CarrierDesk';
@@ -82,7 +82,7 @@ export default function Simulator() {
   return (
     <div className="min-h-screen">
       <DemoStrip />
-      <AppBar />
+      <ProductNav />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-[11px] font-semibold text-ink-900/55">Bản dùng thử</p>
         <h1 className="mt-1 font-display text-[length:clamp(1.7rem,3vw,2.5rem)] font-semibold leading-tight tracking-tight text-ink-900">Hệ thống bên ngoài (mô phỏng)</h1>

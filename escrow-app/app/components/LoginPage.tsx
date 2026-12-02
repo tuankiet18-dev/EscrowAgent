@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { ApiException } from '../../lib/client/api';
 import { homeFor, useAccount } from '../../lib/client/useAccount';
 import { Button, Card } from './ui';
-import { AppBar } from './DealPage';
-import { DemoStrip } from './landing/Sections';
+import { ProductNav } from './product-nav';
+import { useJudge } from '../../lib/client/judge';
 
 /** Tài khoản dùng thử công khai cho người xem bản dự thi. Tài khoản nhân viên và đơn vị vận chuyển được gửi riêng. */
 export const DEMO_ACCOUNTS = [
@@ -16,7 +16,8 @@ export const DEMO_ACCOUNTS = [
 const field = 'mt-1.5 w-full rounded-md border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600';
 
 export default function LoginPage() {
-  const { api, enabled, announce } = useAccount();
+  const { api, enabled, updateAccount } = useAccount();
+  const judge = useJudge();
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -32,7 +33,7 @@ export default function LoginPage() {
       const account = mode === 'login'
         ? await api.login({ email, password })
         : await api.register({ email, name, password });
-      announce();
+      updateAccount(account);
       const next = new URLSearchParams(window.location.search).get('next');
       router.push(homeFor(account, next));
     } catch (err) {
@@ -42,8 +43,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen">
-      <DemoStrip />
-      <AppBar />
+      <ProductNav/>
       <div className="mx-auto max-w-md px-4 py-10">
         <h1 className="font-display text-[length:clamp(1.7rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-ink-900">
           {mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
@@ -85,7 +85,7 @@ export default function LoginPage() {
               </p>
             </form>
 
-            <section aria-label="Tài khoản dùng thử" className="mt-6 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            {judge && <section aria-label="Tài khoản dùng thử" className="mt-6 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
               <p><b className="font-semibold">Tài khoản dùng thử</b> · dữ liệu và ví đều là mô phỏng. Mật khẩu chung: <span className="font-mono">dealmate2026</span></p>
               <ul className="mt-3 space-y-2">
                 {DEMO_ACCOUNTS.map(a => (
@@ -96,7 +96,7 @@ export default function LoginPage() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
           </>
         )}
       </div>

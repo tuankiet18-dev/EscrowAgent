@@ -30,7 +30,7 @@
 | 5 | Ảnh không chắc | Kết quả **"chưa xác định"** khi model trả `null` hoặc độ tin cậy dưới **0,8**. Không bao giờ tự nhả. Bên mua có hai lựa chọn: **chụp lại** (tối đa 2 lần mỗi tiêu chí) hoặc **tự chọn Đạt / Không đạt**. Dòng đó ghi "bên mua tự xác nhận" trong hồ sơ. | AI không được quyết thay khi không chắc; người được bảo vệ là bên mua nên bên mua quyết. |
 | 6 | Mã xác thực trên ảnh | Bên bán viết mã 4 chữ số lên giấy, chụp cùng gói hàng. **Thiếu hoặc sai mã: chỉ cảnh báo**, không chặn. Cảnh báo hiện cho bên mua và trong hồ sơ tranh chấp. | Chặn sẽ làm hỏng luồng của giám khảo tải ảnh của mình. Cảnh báo vẫn cho thấy ý tưởng chống ảnh cũ. |
 | 7 | Bên kia từ chối ký quỹ | Khi chat cho thấy bên bán né ký quỹ hoặc giục chuyển khoản trước: **banner cảnh báo màu vàng**, không chặn. Bên bán trong ứng dụng có nút **"Từ chối"**; bấm thì giao dịch **hủy, không có tiền nào di chuyển**. | Câu chữ chỉ nói về hành vi trong chat ("dấu hiệu rủi ro thường gặp"), không gọi ai là lừa đảo, không gắn cờ cho người hay doanh nghiệp thật. |
-| 8 | Tên | Sản phẩm: **DealMate** (nhóm chốt ngày 30/11, thay cho tên làm việc "Giữ Hộ"; hai phương án còn lại là BetweenUs. và "Giữ Hộ"). Slogan: **"Giao dịch an tâm, kết nối xứng tầm."** Câu mô tả tiếng Việt giữ nguyên làm phụ đề: "Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng." Ví: **Ví Demo**. Tên mã trong repo vẫn là `escrow-app`. Code đặt tên và slogan trong hằng số `APP_NAME` và `APP_TAGLINE`, không viết cứng ở nhiều chỗ. Slogan hiện ở chân trang web và bìa slide (đề xuất của Kiệt, đổi được). | Yến chọn DealMate và slogan này; tên ngắn, dễ nhớ, cho thấy ý "người bạn đồng hành trong giao dịch". Phụ đề tiếng Việt giữ để người đọc hiểu ngay sản phẩm làm gì. Không dùng chữ "kèo" vì dễ gợi cá cược. Không dùng tên, logo hay màu của MoMo. **Chưa tra trùng nhãn hiệu**: slide chỉ ghi "tên dự thi", không ghi "đã đăng ký". |
+| 8 | Tên | Sản phẩm: **DealMate** (nhóm chốt ngày 30/11, thay cho tên làm việc "Giữ Hộ"; hai phương án còn lại là BetweenUs. và "Giữ Hộ"). Slogan: **"Giao dịch an tâm, kết nối xứng tầm."** Câu mô tả tiếng Việt giữ nguyên làm phụ đề: "Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng." Giao diện mua bán dùng tên **Ví giữ hộ**. Bảng vận hành dùng tên **Ví Demo**. Tên mã trong repo vẫn là `escrow-app`. Code đặt tên và slogan trong hằng số `APP_NAME` và `APP_TAGLINE`, không viết cứng ở nhiều chỗ. Slogan hiện ở chân trang web và bìa slide (đề xuất của Kiệt, đổi được). | Yến chọn DealMate và slogan này; tên ngắn, dễ nhớ, cho thấy ý "người bạn đồng hành trong giao dịch". Phụ đề tiếng Việt giữ để người đọc hiểu ngay sản phẩm làm gì. Không dùng chữ "kèo" vì dễ gợi cá cược. Không dùng tên, logo hay màu của MoMo. **Chưa tra trùng nhãn hiệu**: slide chỉ ghi "tên dự thi", không ghi "đã đăng ký". |
 
 **Các quyết định nhỏ mình chốt thêm khi viết spec (đều có thể đổi):**
 
@@ -61,7 +61,7 @@ Hàng không có mã định danh (quần áo, mỹ phẩm…) chỉ được b�
 
 | # | Chốt | Lý do |
 |---|---|---|
-| 22 | **Vận chuyển mô phỏng.** Bên bán gửi hàng thì hệ thống tạo **vận đơn chiều đi** (mã dạng `VD-48213`); bên mua gửi trả thì tạo **vận đơn chiều trả**. Trạng thái vận đơn (chờ lấy, đã lấy, đang giao, đã giao, giao không thành công, thất lạc, hư hỏng, hoàn về người gửi) **chỉ đến từ một điểm nhận** `POST /api/carrier/webhook`. Bản thật: GHN/GHTK gọi điểm nhận này qua webhook. Bản demo: **vai "Vận chuyển (mô phỏng)"** có các nút gọi đúng điểm nhận đó. Mọi sự kiện từ nguồn này ghi `nguồn: mô phỏng` trong dòng thời gian. Không có tài khoản cho shipper. | Cả GHN và GHTK đều đẩy trạng thái đơn qua webhook (mục 10.1). Mô phỏng ở đúng chỗ cắm webhook thì phần còn lại của hệ thống không phải sửa khi tích hợp thật. Ghi rõ "mô phỏng" ở giao diện, README, slide và video để giám khảo biết trước. |
+| 22 | **Vận chuyển mô phỏng.** Bên bán gửi hàng thì hệ thống tạo **vận đơn chiều đi** (mã dạng `VD-48213`); bên mua gửi trả thì tạo **vận đơn chiều trả**. Trạng thái vận đơn (chờ lấy, đã lấy, đang giao, đã giao, giao không thành công, thất lạc, hư hỏng, hoàn về người gửi) **chỉ đến từ một điểm nhận** `POST /api/carrier/webhook`. Bản thật: GHN/GHTK gọi điểm nhận này qua webhook. Bản demo: **vai "Vận chuyển (mô phỏng)"** có các nút gọi đúng điểm nhận đó. Mọi sự kiện từ nguồn này ghi `nguồn: mô phỏng` trong dòng thời gian. Không có tài khoản cho shipper. | Cả GHN và GHTK đều đẩy trạng thái đơn qua webhook (mục 10.1). Mô phỏng ở đúng chỗ cắm webhook thì phần còn lại của hệ thống không phải sửa khi tích hợp thật. Ghi rõ "mô phỏng" ở bảng vận hành, README, slide và video để giám khảo biết trước. |
 | 23 | **Đồng hồ kiểm hàng chỉ chạy khi hàng đã tới.** 24 giờ kiểm hàng bắt đầu khi vận chuyển báo **giao thành công**, hoặc khi bên mua tự bấm **"Tôi đã nhận hàng"** (đường tắt, chỉ khi hàng đã được lấy). Bỏ việc tự chuyển sang kiểm hàng sau 3 ngày. Hàng đã được lấy quá **3 ngày** mà chưa giao: bên mua có nút **"Chưa nhận được hàng"** → người xử lý, tiền vẫn giữ. Bên bán tạo vận đơn rồi mà quá hạn giao hàng vẫn chưa được lấy: bên mua được **hủy và hoàn tiền** như chưa gửi. | Sửa lỗi hàng đi chậm làm bên mua mất tiền. Không có hẹn giờ nào đẩy tiền đi khi chưa có xác nhận giao. |
 | 24 | **Cổng nhả tiền khi hết giờ kiểm.** Hết 24 giờ, hệ thống chỉ tự nhả khi đủ **4 điều kiện**: (1) hàng đã được xác nhận giao, (2) không có tranh chấp đang mở, (3) không còn tiêu chí nào **Không đạt** hoặc **Chưa xác định** trong phần bên mua đã kiểm, (4) không có cảnh báo **mã định danh lệch**. Đủ: nhả tiền cho bên bán. Thiếu: chuyển **người xử lý**, tiền vẫn giữ. Bên mua không tải ảnh nào trong 24 giờ thì (3) và (4) đúng, tiền được nhả. | Bản cũ nhả tiền kể cả khi còn mục "chưa xác định", trái với dòng nhắc "kết quả không chắc sẽ giữ tiền". Điều kiện (1) và (2) đúng sẵn khi deal ở `INSPECTION`; code chỉ kiểm (3) và (4). Slide nói **4 điều kiện**, đúng bằng số code kiểm. |
 | 25 | **Giảm giá cần bên mua đồng ý.** Bên bán đề nghị giảm giá thì deal sang `DISCOUNT_OFFERED`, **chưa chia tiền**. Bên mua bấm **"Đồng ý, giữ hàng"** (chia tiền) hoặc **"Từ chối"** (sang người xử lý). Bên mua im lặng **24 giờ**: coi như đồng ý; câu này hiện ngay trên đề nghị. | Bản cũ để bên bán đơn phương chốt giảm giá, bên mua mất quyền đòi trả hàng hoàn tiền. |
@@ -108,7 +108,7 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 ### Bước 3. Khóa tiền
 
-- Hiện số dư Ví Demo bên mua, số tiền sẽ khóa (toàn bộ giá), phí 0đ, hạn giao.
+- Hiện số dư ví người mua, số tiền sẽ khóa (toàn bộ giá), phí 0đ, hạn giao.
 - Nút **"Khóa [giá] vào ký quỹ"**. Bấm hai lần hoặc gửi lại chỉ khóa một lần.
 - Sau khi khóa: ba ô số dư **Bên mua / Đang giữ hộ / Bên bán** luôn hiện ở cột phải từ đây về sau.
 
@@ -123,13 +123,13 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 - Nếu quá hạn giao mà hàng chưa được lấy (deal còn ở `LOCKED` hoặc `SHIPPED`): bên mua thấy nút **"Hủy và hoàn tiền"**.
 
 **Chặng vận chuyển (vai "Vận chuyển (mô phỏng)", mục 4.4):**
-- Thẻ **"Theo dõi vận đơn"** hiện cho cả ba vai: mã vận đơn, chặng (giao đi / trả về), các mốc trạng thái có giờ, nhãn `nguồn: mô phỏng`.
+- Thẻ **"Theo dõi vận đơn"** hiện cho cả ba vai: mã vận đơn, chặng (giao đi / trả về), các mốc trạng thái có giờ, nhãn `nguồn: mô phỏng` ở bảng vận hành.
 - Vai vận chuyển bấm **"Đã lấy hàng"** → `IN_TRANSIT`; **"Đang giao"** (chỉ ghi mốc); **"Giao thành công"** → `INSPECTION`. Menu **"Sự cố"**: giao không thành công (chỉ ghi mốc), thất lạc, hư hỏng (→ `ARBITER`), hoàn về người gửi (→ `REFUNDED`).
 - Nút **"Giao nhanh"** bấm lần lượt đã lấy → đang giao → giao thành công (dùng khi quay video và khi giám khảo muốn đi nhanh).
 - Trong `IN_TRANSIT`, bên mua thấy "Hàng đang trên đường. Bạn có 24 giờ để kiểm hàng, tính từ lúc nhận." Hai nút: **"Tôi đã nhận hàng"** (đường tắt) và, khi đã quá 3 ngày từ lúc lấy hàng, **"Chưa nhận được hàng"**.
 
 **Chặng 2, bên mua nhận và kiểm:**
-- Đồng hồ kiểm hàng 24 giờ bắt đầu khi vận chuyển báo giao thành công hoặc bên mua bấm "Tôi đã nhận hàng" (đếm ngược hiện trên màn hình, kèm dòng "Giao thành công lúc 14:05 30/11 · nguồn: mô phỏng").
+- Đồng hồ kiểm hàng 24 giờ bắt đầu khi vận chuyển báo giao thành công hoặc bên mua bấm "Tôi đã nhận hàng" (đếm ngược hiện trên màn hình, bảng vận hành ghi thêm nguồn mô phỏng).
 - Dòng nhắc: "Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ."
 - Tải 1–4 ảnh (gợi ý: màn hình Cài đặt → Pin, Cài đặt → Giới thiệu) và **1 ảnh mở hộp** (món hàng cạnh tờ giấy mã của bên bán). Kịch bản mẫu có nút "Dùng ảnh mẫu".
 - Không thấy mã trong ảnh mở hộp: cảnh báo "Không thấy mã xác thực trong ảnh mở hộp." Mã định danh đọc được khác `shippedIds`: cảnh báo "Mã định danh khác với lúc gửi hàng." Cả hai chỉ cảnh báo, ghi vào hồ sơ.
@@ -149,7 +149,7 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 ### Bước 5. Kết quả
 
-- Tất cả đạt, bấm xác nhận: `RELEASED`, "Đã chuyển [giá] cho bên bán (mô phỏng)".
+- Tất cả đạt, bấm xác nhận: `RELEASED`, "Đã chuyển [giá] cho bên bán".
 - Có dòng không đạt: hiện danh sách dòng lệch và hai nút **"Mở tranh chấp"** (chính) / **"Vẫn nhận hàng, nhả tiền"**.
 - Tranh chấp (`DISPUTED`): chuyển vai bên bán, có 24 giờ, ba lựa chọn: **Nhận lại hàng và hoàn tiền**, **Đề nghị giảm giá** (nhập số tiền trả lại, nhỏ hơn giá), **Không đồng ý, nhờ người xử lý**.
 - Đề nghị giảm giá (`DISCOUNT_OFFERED`): chuyển vai bên mua. Thẻ đề nghị: "Bên bán đề nghị trả lại 2.000.000đ và bạn giữ hàng." Hai nút **"Đồng ý, giữ hàng"** (`PARTIAL_RELEASE`) và **"Từ chối"** (`ARBITER`). Dòng nhỏ: "Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận."
@@ -171,17 +171,21 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 ### 4.1 Khung chung
 
+Bốn màn mua bán dùng chung thanh điều hướng. Trang chủ (`/`) cho phép tạo giao dịch từ chat. Danh sách (`/giao-dich`) và ví (`/vi`) lấy các giao dịch người xem có quyền mở. Chi tiết (`/d/[id]`) hiển thị cam kết, việc cần làm theo vai, khoản giữ hộ, vận đơn và lịch sử. Ví cộng số dư ký quỹ từng giao dịch một lần và báo lỗi khi không đọc được đủ số dư.
+
+Giao diện vận hành một phiên (`/app`) có các thành phần sau.
+
 - Đầu trang: tên sản phẩm **DealMate** (`APP_NAME`), câu mô tả (phụ đề tiếng Việt), công tắc vai (**Bên mua / Bên bán**, thêm **Vận chuyển (mô phỏng)** khi có vận đơn đang chạy, thêm **Người xử lý** khi ở `ARBITER`), đồng hồ phiên ("Giờ mô phỏng: 14:05 30/11") và nút **"Tua nhanh +24 giờ"**, nút **"Đặt lại"**. Chip vai đang cần hành động có chấm màu nhấn.
 - Dưới đầu trang: thanh bước `1 Dán chat` · `2 Hai bên xác nhận` · `3 Khóa tiền` · `4 Giao và kiểm hàng` · `5 Kết quả`. Bước hiện tại tô màu; bước đã qua có dấu ✓.
 - Dòng hướng dẫn một lần: "Bạn đang đóng cả hai vai. Dùng công tắc ở trên để đổi giữa bên mua và bên bán."
-- Mọi màn hình có số tiền: banner **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"**.
+- Bảng vận hành ở `/app` và `/mo-phong` giữ banner **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"**.
 - Cột phải từ bước 3: số dư ba ô và dòng thời gian (giờ mô phỏng, ai làm, việc gì).
 - Màn hình hẹp (điện thoại): một cột, cột phải xuống dưới. Chiều rộng tối thiểu hỗ trợ 360 px.
 - Màu: trung tính, một màu nhấn không phải hồng hay tím của MoMo (gợi ý xanh dương đậm `#1d4ed8`). Màu trạng thái: xanh lá đạt, đỏ không đạt, xám chưa xác định, vàng cảnh báo.
 
 ### 4.2 Màn hình đầu
 
-Tiêu đề "Mua hàng qua chat, không lo mất tiền oan."; ô dán chat; "Hoặc thử nhanh:" với 3 nút kịch bản; nút "Lập hợp đồng ký quỹ"; chân trang "Ví Demo · dữ liệu mô phỏng · bạn đóng cả hai vai". Mockup: `docs/mockups/first-screen.html`, phương án A.
+Trang chủ dùng slogan ở quyết định 8. Người dùng có thể mở danh sách giao dịch, dán chat và chọn vai, hoặc tìm hiểu cách chốt cam kết, giữ tiền và kiểm hàng. Chế độ giám khảo (`/?judge=1`) mở thêm ba kịch bản có sẵn.
 
 ### 4.3 Văn bản cố định
 
@@ -191,7 +195,7 @@ Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **b
 
 | Chỗ | Văn bản |
 |---|---|
-| Tiêu đề màn hình đầu | "Mua hàng qua chat, không lo mất tiền oan." |
+| Tiêu đề trang chủ | Slogan ở quyết định 8 (`APP_TAGLINE`). |
 | Banner từ chối ký quỹ | "Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ." |
 | Ghi chú cọc | "Bạn đặt đủ giá hàng. Tiền nằm ở DealMate, người bán chưa nhận được. Đừng chuyển thêm tiền riêng cho người bán: khoản đó không được bảo vệ." |
 | Thiếu mã xác thực | "Chưa thấy mã xác thực trong ảnh. Hãy đặt mã cạnh sản phẩm và chụp lại." |
@@ -219,13 +223,13 @@ Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **b
 | Hàng trả lệch | "Thông tin hoặc tình trạng hàng trả chưa khớp với hồ sơ gửi. Tiền vẫn được giữ; giao dịch được chuyển cho người xử lý." |
 | Bên bán từ chối | "Người bán không đồng ý giữ tiền hộ. Giao dịch đã hủy, chưa có tiền nào được giữ." |
 | Slogan (chân trang, dòng trên) | "Giao dịch an tâm, kết nối xứng tầm." (`APP_TAGLINE`) |
-| Footer | "DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật." (Chế độ giám khảo thêm: "Sản phẩm dự thi MoMo Tech Contest 2026.") |
+| Footer của giao diện vận hành một phiên | "DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật." (Chế độ giám khảo thêm: "Sản phẩm dự thi MoMo Tech Contest 2026.") |
 
 ### 4.4 Bảng vận chuyển mô phỏng và thẻ theo dõi vận đơn
 
 Mockup minh họa luồng (không phải mẫu thiết kế đồ họa): `docs/mockups/van-chuyen-mo-phong.html`.
 
-- **Thẻ "Theo dõi vận đơn"** (mọi vai, cột phải dưới số dư, từ lúc có vận đơn): mã vận đơn, nhãn chặng (**Giao đi** / **Trả về**), thanh tiến trình 4 mốc `Chờ lấy` → `Đã lấy` → `Đang giao` → `Đã giao`, dưới là danh sách mốc có giờ mô phỏng. Sự cố hiện thành mốc màu đỏ. Mỗi mốc có nhãn nhỏ `mô phỏng`.
+- **Thẻ "Theo dõi vận đơn"** (mọi vai, cột phải dưới số dư, từ lúc có vận đơn): mã vận đơn, nhãn chặng (**Giao đi** / **Trả về**), thanh tiến trình 4 mốc `Chờ lấy` → `Đã lấy` → `Đang giao` → `Đã giao`, dưới là danh sách mốc có giờ mô phỏng. Sự cố hiện thành mốc màu đỏ. Bảng vận hành ghi nguồn `mô phỏng`. Người mua và người bán xem trạng thái và thời điểm.
 - **Bảng vận chuyển** (chỉ vai "Vận chuyển (mô phỏng)"): dải vàng nhãn ở mục 4.3 luôn hiện trên cùng; thẻ vận đơn đang chạy (người gửi, người nhận theo vai, không có địa chỉ thật); **một nút chính** là bước kế tiếp hợp lệ ("Đã lấy hàng" / "Đang giao" / "Giao thành công"); nút phụ **"Giao nhanh"**; menu **"Sự cố"** (giao không thành công, thất lạc, hư hỏng, hoàn về người gửi; mục cuối chỉ ở chiều đi). Bên dưới: dòng chú thích "Mỗi nút gửi một sự kiện tới `/api/carrier/webhook`, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi."
 - Không có vận đơn đang chạy thì chip vai vận chuyển ẩn.
 - Màu: nhãn mô phỏng dùng vàng cảnh báo; mốc đã qua xanh nhấn; sự cố đỏ. Không dùng logo hay màu của GHN, GHTK.

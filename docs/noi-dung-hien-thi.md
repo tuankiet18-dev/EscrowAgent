@@ -12,7 +12,7 @@ Quy tắc viết:
 3. Không lộ chữ nội bộ: webhook, tiêu chí, mức 1/2/3, TICK, ARBITER, "hệ thống tự chấm".
 4. Nói kết quả đối với **họ**, không nói cơ chế ("Bạn sẽ nhận lại tiền" thay vì "hệ thống hoàn tiền theo bút toán").
 5. Số liệu đặt cạnh nhau cho dễ so ("Bạn thỏa thuận 90%, ảnh cho thấy 81%").
-6. Giữ nguyên các câu **trung thực bắt buộc** (mục 5): ví mô phỏng, vận chuyển mô phỏng.
+6. Giữ nhãn ví và vận chuyển mô phỏng trong giao diện vận hành (mục 4).
 
 ## 2. Vấn đề tìm thấy
 
@@ -122,13 +122,13 @@ Hỏi đáp (rút gọn, bỏ chữ kỹ thuật):
 | Chờ xử lý | Giao dịch đang chờ người xử lý. Tiền vẫn được giữ. | **DealMate đang xem xét. Tiền vẫn được giữ, chưa chuyển cho ai. Chúng tôi sẽ cập nhật ngay khi có quyết định.** |
 | Kết quả | Đã chuyển tiền cho bên bán / Đã hoàn tiền cho bên mua / Giao dịch đã hủy | **Người bán đã nhận tiền / Bạn đã được hoàn tiền / Giao dịch đã hủy** |
 | Dòng thời gian | Chốt kết quả kiểm hàng · Hết hạn: hệ thống tự xử lý | **Bạn đã kiểm xong hàng · Hết hạn nên DealMate tự xử lý theo quy định** |
-| Chân trang | Sản phẩm dự thi MoMo Tech Contest 2026. Ví Demo dùng tiền mô phỏng… | **DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật.** |
+| Chân trang của giao diện vận hành | Sản phẩm dự thi MoMo Tech Contest 2026. Ví Demo dùng tiền mô phỏng… | **DealMate · bản dùng thử. Tiền và vận chuyển trong ứng dụng là mô phỏng, chưa kết nối ví, ngân hàng hay đơn vị vận chuyển thật.** |
 | Nút trên thanh | Giao dịch mới | giữ |
 
 ## 4. Phần phải giữ (trung thực, không rút gọn)
 
-- Dải trên cùng mọi trang có tiền: **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"** (AGENTS.md, nguyên văn).
-- Nhãn "mô phỏng" trên mọi mốc vận chuyển và mọi chỗ hiện số tiền.
+- Bảng vận hành (`/app`, `/mo-phong`) giữ dải **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"** (AGENTS.md, nguyên văn).
+- Bảng vận hành ghi nguồn vận chuyển mô phỏng. Trên bốn màn mua bán, dùng “Ví giữ hộ”, số tiền theo sổ cái, trạng thái vận đơn và thời điểm thực tế được ghi nhận.
 - Câu "Khoản đã chuyển ngoài hệ thống không được bảo vệ" (giữ ý, đổi cách nói như bảng trên).
 - Không dùng logo, tên, màu của MoMo, GHN, GHTK. Riêng chân trang bỏ "Sản phẩm dự thi MoMo Tech Contest 2026" cho người dùng thường và **đưa sang trang giới thiệu cuộc thi** hoặc README, chỉ hiện ở chế độ giám khảo (`?judge=1`).
 

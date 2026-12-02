@@ -5,6 +5,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    env: { NEXT_PUBLIC_API_MODE: 'mock' },
+    // Let jsdom supply its own Storage instead of Node's file-backed global.
+    execArgv: process.allowedNodeEnvironmentFlags.has('--no-experimental-webstorage') ? ['--no-experimental-webstorage'] : [],
     include: ['tests/**/*.test.{ts,tsx}'],
     testTimeout: 30_000,
   },
