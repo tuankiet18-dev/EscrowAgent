@@ -42,18 +42,16 @@ export const notSignedIn = () => new HttpError(401, 'NotSignedIn', 'Bạn cần 
 
 export async function readAccess(db: Sql, request: Request, id: string): Promise<PartyAccess> {
   const match = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.get('authorization') ?? '');
-  // Tài khoản đang đăng nhập được tra cùng lúc với link (hai truy vấn độc lập), kết quả dùng lại ở nhánh dự phòng.
-  const claimantLookup = claimantId(db, request);
   if (match) {
     const hash = digest(match[1]);
-    const [{ rows: [row] }] = await Promise.all([db.query<{session_id:string; role:Party}>(
+    const { rows: [row] } = await db.query<{session_id:string; role:Party}>(
       'SELECT d.session_id, a.role FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.token_hash=$2',
-      [id, hash]), claimantLookup.catch(() => null)]);
+      [id, hash]);
     if (row) {
       let usable = true;
       if (loginRequired()) {
         // Link chỉ cho biết vai; người dùng phải đăng nhập, và vai đó thuộc về đúng một tài khoản.
-        const claimant = await claimantLookup;
+        const claimant = await claimantId(db, request);
         if (!claimant) throw notSignedIn();
         const { rows: [owner] } = await db.query<{account_id:string|null}>(
           'SELECT account_id FROM deal_access WHERE deal_id=$1 AND role=$2', [id, row.role]);
@@ -68,7 +66,7 @@ export async function readAccess(db: Sql, request: Request, id: string): Promise
     }
   }
   // Không có link hợp lệ: người đã đăng nhập và đã nhận vai trong giao dịch này vẫn vào được từ thiết bị khác.
-  const claimant = await claimantLookup;
+  const claimant = await claimantId(db, request);
   if (!claimant) throw notFound();
   const { rows: [owned] } = await db.query<{session_id:string; role:Party; token_hash:string}>(
     'SELECT d.session_id, a.role, a.token_hash FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.account_id=$2 ORDER BY a.role LIMIT 1',

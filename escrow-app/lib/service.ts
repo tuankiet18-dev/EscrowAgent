@@ -70,9 +70,8 @@ export class DealTransaction implements LockedPresetDeal {
         await this.saveInspection({ ...this.row.inspect_flags, idMismatch: true });
       }
     }
-    // Chỉ lệnh đặt tiền cần số dư ví người mua; các lệnh khác (kể cả TICK khi đọc) khỏi tốn một lượt hỏi sổ cái.
-    const buyerBalance = event.type === 'FUND' ? (await balances(this.tx, this.dealId)).buyer : 0;
-    const result = transition(previous, event, domainContext(this.row, occurredAt, buyerBalance));
+    const funds = await balances(this.tx, this.dealId);
+    const result = transition(previous, event, domainContext(this.row, occurredAt, funds.buyer));
     for (const effect of result.effects) {
       const key = event.type === 'TICK' ? 'tick:' + this.dealId + ':' + previous
         : (effect.op === 'LOCK' ? 'fund' : effect.op.toLowerCase()) + ':' + this.dealId;
@@ -193,26 +192,22 @@ export class DealTransaction implements LockedPresetDeal {
   }
 }
 
-async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, offset: number | Promise<number>) {
+async function lockDeal(tx: LedgerTransaction, sessionId: string, id: string, offset: number) {
   // The statement snapshot captures the pre-wait state; the locked row is the latest committed version.
-  const query = tx.query<DealRow & { observed_state: DealState }>(
+  const { rows } = await tx.query<DealRow & { observed_state: DealState }>(
     `SELECT d.*, (SELECT before_lock.state FROM deals before_lock WHERE before_lock.id=d.id) AS observed_state
        FROM deals d WHERE d.id=$1 AND d.session_id=$2 FOR UPDATE OF d`, [id, sessionId]);
-  // Hỏi đồng hồ phiên và khóa giao dịch cùng lúc (pipeline), thứ tự gửi vẫn là khóa phiên rồi khóa giao dịch.
-  const [{ rows }, clock] = await Promise.all([query, offset]);
   if (!rows.length) throw notFound();
-  return new DealTransaction(tx, rows[0], Date.now() + clock, rows[0].observed_state);
+  return new DealTransaction(tx, rows[0], Date.now() + offset, rows[0].observed_state);
 }
 
 export async function withDeal<T>(db: Db, scope: string | PartyAccess, id: string,
     work: (deal: DealTransaction) => Promise<T>, pickup?: ReturnPickup) {
   const sessionId = typeof scope === 'string' ? scope : scope.sessionId;
   const result = await db.transaction(async tx => {
-    // Ba truy vấn độc lập (đồng hồ phiên, khóa giao dịch, quyền truy cập) gửi cùng lúc thay vì nối tiếp.
-    const [deal] = await Promise.all([
-      lockDeal(tx, sessionId, id, sessionOffset(tx, sessionId)),
-      typeof scope !== 'string' ? verifyAccess(tx, id, scope) : undefined,
-    ]);
+    const offset = await sessionOffset(tx, sessionId);
+    const deal = await lockDeal(tx, sessionId, id, offset);
+    if (typeof scope !== 'string') await verifyAccess(tx, id, scope);
     const settled = await deal.settleDue(pickup);
     const moved = await deal.advanceSimulatedCarrier();
     if (!settled && !moved) return { value: await work(deal) };

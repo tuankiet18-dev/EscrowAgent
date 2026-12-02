@@ -72,7 +72,7 @@ describe('tài khoản', () => {
     expect(view.status).toBe(200);
     expect((await view.json()).viewerRole).toBe('buyer');
     const list = await (await myDeals(new Request(origin, withCookie(relogin)))).json();
-    expect(list.deals).toMatchObject([{ dealId: id, role: 'buyer', state: 'DRAFT' }]);
+    expect(list.deals).toMatchObject([{ dealId: id, role: 'buyer', state: 'DRAFT', held: 0 }]);
     expect((await getDeal(new Request(`${origin}/api/deals/${id}`), ctx(id))).status).toBe(404);
     const other = await signUp('la@example.com');
     expect((await getDeal(new Request(`${origin}/api/deals/${id}`, withCookie(other)), ctx(id))).status).toBe(404);
