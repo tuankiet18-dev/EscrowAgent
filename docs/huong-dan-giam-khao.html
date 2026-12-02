@@ -3,35 +3,44 @@
 <head>
 <meta charset="utf-8">
 <title>DealMate: Hướng dẫn sử dụng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --ink:#0c2437; --soft:#4c6170; --paper:#f7f8f4; --line:#cdd9d3; --navy:#0d2942; --mint:#abf2d2; --teal:#116450; --tint:#e5eee7; }
   html, body { width: 210mm; height: 297mm; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #1a1a1a; font-size: 8.2pt; line-height: 1.28; padding: 6.5mm 10mm 3.5mm; }
+  body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); font-size: 7.8pt; line-height: 1.27; padding: 0 9mm 3mm; }
   a { color: inherit; text-decoration: none; }
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
-  h1 { font-size: 15pt; font-weight: 700; }
-  .url { font-size: 12.5pt; font-weight: 700; color: #116450; }
-  .lead { margin-top: .8mm; color: #333; }
-  h2 { font-size: 10pt; font-weight: 700; color: #116450; margin: 2.4mm 0 .9mm; }
-  b { font-weight: 650; }
-  .muted { color: #666; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: .25mm solid #b9c4be; padding: .6mm 1.4mm; text-align: left; vertical-align: top; }
-  th { background: #eef3f0; font-weight: 650; font-size: 8pt; }
-  .mono, code { font-family: Consolas, "Courier New", monospace; font-size: 8pt; }
-  .try { color: #116450; }
+  header { margin: 0 -9mm; padding: 4.5mm 9mm 3.2mm; background: var(--navy); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+  h1 { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 16pt; font-weight: 700; letter-spacing: -.02em; }
+  h1 b { color: var(--mint); font-weight: 700; }
+  .url { font-size: 11.5pt; font-weight: 700; color: var(--navy); background: var(--mint); padding: 1.2mm 3.6mm; border-radius: 10mm; white-space: nowrap; }
+  .lead { margin-top: 2.6mm; color: var(--soft); }
+  h2 { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 10pt; font-weight: 700; color: var(--navy); margin: 2.4mm 0 .9mm; padding-left: 2mm; border-left: 1.1mm solid var(--teal); letter-spacing: -.01em; }
+  b { font-weight: 600; }
+  .muted { color: var(--soft); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: .25mm solid var(--line); padding: .6mm 1.4mm; text-align: left; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; font-size: 7.6pt; border-color: var(--navy); }
+  td b { color: var(--navy); }
+  .mono, code { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; }
+  .try { color: var(--teal); }
+  .try b { color: var(--teal); }
   ul { padding-left: 4mm; }
   li { margin: .25mm 0; }
+  li::marker { color: var(--teal); }
   .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; }
-  .chat { margin-top: .8mm; padding: 1.2mm 2mm; border: .25mm solid #b9c4be; background: #f6f8f7; font-family: Consolas, "Courier New", monospace; font-size: 7.9pt; line-height: 1.35; white-space: pre-wrap; }
-  footer { margin-top: 2.2mm; padding-top: 1mm; border-top: .25mm solid #b9c4be; color: #555; font-size: 7.6pt; }
+  .chat { margin-top: .8mm; padding: 1.2mm 2mm; border: .25mm solid var(--line); border-left: 1mm solid var(--mint); border-radius: 1mm; background: #fff; font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; line-height: 1.35; white-space: pre-wrap; }
+  .note { background: var(--tint) !important; }
+  .brand { margin-top: 1.6mm; color: var(--soft); }
+  .brand b { color: var(--teal); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>DealMate · hướng dẫn sử dụng</h1>
+  <h1>DealMate<b>.</b> hướng dẫn sử dụng</h1>
   <a class="url" href="https://dealmate-escrow.vercel.app">dealmate-escrow.vercel.app</a>
 </header>
 <p class="lead">DealMate giữ hộ tiền khi mua bán qua chat: người mua đặt tiền vào DealMate, người bán gửi hàng, người mua kiểm bằng ảnh. Tiền chỉ tới người bán khi hàng đúng như đã hẹn; sai thì trả hàng, giảm giá hoặc nhờ DealMate phân xử. AI chỉ đọc chat và ảnh, quy tắc cố định quyết định chuyển tiền. Ví, vận chuyển và nhân viên là mô phỏng.</p>
@@ -62,7 +71,7 @@
   <tr><td><b>Hàng không đúng</b></td><td>Tạo bằng <b>Chat mẫu, ảnh sai</b>; bước 5 báo pin 81%, IMEI 8824 không đạt; <b>Báo hàng không đúng</b>. Người bán chọn:<br>• <b>Nhận lại hàng và hoàn tiền</b>: người mua <b>Tạo vận đơn trả</b>, người bán xác nhận.<br>• <b>Gửi đề nghị</b> giảm giá: người mua <b>Đồng ý, giữ hàng</b> hoặc <b>Từ chối</b>.<br>• <b>Nhờ DealMate xem</b>: nhân viên ở <code>/mo-phong</code> ghi lý do, chọn <b>Hoàn tiền</b>, <b>Nhả tiền</b> hoặc <b>Chia</b>.</td><td>Tiền giữ suốt quá trình.<br>• "ĐÃ HOÀN TIỀN"; hàng trả hỏng thì sang nhân viên.<br>• "ĐÃ CHIA TIỀN" hoặc sang nhân viên.<br>• Tiền đi theo quyết định, có lý do.</td></tr>
   <tr><td><b>Đòi chuyển khoản trước</b></td><td>Chọn hồ sơ <b>Người bán không đồng ý</b>; người bán bấm <b>Từ chối</b>.</td><td>Cảnh báo rủi ro; "ĐÃ HỦY", không mất tiền.</td></tr>
   <tr><td><b>Sự cố vận chuyển</b></td><td>Vận chuyển ở <code>/mo-phong</code> bấm <b>Chuyển sang chế độ bấm tay</b>; khi hàng gửi: <b>Đã lấy hàng</b>, <b>Sự cố</b>, <b>Thất lạc</b>/<b>Hàng hỏng</b>. Xong bấm lại để tự chạy.</td><td>Sang nhân viên phân xử, tiền vẫn giữ.</td></tr>
-  <tr><td colspan="3" style="background:#f6f8f7">Các thời hạn: cuối trang giao dịch bấm <b>Bảng vận hành</b>, đăng nhập nhân viên ngay tại đó, bấm <b>Tua nhanh +24 giờ</b> đủ số lần ghi dưới đây.</td></tr>
+  <tr><td colspan="3" class="note">Các thời hạn: cuối trang giao dịch bấm <b>Bảng vận hành</b>, đăng nhập nhân viên ngay tại đó, bấm <b>Tua nhanh +24 giờ</b> đủ số lần ghi dưới đây.</td></tr>
   <tr><td><b>Không kiểm hàng</b></td><td>Hàng tới, người mua không làm gì; tua 1 lần.</td><td>Tự "ĐÃ NHẢ TIỀN".</td></tr>
   <tr><td><b>Người bán im lặng</b></td><td>Người mua báo hàng không đúng, người bán không trả lời; tua 1 lần.</td><td>Tự chuyển sang trả hàng để hoàn tiền.</td></tr>
   <tr><td><b>Người bán không gửi</b></td><td>Đã đặt tiền, người bán không gửi hàng; tua 3 lần.</td><td>Người mua bấm <b>Hủy và hoàn tiền</b>.</td></tr>
@@ -78,7 +87,7 @@
       <li>Giá 10.000đ đến 50.000.000đ; chat tối đa 6.000 ký tự; số điện thoại, số tài khoản được che trước khi gửi AI.</li>
       <li>40 lượt AI mỗi phiên (tạo giao dịch 2, đọc ảnh 1). Hết lượt hoặc AI bận: dùng dữ liệu mẫu.</li>
       <li>Bấm mà chưa thấy đổi: đợi vài giây hoặc tải lại trang.</li>
-      <li class="muted" style="list-style:none;margin-left:-4mm;margin-top:1.5mm">DealMate · MoMo Tech Contest 2026 · Nhóm BetweenUs</li>
+      <li class="brand" style="list-style:none;margin-left:-4mm"><b>DealMate.</b> MoMo Tech Contest 2026 · Nhóm BetweenUs</li>
     </ul>
   </div>
   <div>
