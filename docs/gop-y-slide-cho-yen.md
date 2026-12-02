@@ -34,7 +34,7 @@ Mọi đối chiếu với sản phẩm dựa trên bản đang chạy tại `ht
 | B7 | 7 | "0 log chat/ảnh". Biên bản kiểm tra ngày 30/11 ghi Trí và Kiệt còn phải kiểm log Vercel trên bản deploy cuối. | Chỉ ghi khi đã kiểm log Vercel; nếu chưa, ghi "không ghi nội dung chat và ảnh vào log (theo thiết kế)" |
 | B8 | 10 | "Chốt giao dịch an toàn trong **15 giây**". Chỉ bước AI lập cam kết mất khoảng 5 đến 15 giây; chốt cả giao dịch cần hai bên đồng ý và đặt tiền. | "Lập cam kết từ chat trong khoảng 15 giây" |
 | B9 | 10 | "AI gom bằng chứng **6 chặng**". Bản chạy có 3 chặng ảnh (gửi hàng, kiểm hàng, nhận hàng trả) cộng nhật ký sự kiện. | "Ảnh bằng chứng 3 chặng và nhật ký đầy đủ" |
-| B10 | 8 | Phí biến đổi mỗi đơn: slide ghi 40k (đơn trung bình 10 triệu); proposal ghi 35k (đơn 15 triệu). Hai nơi dùng hai bộ số. | Chọn một bộ số rồi sửa nơi còn lại. Phép tính trong slide (hòa vốn 1.500 đơn, bảng doanh thu và chi phí) đã kiểm lại và **tính đúng**. |
+| B10 | 8 | Phí biến đổi: slide ghi 40k (đơn trung bình 10 triệu); proposal ghi 35k cho đơn 15 triệu. Đây là hai cỡ đơn khác nhau, **không mâu thuẫn**, nhưng người đọc dễ tưởng sai. | Thêm chú thích "đơn trung bình 10 triệu" ở slide cho rõ. Phép tính trong slide (hòa vốn 1.500 đơn, bảng doanh thu và chi phí) đã kiểm lại và **tính đúng**. |
 | B11 | 2 | Con số nền: ">8.000 tỷ" thiệt hại (Bộ Công an 2025), "~7.200 tỷ chặn qua SIMO" (NHNN, đến 11/2026), "78% không thu hồi" (GASA). Mình **không kiểm chứng được** các con số này. | Ghi nguồn đầy đủ (tên báo cáo, năm); nếu có đường dẫn công khai thì để ở chú thích hoặc video |
 
 ## C. Lộ trình (trang 10)
@@ -49,7 +49,7 @@ Mọi đối chiếu với sản phẩm dựa trên bản đang chạy tại `ht
 
 | # | Trang | Việc |
 |---|---|---|
-| D1 | 7 | Ô "Thực đo" của **eval-extract** (trích xuất chat) và **eval-ocr** (đọc ảnh) còn "[Điền số thật]". Biên bản `docs/eval-final.md` ghi hai bài đo này **chưa chạy trên model thật**. Cần máy có khóa OpenAI phía máy chủ, bộ 30 chat có nhãn của Yến (`chats.json`, `expected.json`) và 12 ảnh gốc. Không có số thật thì nên bỏ hai dòng này, đừng để trống. |
+| D1 | 7 | Ô "Thực đo" của **eval-extract** và **eval-ocr** còn "[Điền số thật]". **Đã đo ngày 03/12, số thật trong `docs/eval-final.md`**: đọc ảnh **12/12** ảnh gốc, 4/4 ảnh Giới thiệu, 0 ca nhả nhầm; trích chat (10 chat gốc) giá 10/10, cọc 10/10, hạn 9/10, mức 1 20/21, chat không dấu và chèn lệnh đạt, nhưng **còn 1 khóa bịa nên cổng 10 chat chưa đạt**. Đề nghị ghi đúng các số này, đừng ghi "đạt". Bộ 30 chat có nhãn của Yến chưa có nên ghi "đo trên 10 chat gốc". |
 | D2 | 7 | "Phỏng vấn và bài thử 60s: [Điền số thật nếu có]". Điền số người đã thử hoặc bỏ mục. |
 | D3 | 7 | "QA 25 tình huống nghiệp vụ": cần kết quả (bao nhiêu đạt). |
 | D4 | Bản cũ trang 1 | Ba vòng tròn ảnh thành viên đang trống. Bản mới bỏ hẳn vùng ảnh; nếu muốn có ảnh thì bổ sung. Tên "Trí" đang ghi một chữ, cần xác nhận họ tên đầy đủ. |
@@ -67,3 +67,11 @@ Mọi đối chiếu với sản phẩm dựa trên bản đang chạy tại `ht
 - Phép tính kinh doanh (trang 8): 0,8% của đơn 15 triệu là 120k, chia hai mỗi bên 60k; hòa vốn 1.500 đơn mỗi tháng; các cột doanh thu và chi phí 500, 1.500, 2.000, 5.000 giao dịch đều tính đúng.
 - Lộ trình khớp bảng 20 lỗ hổng trong proposal: Trust Profile và One-Link ở Phase 2; ví có phép, eKYC, kiểm định và bảo hiểm, phí và gói Pro, B2B ở Phase 3.
 - Tên nhóm "3 bé bé 3" và hai tên thành viên Lương Tuấn Kiệt, Nguyễn Hải Yến.
+
+## E. Làm AI nổi bật hơn (đề bài: "AI là thành phần cốt lõi")
+
+Sản phẩm đã thêm hai thứ nhìn thấy được, nên slide 3, 5 và 6 nên nhắc:
+1. **AI chỉ ra căn cứ:** dưới mỗi điều khoản và dưới giá có câu chat gốc ("Trích từ chat: ..."). Hệ thống kiểm câu đó có thật trong chat, câu bịa bị bỏ.
+2. **AI cảnh báo lừa đảo trước khi đặt tiền:** năm loại dấu hiệu (chuyển trước, né giữ hộ, hối thúc, đổi kênh, giá bất thường), mỗi dấu kèm câu trích. Chỉ cảnh báo, không chặn, không đụng tới tiền.
+
+Nên nói thẳng trên slide: AI **đọc và cảnh báo**, code mới quyết định chuyển trạng thái và tiền. Chưa đo độ chính xác của cảnh báo lừa đảo (chưa có bộ chat có nhãn); đừng ghi tỷ lệ cho phần này. Ảnh chụp thẻ "Cảnh báo trước khi đặt tiền" nên đưa vào trang 6.
