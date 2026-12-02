@@ -121,7 +121,7 @@ export function HeroForm() {
       </div>
       <label htmlFor="creation-chat" className="sr-only">Đoạn chat mua bán</label>
       <textarea ref={chatInput} id="creation-chat" className="dm-input" value={chat} rows={3} maxLength={CHAT_MAX_CHARS}
-        onChange={e => { setChat(e.target.value); setError(null); }}
+        onChange={e => { setChat(e.target.value); setSample(null); setError(null); }}
         placeholder="Dán đoạn chat với người bán vào đây" />
       <button type="submit" disabled={busy} className="dm-button dm-dark">
         {busy ? 'Đang tạo giao dịch…' : needLogin ? 'Đăng nhập để tạo giao dịch' : 'Tạo giao dịch an toàn'}<ArrowRight />
