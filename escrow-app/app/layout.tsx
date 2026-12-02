@@ -13,7 +13,7 @@ const display = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext', 'vietnames
 const serif = Newsreader({ subsets: ['latin', 'vietnamese'], style: ['italic'], weight: ['400'], variable: '--font-serif', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin', 'vietnamese'], weight: ['500', '700'], variable: '--font-mono', display: 'swap' });
 
-export const metadata: Metadata = { title: `${APP_NAME}: ${APP_TAGLINE}`, description: APP_SUBTITLE, icons: {icon:[{url:'/images/dealmate-icon.png',type:'image/png',sizes:'256x256'}],apple:'/images/dealmate-icon.png'} };
+export const metadata: Metadata = { title: `${APP_NAME}: ${APP_TAGLINE}`, description: APP_SUBTITLE, icons: {icon:'/images/dealmate-mark.webp'} };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

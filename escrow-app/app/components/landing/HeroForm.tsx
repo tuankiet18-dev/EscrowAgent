@@ -1,16 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ClipboardPaste, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { DealResponse, PresetId } from '../../../lib/api-types';
-import { APP_NAME, CHAT_MAX_CHARS } from '../../../lib/config';
+import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
 import { RiskSignals } from '../Steps123';
 import { useJudge } from '../../../lib/client/judge';
 import { useAccount } from '../../../lib/client/useAccount';
 import { money, TERM_LABEL } from '../../../lib/client/labels';
-import { AI_EXAMPLE_CHAT } from './AiPreview';
 
 export const DEAL_KEY = 'dealmate-deal-id';
 export const ROLE_KEY = 'dealmate-role';
@@ -25,7 +24,7 @@ const PRESETS: { id: PresetId; label: string }[] = [
 // Chế độ giám khảo: điền sẵn đoạn chat để dán thử, giao dịch dùng ảnh mẫu của kịch bản tương ứng (đúng hoặc sai).
 const SAMPLE_CHAT = [
   'Người bán: Máy iPhone 15 Pro 256GB màu titan tự nhiên, khung không trầy, pin từ 90%, IMEI đuôi 8842. Giá 15 triệu, giao trong 2 ngày nhé.',
-  `Người mua: Ok chốt, mình dùng ${APP_NAME} giữ tiền nhé.`,
+  'Người mua: Ok chốt, mình dùng DealMate giữ tiền nhé.',
 ].join('\n');
 const SAMPLES: { id: PresetId; label: string }[] = [{ id: 'p1', label: 'Chat mẫu, ảnh đúng' }, { id: 'p2', label: 'Chat mẫu, ảnh sai' }];
 
@@ -34,16 +33,14 @@ export function HeroForm() {
   const router = useRouter();
   const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const [chat, setChat] = useState('');
-  const [pending, setPending] = useState<'ai' | 'preset' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [sample, setSample] = useState<PresetId | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pasteMessage, setPasteMessage] = useState<string | null>(null);
   const [draft, setDraft] = useState<{view: DealResponse; href: string} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const chatInput = useRef<HTMLTextAreaElement>(null);
   const startAnother = useRef(false);
   const submitting = useRef(false);
-  const busy = pending !== null;
   useEffect(() => {
     if (draft) heading.current?.focus();
     else if (startAnother.current) {
@@ -72,42 +69,12 @@ export function HeroForm() {
     router.push('/dang-nhap?next=' + encodeURIComponent('/#bat-dau'));
   }
 
-  function fillChat(text: string, preset: PresetId | null = null) {
-    setChat(text);
-    setSample(preset);
-    setError(null);
-    setPasteMessage(null);
-  }
-
-  async function pasteChat() {
-    const input = chatInput.current;
-    if (!input) return;
-    try {
-      const pasted = await navigator.clipboard.readText();
-      if (submitting.current || chatInput.current !== input) return;
-      if (!pasted.trim()) { setPasteMessage('Bộ nhớ tạm chưa có đoạn văn bản.'); return; }
-      const { value, selectionStart, selectionEnd } = input;
-      const before = value.slice(0, selectionStart);
-      const after = value.slice(selectionEnd);
-      const available = Math.max(0, CHAT_MAX_CHARS - before.length - after.length);
-      const insert = pasted.slice(0, available);
-      fillChat(before + insert + after);
-      if (insert.length < pasted.length) setPasteMessage('Đoạn dán đã được rút gọn theo giới hạn ký tự.');
-    } catch {
-      if (chatInput.current === input && !submitting.current) setPasteMessage('Hãy dán trực tiếp vào ô chat bằng phím tắt hoặc menu Dán.');
-    } finally {
-      if (chatInput.current === input && !submitting.current) input.focus();
-    }
-  }
-
   async function go(body: { chat: string; preset?: PresetId }) {
     if (submitting.current) return;
     if (!body.preset && !body.chat.trim()) { setError(judge ? 'Hãy dán đoạn chat mua bán, hoặc chọn một hồ sơ giao dịch.' : 'Hãy dán đoạn chat mua bán.'); return; }
     if (needLogin) { toLogin(); return; }
     submitting.current = true;
-    setPending(body.preset ? 'preset' : 'ai');
-    setError(null);
-    setPasteMessage(null);
+    setBusy(true); setError(null);
     try {
       const api = getApi();
       // Có danh tính theo link riêng: vào trang giao dịch với đúng vai đã chọn, rồi mời bên kia
@@ -126,7 +93,7 @@ export function HeroForm() {
       setError(e instanceof ApiException ? e.message : 'Chưa tạo được giao dịch. Hãy thử lại.');
     } finally {
       submitting.current = false;
-      setPending(null);
+      setBusy(false);
     }
   }
 
@@ -136,11 +103,11 @@ export function HeroForm() {
       <h2 tabIndex={-1} data-draft-heading ref={heading} id="dm-draft-heading">Cam kết vừa tạo</h2>
       <strong>{view.product}</strong>
       <RiskSignals v={view} />
-      <dl><div><dt>Giá giao dịch</dt><dd>{view.price === null ? 'Chưa chốt' : money(view.price)}{view.priceQuote && <q>{view.priceQuote}</q>}</dd></div>
-        {view.terms.map(term=><div key={term.key}><dt>{TERM_LABEL[term.key]}</dt><dd>{term.value}{term.quote && <q>{term.quote}</q>}</dd></div>)}
+      <dl><div><dt>Giá giao dịch</dt><dd>{view.price === null ? 'Chưa chốt' : money(view.price)}{view.priceQuote && <small className="block text-xs italic text-ink-900/55">“{view.priceQuote}”</small>}</dd></div>
+        {view.terms.map(term=><div key={term.key}><dt>{TERM_LABEL[term.key]}</dt><dd>{term.value}{term.quote && <small className="block text-xs italic text-ink-900/55">“{term.quote}”</small>}</dd></div>)}
       </dl>
       <div className="dm-draft-actions"><Link className="dm-button dm-dark" href={href}>Mở giao dịch <ArrowRight/></Link>
-        <button type="button" onClick={() => {startAnother.current = true; fillChat(''); setDraft(null);}}>Tạo giao dịch khác</button></div>
+        <button type="button" onClick={() => {startAnother.current = true; setChat(''); setSample(null); setDraft(null);}}>Tạo giao dịch khác</button></div>
     </section>;
   }
   return (
@@ -150,45 +117,32 @@ export function HeroForm() {
         <span>Tôi là</span>
         <div role="radiogroup" aria-label="Vai của bạn" className="dm-seg">
           {([['buyer', 'Người mua'], ['seller', 'Người bán']] as const).map(([r, name]) => (
-            <button key={r} type="button" role="radio" aria-checked={role === r} disabled={busy} onClick={() => setRole(r)}>{name}</button>
+            <button key={r} type="button" role="radio" aria-checked={role === r} onClick={() => setRole(r)}>{name}</button>
           ))}
         </div>
       </div>
-      <div className="dm-chat-tools">
-        <label htmlFor="creation-chat">Đoạn chat mua bán</label>
-        <button type="button" disabled={busy} onClick={() => void pasteChat()}><ClipboardPaste size={17} aria-hidden /> Dán từ bộ nhớ tạm</button>
-      </div>
-      <textarea ref={chatInput} id="creation-chat" className="dm-input" value={chat} rows={4} maxLength={CHAT_MAX_CHARS} disabled={busy}
-        onChange={e => fillChat(e.target.value)} aria-describedby="creation-chat-hint"
-        placeholder="Ví dụ: iPhone 15 Pro 256 GB, pin từ 90%, giá 15 triệu…" />
-      <div className="dm-chat-hint" id="creation-chat-hint">
-        <span>{judge && sample ? 'Đoạn chat này mở hồ sơ có sẵn.' : 'AI sẽ trích cam kết và câu chat làm căn cứ.'}</span>
-        <span>{chat.length.toLocaleString('vi-VN')}/{CHAT_MAX_CHARS.toLocaleString('vi-VN')}</span>
-      </div>
-      {pasteMessage && <p className="dm-form-status" role="status">{pasteMessage}</p>}
-      {judge && <button className="dm-ai-sample" type="button" disabled={busy} onClick={() => { fillChat(AI_EXAMPLE_CHAT); chatInput.current?.focus(); }}>
-        <Sparkles size={16} aria-hidden /> Điền chat mẫu cho AI
-      </button>}
+      <label htmlFor="creation-chat" className="sr-only">Đoạn chat mua bán</label>
+      <textarea ref={chatInput} id="creation-chat" className="dm-input" value={chat} rows={3} maxLength={CHAT_MAX_CHARS}
+        onChange={e => { setChat(e.target.value); setSample(null); setError(null); }}
+        placeholder="Dán đoạn chat với người bán vào đây" />
       <button type="submit" disabled={busy} className="dm-button dm-dark">
-        {pending === 'ai' ? 'Đang đọc chat…' : pending === 'preset' ? 'Đang mở hồ sơ…' : needLogin ? 'Đăng nhập để tạo giao dịch' : judge && sample ? 'Mở hồ sơ mẫu' : 'Phân tích và lập cam kết'}<ArrowRight aria-hidden />
+        {busy ? 'Đang tạo giao dịch…' : needLogin ? 'Đăng nhập để tạo giao dịch' : 'Tạo giao dịch an toàn'}<ArrowRight />
       </button>
-      {pending && <p role="status" className="dm-form-status">{pending === 'ai' ? 'AI đang tìm giá, điều khoản và dấu hiệu rủi ro trong chat.' : 'Đang tải cam kết từ hồ sơ đã chọn.'}</p>}
       {judge ? (
-        <details className="dm-quick">
-          <summary>Xem các hồ sơ có sẵn</summary>
-          <div><b>Điền chat để mở hồ sơ mẫu</b>
+        <div className="dm-quick" aria-label="Lối tắt cho giám khảo">
+          <div><b>Điền sẵn chat</b>
             {SAMPLES.map(p => (
-              <button key={p.id} type="button" disabled={busy} onClick={() => { fillChat(SAMPLE_CHAT, p.id); chatInput.current?.focus(); }}>{p.label}</button>
+              <button key={p.id} type="button" disabled={busy} onClick={() => { setChat(SAMPLE_CHAT); setSample(p.id); setError(null); }}>{p.label}</button>
             ))}
           </div>
-          <div><b>Mở thẳng hồ sơ</b>
+          <div><b>Hồ sơ có sẵn</b>
             {PRESETS.map(p => (
               <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}>{p.label}</button>
             ))}
           </div>
-        </details>
+        </div>
       ) : null}
-      {error ? <p role="alert" className="dm-form-error">{error}</p> : null}
+      {error ? <p role="alert">{error}</p> : null}
     </form>
   );
 }

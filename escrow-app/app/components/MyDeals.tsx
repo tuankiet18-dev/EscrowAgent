@@ -9,7 +9,7 @@ import { isFinal, money, needsRole, turnLine, walletAmount } from '../../lib/cli
 import { loadPortfolio } from '../../lib/client/portfolio';
 import { useAccount } from '../../lib/client/useAccount';
 import { QuickReceipt } from './quick-receipt';
-import { CountUp, ProductMotion } from './product-motion';
+import { ProductMotion } from './product-motion';
 import { ProductFooter, ProductNav } from './product-nav';
 
 import { stateNames } from '../../lib/client/state-names';
@@ -85,7 +85,7 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
     (opener.current?.isConnected ? opener.current : heading.current)?.focus({preventScroll:true});
   }
   const cover = <section className="dm-cover" data-appear><div className="dm-caption"><Wallet size={20}/>{wallet?'Tổng tiền đang giữ hộ':'Ví giữ hộ'}</div>
-    <strong className="dm-amount">{data ? <CountUp value={data.held} format={money}/> : '—'}</strong>
+    <strong className="dm-amount">{data ? money(data.held) : '—'}</strong>
     <p>{data ? 'Đang giữ hộ cho '+data.deals.filter(v=>v.balances.escrow>0).length+' giao dịch.' : 'Tổng tiền theo sổ giao dịch.'}</p>
     {!wallet && <Link href="/vi" className="dm-button dm-glass">Xem chi tiết ví <ArrowRight/></Link>}</section>;
   return <div className="dm-product"><ProductNav current={wallet?'/vi':'/giao-dich'}/><ProductMotion><main id="product-content" tabIndex={-1} className="dm-wrap dm-interior">
