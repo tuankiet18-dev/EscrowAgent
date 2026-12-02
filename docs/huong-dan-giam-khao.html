@@ -6,83 +6,74 @@
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --ink:#0e1726; --soft:#4a5568; --brand:#2f5bea; --brand-d:#2447c4; --tint:#eef2fe; --line:#d9e0ee; --warn:#fff6e5; --warn-l:#f0c36b; }
+  :root { --ink:#0c2437; --soft:#4c6170; --navy:#0d2942; --teal:#116450; --mint:#abf2d2; --paper:#f7f8f4; --line:#cdd9d3; --warn:#fff6e5; --warn-l:#f0c36b; }
   html, body { width: 210mm; height: 297mm; }
-  body { font-family: "Segoe UI", "Be Vietnam Pro", Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.42; padding: 12mm 13mm 9mm; }
-  h1 { font-size: 21pt; line-height: 1.15; letter-spacing: -0.01em; }
-  .sub { color: var(--soft); margin-top: 1mm; font-size: 9.8pt; }
-  .link { margin-top: 4mm; background: var(--brand); color: #fff; border-radius: 2.2mm; padding: 3.2mm 4.5mm; display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
-  .link small { display: block; font-size: 8.2pt; opacity: .85; margin-bottom: .6mm; }
-  .link a { color: #fff; font-size: 13.5pt; font-weight: 700; text-decoration: none; letter-spacing: -0.005em; word-break: break-all; }
-  .link .note { font-size: 8.4pt; text-align: right; max-width: 52mm; opacity: .92; }
-  h2 { font-size: 12pt; margin: 4.6mm 0 1.8mm; }
-  table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-  th, td { text-align: left; padding: 1.5mm 2.2mm; border-bottom: .3mm solid var(--line); vertical-align: top; }
-  th { background: var(--tint); font-weight: 600; font-size: 8.6pt; color: var(--brand-d); }
-  td.mono { font-family: Consolas, "Courier New", monospace; font-size: 9.8pt; white-space: nowrap; }
-  .tip { margin-top: 1.8mm; font-size: 9.6pt; color: var(--soft); }
+  body { font-family: "Segoe UI", "Be Vietnam Pro", Arial, sans-serif; color: var(--ink); font-size: 11pt; line-height: 1.45; padding: 13mm 15mm 10mm; }
+  h1 { font-size: 22pt; line-height: 1.15; letter-spacing: -0.01em; }
+  .sub { color: var(--soft); margin-top: 1.5mm; }
+  .link { margin-top: 5mm; background: var(--navy); color: #fff; border-radius: 3mm; padding: 4mm 5.5mm; }
+  .link small { display: block; font-size: 9.5pt; color: var(--mint); margin-bottom: 1mm; }
+  .link a { color: #fff; font-size: 17pt; font-weight: 700; text-decoration: none; letter-spacing: -0.005em; }
+  h2 { font-size: 12.5pt; margin: 6mm 0 2mm; color: var(--navy); }
+  .acc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .acc div { border: .3mm solid var(--line); border-radius: 2.5mm; padding: 2.6mm 3.4mm; background: #fff; }
+  .acc b { display: block; font-size: 10.5pt; }
+  .acc span { display: block; font-family: Consolas, "Courier New", monospace; font-size: 9.6pt; margin-top: .6mm; word-break: break-all; }
+  .acc .opt { background: var(--paper); }
+  .acc .opt b { color: var(--soft); font-weight: 600; }
+  .tip { margin-top: 2mm; font-size: 10pt; color: var(--soft); }
   ol.steps { list-style: none; counter-reset: s; }
-  ol.steps li { counter-increment: s; position: relative; padding: 1.7mm 0 1.7mm 9mm; border-bottom: .3mm solid var(--line); }
+  ol.steps li { counter-increment: s; position: relative; padding: 2mm 0 2mm 11mm; border-bottom: .3mm solid var(--line); }
   ol.steps li:last-child { border-bottom: 0; }
-  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 1.8mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 8.8pt; text-align: center; line-height: 6mm; }
-  ol.steps b { font-weight: 600; }
-  .who { display: inline-block; font-size: 7.8pt; font-weight: 700; padding: .2mm 1.6mm; border-radius: 1mm; margin-right: 1mm; vertical-align: 1px; }
-  .w-m { background: #dfe8ff; color: var(--brand-d); }
-  .w-b { background: #e2f4e8; color: #1c6b3b; }
-  .w-s { background: #ece6fa; color: #5a3ea6; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
-  ul.alt { list-style: none; }
-  ul.alt li { padding: 1.3mm 0; border-bottom: .3mm solid var(--line); }
-  ul.alt li:last-child { border-bottom: 0; }
-  .box { background: var(--warn); border: .3mm solid var(--warn-l); border-radius: 2mm; padding: 2.8mm 3.6mm; font-size: 9.6pt; }
-  .box b { font-weight: 600; }
-  .foot { margin-top: 3.4mm; font-size: 8.2pt; color: var(--soft); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 2.2mm; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; text-align: center; line-height: 7.5mm; }
+  .who { display: inline-block; font-size: 8.8pt; font-weight: 700; padding: .3mm 2mm; border-radius: 1.2mm; margin-right: 1.5mm; vertical-align: 1px; }
+  .m { background: #dfe8ff; color: #2447c4; }
+  .b { background: #e2f4e8; color: #1c6b3b; }
+  .s { background: #ece6fa; color: #5a3ea6; }
+  .btn { display: inline-block; background: #e9efe9; border: .3mm solid var(--line); border-radius: 1.5mm; padding: 0 1.8mm; font-weight: 600; font-size: 10.2pt; white-space: nowrap; }
+  .result { margin-top: 2mm; background: #e5f5ec; border-left: 1.3mm solid var(--teal); border-radius: 1.5mm; padding: 2.6mm 4mm; font-weight: 600; }
+  .more { margin-top: 5.5mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .more div { border: .3mm solid var(--line); border-radius: 2.5mm; padding: 3mm 3.6mm; font-size: 10.2pt; }
+  .more b { display: block; margin-bottom: 1mm; color: var(--navy); font-size: 10.8pt; }
+  .box { margin-top: 5mm; background: var(--warn); border: .3mm solid var(--warn-l); border-radius: 2mm; padding: 2.6mm 3.8mm; font-size: 9.8pt; }
+  .foot { margin-top: 3.5mm; font-size: 9pt; color: var(--soft); }
 </style>
 </head>
 <body>
 
-<h1>DealMate: hướng dẫn dùng thử cho Ban giám khảo</h1>
-<p class="sub">Giữ hộ tiền khi mua bán qua chat. AI chỉ đọc chat và ảnh; việc so sánh, chuyển trạng thái và chuyển tiền do code quyết định.</p>
+<h1>DealMate: dùng thử trong 5 phút</h1>
+<p class="sub">Giữ hộ tiền khi mua bán qua chat: tiền chỉ đến tay người bán khi hàng đúng như đã thỏa thuận.</p>
 
 <div class="link">
-  <div><small>Mở bằng trình duyệt, không cần cài đặt, dùng được trên điện thoại</small>
-  <a href="https://dealmate-escrow.vercel.app/?judge=1">dealmate-escrow.vercel.app/?judge=1</a></div>
-  <div class="note">Dùng đúng link này (có <b>?judge=1</b>) để hiện lối tắt giao dịch mẫu cho giám khảo.</div>
+  <small>Mở bằng trình duyệt, không cần cài đặt, dùng được trên điện thoại</small>
+  <a href="https://dealmate-escrow.vercel.app/?judge=1">dealmate-escrow.vercel.app/?judge=1</a>
 </div>
 
 <h2>Tài khoản dùng thử</h2>
-<table>
-  <tr><th style="width:36%">Vai</th><th style="width:36%">Email</th><th>Mật khẩu</th></tr>
-  <tr><td><span class="who w-m">MUA</span>Người mua</td><td class="mono">mua@dealmate.demo</td><td class="mono">dealmate2026</td></tr>
-  <tr><td><span class="who w-b">BÁN</span>Người bán</td><td class="mono">ban@dealmate.demo</td><td class="mono">dealmate2026</td></tr>
-  <tr><td><span class="who w-s">NHÂN VIÊN</span>Chỉ cần khi có khiếu nại</td><td class="mono">nhanvien@dealmate.demo</td><td class="mono">St-SGrKmeoqRRir</td></tr>
-</table>
-<p class="tip">Một giao dịch cần hai bên. Cách dễ nhất: người mua ở cửa sổ thường, người bán ở <b>cửa sổ ẩn danh</b>. Dùng một cửa sổ cũng được: bấm <b>Thoát</b>, đăng nhập tài khoản kia, vào mục <b>Giao dịch</b> để mở lại giao dịch.</p>
+<div class="acc">
+  <div><b><span class="who m">MUA</span>Người mua</b><span>mua@dealmate.demo</span><span>dealmate2026</span></div>
+  <div><b><span class="who b">BÁN</span>Người bán</b><span>ban@dealmate.demo</span><span>dealmate2026</span></div>
+  <div class="opt"><b><span class="who s">NHÂN VIÊN</span>Chỉ khi có khiếu nại</b><span>nhanvien@dealmate.demo</span><span>St-SGrKmeoqRRir</span></div>
+</div>
+<p class="tip">Một giao dịch cần hai người. Mở <b>2 cửa sổ</b>: cửa sổ thường cho người mua, cửa sổ <b>ẩn danh</b> cho người bán.</p>
 
-<h2>Chạy thử trọn vẹn trong khoảng 5 phút (kịch bản "Hàng đúng")</h2>
+<h2>Làm theo 6 bước</h2>
 <ol class="steps">
-  <li><span class="who w-m">MUA</span><b>Tạo giao dịch.</b> Đăng nhập <span class="mono">mua@</span>, ở trang chủ bấm <b>Tạo giao dịch</b>, dưới ô chat bấm <b>"Chat mẫu, ảnh đúng"</b>: ô chat được điền sẵn một đoạn chat Zalo (sửa tùy ý, hoặc xóa và dán chat của bạn), rồi bấm <b>Tạo giao dịch an toàn</b>. AI đọc chat thật và lập bảng cam kết.</li>
-  <li><span class="who w-m">MUA</span><span class="who w-b">BÁN</span><b>Hai bên đồng ý.</b> Người mua bấm <b>Sao chép link</b>, mở trong cửa sổ ẩn danh, đăng nhập <span class="mono">ban@</span>. Mỗi bên bấm <b>Đồng ý</b> với bản thỏa thuận AI vừa viết.</li>
-  <li><span class="who w-m">MUA</span><b>Đặt tiền vào giữ hộ</b> (Ví Demo có sẵn 50.000.000đ). Tiền nằm ở DealMate, người bán chưa nhận.</li>
-  <li><span class="who w-b">BÁN</span><b>Gửi hàng và tạo vận đơn</b> (không chọn ảnh thì dùng ảnh mẫu). Vận chuyển mô phỏng tự chạy, khoảng 12 giây là hàng tới.</li>
-  <li><span class="who w-m">MUA</span><b>Kiểm hàng:</b> bấm <b>Dùng ảnh mẫu</b>. AI đọc ảnh, code đối chiếu từng mục với thỏa thuận (pin, mã máy, dung lượng). Mục ngoại quan AI chưa chắc thì bạn tự chấm <b>Đạt</b>. Mọi mục đạt thì bấm <b>Chấp nhận, chuyển tiền cho người bán</b>.</li>
+  <li><span class="who m">MUA</span>Đăng nhập, bấm <span class="btn">Tạo giao dịch</span>, rồi <span class="btn">Chat mẫu, ảnh đúng</span> và <span class="btn">Tạo giao dịch an toàn</span>. AI đọc đoạn chat và viết ra bản cam kết.</li>
+  <li><span class="who m">MUA</span>Bấm <span class="btn">Mở giao dịch</span>, rồi <span class="btn">Sao chép link</span> để mời người bán.</li>
+  <li><span class="who b">BÁN</span>Ở cửa sổ ẩn danh: dán link, đăng nhập người bán, bấm <span class="btn">Đồng ý</span>. Người mua cũng bấm <span class="btn">Đồng ý</span>.</li>
+  <li><span class="who m">MUA</span>Bấm <span class="btn">Đặt … vào giữ hộ</span>. Tiền nằm ở DealMate, người bán chưa nhận được.</li>
+  <li><span class="who b">BÁN</span>Bấm <span class="btn">Gửi hàng và tạo vận đơn</span>. Chờ khoảng 12 giây, hàng tự giao tới.</li>
+  <li><span class="who m">MUA</span>Bấm <span class="btn">Dùng ảnh mẫu</span>. AI đọc ảnh và so với cam kết. Mục nào ghi “bạn tự xem” (như màu, khung) thì bấm <span class="btn">Đạt</span>, rồi bấm <span class="btn">Chấp nhận, chuyển tiền cho người bán</span>.</li>
 </ol>
+<div class="result">Kết quả: trạng thái "Đã thanh toán", ví người bán nhận 15.000.000đ.</div>
 
-<h2>Thử các nhánh khác</h2>
-<div class="cols">
-  <ul class="alt">
-    <li><b>"Chat mẫu, ảnh sai":</b> làm như trên nhưng ảnh có mã máy 8824 và pin 81% nên các mục bị đánh <b>không đạt</b>. Người mua bấm <b>Báo hàng không đúng</b>; người bán chọn nhận lại hàng và hoàn tiền, đề nghị giảm giá, hoặc <b>nhờ DealMate xem</b>.</li>
-    <li><b>"Người bán không đồng ý"</b> (giao dịch mẫu): người bán từ chối ký quỹ nên giao dịch dừng, không mất tiền.</li>
-  </ul>
-  <ul class="alt">
-    <li><b>Nhân viên xử lý khiếu nại:</b> đăng nhập <span class="mono">nhanvien@</span>, vào <b>/mo-phong</b>. Giao dịch đang chờ hiện ở "Bàn làm việc của nhân viên": <b>Hoàn tiền</b>, <b>Nhả tiền</b> hoặc <b>Chia</b> (bắt buộc ghi lý do).</li>
-    <li><b>Sự cố và thời gian</b> ở <b>/mo-phong</b>: bàn vận chuyển có nút <b>Sự cố</b> (thất lạc, hỏng); nút <b>Tua nhanh +24 giờ</b> để thấy tự động hết hạn.</li>
-  </ul>
+<div class="more">
+  <div><b>Thử khi hàng sai</b>Làm lại từ bước 1 nhưng chọn <span class="btn">Chat mẫu, ảnh sai</span>. Ở bước 6, pin 81% và mã máy sai nên các mục báo không đạt: bấm <span class="btn">Báo hàng không đúng</span>. Tiền vẫn được giữ.</div>
+  <div><b>Nhân viên xử lý khiếu nại</b>Người bán chọn <span class="btn">nhờ DealMate xem</span>. Đăng nhập nhân viên, vào <b style="display:inline;color:inherit">/mo-phong</b> (thêm vào sau link), bấm <span class="btn">Hoàn tiền</span>, <span class="btn">Nhả tiền</span> hoặc <span class="btn">Chia</span>, kèm lý do.</div>
 </div>
 
-<div class="box" style="margin-top:3.6mm">
-  <b>Lưu ý.</b> Ví là <b>Ví Demo, tiền mô phỏng</b>, không phải tiền thật. Đơn vị vận chuyển và nhân viên DealMate là <b>mô phỏng</b> ở trang /mo-phong, vì bản dùng thử không nối được hệ thống thật. Sản phẩm không dùng logo hay tên của MoMo hay đơn vị vận chuyển. Nếu AI báo bận, bấm thử lại sau ít phút hoặc dùng giao dịch mẫu; luồng vẫn chạy đủ.
-</div>
+<div class="box"><b>Lưu ý.</b> Ví là <b>Ví Demo</b>, tiền mô phỏng. Đơn vị vận chuyển và nhân viên DealMate là <b>mô phỏng</b>. Mỗi người chỉ thấy ví của mình. Nếu AI báo bận, thử lại sau ít phút.</div>
 
 <p class="foot">DealMate · sản phẩm dự thi MoMo Tech Contest 2026 · Nhóm BetweenUs</p>
 
