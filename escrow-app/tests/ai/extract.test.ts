@@ -199,3 +199,13 @@ it('asks for a separate model criterion that holds only the device name', async 
   expect(system).toContain('Luôn có tiêu chí "model"');
   expect(system).toContain('"key": "model", "value": "iPhone 14 Pro Max"');
 });
+
+it('tells the model how to read battery, charge cycles and storage in laptop and phone chats', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán macbook air M2 16/512, pin chu kỳ sạc 120, 18tr', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('chu_ky_sac_toi_da');
+  expect(system).toContain('không ghi chu kỳ sạc vào pin_toi_thieu_pct');
+  expect(system).toContain('mức tối thiểu bên mua yêu cầu');
+  expect(system).toContain('16/512');
+});
