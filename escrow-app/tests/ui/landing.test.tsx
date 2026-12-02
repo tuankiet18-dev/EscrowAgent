@@ -53,15 +53,23 @@ describe('trang chủ cho người dùng', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('người dùng thường không thấy giao dịch mẫu; chế độ giám khảo thì có', async () => {
+  it('bản dùng thử bật sẵn lối tắt ở mọi tab (một link duy nhất); ?judge=0 hoặc biến môi trường tắt được', async () => {
+    render(<Landing />, { wrapper: AccountProvider });
+    openComposer();
+    expect((await screen.findAllByRole('button', { name: 'Hàng đúng' })).length).toBeGreaterThan(0);
+    cleanup();
+    window.history.replaceState(null, '', '/?judge=0');
     render(<Landing />, { wrapper: AccountProvider });
     openComposer();
     expect(screen.queryByRole('button', { name: 'Hàng đúng' })).toBeNull();
     cleanup();
-    sessionStorage.setItem('dealmate-judge', '1');
+    sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
+    vi.stubEnv('NEXT_PUBLIC_DEMO_SHORTCUTS', '0');
     render(<Landing />, { wrapper: AccountProvider });
     openComposer();
-    expect((await screen.findAllByRole('button', { name: 'Hàng đúng' })).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Hàng đúng' })).toBeNull();
+    vi.unstubAllEnvs();
   });
 
   it('chọn vai người bán rồi xem thử: tạo giao dịch với đúng vai, lưu mã riêng, vào trang giao dịch', async () => {

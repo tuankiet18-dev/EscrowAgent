@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealMate – mẫu bước 4 và 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --line:#e4e7ec; --line2:#cfd4dc;
+  --ink:#111827; --ink2:#4b5563; --ink3:#8a93a3;
+  --accent:#1d4ed8; --accent-bg:#e8efff; --accent-ink:#1e3a8a;
+  --ok:#15803d; --ok-bg:#e7f6ec; --bad:#b91c1c; --bad-bg:#fdecec;
+  --warn:#92400e; --warn-bg:#fff4d6; --warn-line:#f2c94c;
+  --muted-bg:#f1f3f6; --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1115; --card:#171a21; --line:#262b35; --line2:#343a46;
+    --ink:#eef1f6; --ink2:#b5bdca; --ink3:#7f8899;
+    --accent:#6c96ff; --accent-bg:#1b2747; --accent-ink:#c9d7ff;
+    --ok:#4ade80; --ok-bg:#12291b; --bad:#f87171; --bad-bg:#331617;
+    --warn:#fcd34d; --warn-bg:#2e2510; --warn-line:#6b5413; --muted-bg:#1d2129; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);padding:8px 14px}
+button:hover{border-color:var(--ink3)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+button.primary:hover{filter:brightness(1.08)}
+button.ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.brand span{display:block;font-size:13px;color:var(--ink2)}
+.roles{display:flex;gap:6px;flex-wrap:wrap}
+.role{position:relative;border-radius:999px;padding:6px 14px;font-size:14px}
+.role.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.role .dot{position:absolute;top:2px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.role.sim{border-style:dashed}
+.clock{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.clock b{color:var(--ink);font-weight:500}
+.demo-banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line);border-radius:var(--r);padding:6px 12px;font-size:13px;margin-bottom:12px}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.step{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--muted-bg);color:var(--ink2)}
+.step.done{color:var(--ok)}
+.step.cur{background:var(--accent);color:#fff;font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.card .sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}
+.kv span{color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--muted-bg);border-radius:var(--r);padding:8px 10px}
+.tile small{display:block;font-size:12px;color:var(--ink2)}
+.tile b{font-size:14px;font-weight:600}
+.tile.hold{background:var(--accent-bg)} .tile.hold b{color:var(--accent-ink)}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:500}
+.b-info{background:var(--accent-bg);color:var(--accent-ink)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-mute{background:var(--muted-bg);color:var(--ink2)}
+.sim-tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line);white-space:nowrap}
+.simband{background:var(--warn-bg);border:1px dashed var(--warn-line);color:var(--warn);border-radius:var(--r);padding:10px 12px;font-size:13px;margin-bottom:14px}
+.track{display:flex;align-items:center;margin:10px 0 6px}
+.track .n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3)}
+.track .n.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.track .n.bad{border-color:var(--bad);background:var(--bad);color:#fff}
+.track .bar{flex:1;height:3px;background:var(--line2)}
+.track .bar.on{background:var(--accent)}
+.tlabels{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-bottom:8px}
+.hist{list-style:none;margin:0;padding:0;font-size:13px}
+.hist li{display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist time{color:var(--ink3);white-space:nowrap}
+.hist .bad{color:var(--bad)}
+.timeline{list-style:none;margin:0;padding:0;font-size:13px;max-height:340px;overflow:auto}
+.timeline li{padding:6px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.timeline time{color:var(--ink3);margin-right:6px}
+.who{font-weight:500}
+.notice{border-radius:var(--r);padding:10px 12px;font-size:14px;margin:0 0 14px}
+.n-info{background:var(--accent-bg);color:var(--accent-ink)}
+.n-ok{background:var(--ok-bg);color:var(--ok)}
+.n-warn{background:var(--warn-bg);color:var(--warn)}
+.n-bad{background:var(--bad-bg);color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.count{font-size:28px;font-weight:600;letter-spacing:-.02em}
+table.res{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+table.res th{font-weight:500;color:var(--ink2);text-align:left;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.res td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.gate{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.gate li{padding:3px 0}
+.gate .y{color:var(--ok)} .gate .x{color:var(--bad)}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.up{border:1px dashed var(--line2);border-radius:var(--r);padding:12px;font-size:13px;color:var(--ink2);text-align:center}
+.up.done{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.code{font-size:30px;font-weight:600;letter-spacing:.2em;color:var(--accent)}
+.menu{position:relative;display:inline-block}
+.menu .list{position:absolute;z-index:3;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:4px;min-width:220px}
+.menu .list button{display:block;width:100%;text-align:left;border:0;padding:8px 10px}
+.menu .list button:hover{background:var(--muted-bg)}
+.hint{font-size:13px;color:var(--ink2)}
+.err{color:var(--bad);font-size:13px;margin-top:6px}
+.choice{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.choice label{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+.choice input{width:auto;margin-right:6px}
+footer{font-size:12px;color:var(--ink3);text-align:center;margin:8px 0 24px}
+.big-result{font-size:20px;font-weight:600;margin:4px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>DealMate</b><span>Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.</span></div>
+    <div class="roles" id="roles" role="tablist" aria-label="Đổi vai"></div>
+    <div class="clock">Giờ mô phỏng: <b id="clock"></b>
+      <button id="ff" title="Tua đồng hồ của phiên">Tua nhanh +24 giờ</button>
+      <button class="ghost" id="reset">Đặt lại</button>
+    </div>
+  </header>
+  <div class="demo-banner">VÍ DEMO – tiền mô phỏng, không phải tiền thật. Mẫu giao diện bước 4–5 (spec mục 3, 4.4), dữ liệu kịch bản P1/P2.</div>
+  <nav class="stepper" id="stepper" aria-label="Các bước"></nav>
+  <div class="grid">
+    <main id="main"></main>
+    <aside>
+      <section class="card">
+        <h2>iPhone 15 Pro 256GB</h2>
+        <p class="sub">Giá 15.000.000đ · phí 0đ (bản demo)</p>
+        <div class="tiles" id="tiles"></div>
+      </section>
+      <div id="ships"></div>
+      <section class="card">
+        <h2>Dòng thời gian</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </section>
+    </aside>
+  </div>
+  <footer>Sản phẩm dự thi MoMo Tech Contest 2026. Ví Demo dùng tiền mô phỏng, vận chuyển mô phỏng; không kết nối ví, ngân hàng hay đơn vị vận chuyển thật.</footer>
+</div>
+
+<script>
+const H = 3600e3, D = 24 * H, PRICE = 15000000, START = Date.UTC(2026, 10, 30, 7, 5);
+const ROLE_NAME = { buyer: 'Bên mua', seller: 'Bên bán', carrier: 'Vận chuyển (mô phỏng)', arbiter: 'Người xử lý' };
+const STATUS_TEXT = { created: 'Chờ lấy hàng', picked: 'Đã lấy hàng', delivering: 'Đang giao', delivered: 'Giao thành công', failed: 'Giao không thành công', lost: 'Thất lạc', damaged: 'Hư hỏng', returned_to_sender: 'Hoàn về người gửi' };
+const TERMINAL = ['RELEASED', 'REFUNDED', 'PARTIAL_RELEASE', 'CANCELLED'];
+let S;
+
+function fresh() {
+  S = {
+    now: START, role: 'seller', state: 'LOCKED', goodsWith: 'seller',
+    bal: { buyer: 50000000 - PRICE, escrow: PRICE, seller: 0 },
+    shipDeadline: START + 2 * D, deliveryDeadline: null, inspectionDeadline: null, disputeDeadline: null,
+    offerDeadline: null, offer: 0, returnDeadline: null, returnReceiveDeadline: null,
+    ships: [], log: [], evidence: null, answers: {}, menu: false, idCheck: null, err: '', result: ''
+  };
+  log('system', 'Bên mua đã khóa 15.000.000đ vào ký quỹ');
+}
+const fmt = n => n.toLocaleString('vi-VN') + 'đ';
+const tm = t => { const d = new Date(t + 7 * H); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1); };
+const left = t => { const ms = Math.max(0, t - S.now); const h = Math.floor(ms / H); return h >= 24 ? Math.floor(h / 24) + ' ngày ' + (h % 24) + ' giờ' : h + ' giờ'; };
+function log(who, text, sim) { S.log.unshift({ at: S.now, who, text, sim: !!sim }); }
+function ship(leg) { return S.ships.find(s => s.leg === leg); }
+function money(op, amt) {
+  if (op === 'release') { S.bal.seller += S.bal.escrow; S.bal.escrow = 0; }
+  if (op === 'refund') { S.bal.buyer += S.bal.escrow; S.bal.escrow = 0; }
+  if (op === 'split') { S.bal.buyer += amt; S.bal.seller += S.bal.escrow - amt; S.bal.escrow = 0; }
+}
+function go(state, roleHint) { S.state = state; S.err = ''; S.menu = false; if (roleHint) S.role = roleHint; }
+
+/* ---------- vận chuyển: mọi nút của bảng mô phỏng đi qua đây, như webhook ---------- */
+function carrierEvent(leg, status) {
+  const sp = ship(leg); if (!sp) return;
+  const repeatable = status === 'delivering' || status === 'failed';
+  if (!repeatable && sp.hist.some(h => h.status === status)) return; // webhook gửi trùng: bỏ qua
+  sp.hist.push({ status, at: S.now }); if (!repeatable || status === 'delivering') sp.status = status;
+  log('carrier', STATUS_TEXT[status] + ' · ' + sp.waybill, true);
+  if (leg === 'out') {
+    if (status === 'picked' && S.state === 'SHIPPED') { S.goodsWith = 'carrier'; S.deliveryDeadline = S.now + 3 * D; go('IN_TRANSIT'); }
+    if (status === 'delivered' && S.state === 'IN_TRANSIT') { S.goodsWith = 'buyer'; S.inspectionDeadline = S.now + D; go('INSPECTION'); log('system', 'Bắt đầu 24 giờ kiểm hàng'); }
+    if ((status === 'lost' || status === 'damaged') && ['SHIPPED', 'IN_TRANSIT'].includes(S.state)) { go('ARBITER'); log('system', 'Sự cố vận chuyển. Tiền vẫn được giữ; chuyển người xử lý'); }
+    if (status === 'returned_to_sender' && ['SHIPPED', 'IN_TRANSIT'].includes(S.state)) { S.goodsWith = 'seller'; money('refund'); go('REFUNDED'); S.result = 'Hàng không giao được và đã trả về bên bán. Hệ thống đã hoàn tiền cho bên mua.'; log('system', 'Hoàn ' + fmt(PRICE) + ' cho bên mua'); }
+  } else {
+    if (status === 'picked' && S.state === 'RETURN_SHIPPED') { S.goodsWith = 'carrier'; go('RETURN_IN_TRANSIT'); }
+    if (status === 'delivered' && S.state === 'RETURN_IN_TRANSIT') { S.goodsWith = 'seller'; S.returnReceiveDeadline = S.now + 3 * D; go('RETURN_DELIVERED'); log('system', 'Bên bán có 3 ngày để xác nhận hàng trả'); }
+    if ((status === 'lost' || status === 'damaged') && ['RETURN_SHIPPED', 'RETURN_IN_TRANSIT'].includes(S.state)) { go('ARBITER'); log('system', 'Sự cố vận chuyển chiều trả. Chuyển người xử lý'); }
+  }
+}
+function fastShip(leg) { ['picked', 'delivering', 'delivered'].forEach((st, i) => { S.now += (i ? 6 : 2) * H; carrierEvent(leg, st); }); }
+function nextSteps(sp) { return sp.status === 'created' ? ['picked'] : sp.status === 'picked' ? ['delivering', 'delivered'] : sp.status === 'delivering' ? ['delivered'] : []; }
+function activeShip() { return S.ships.find(s => ['created', 'picked', 'delivering'].includes(s.status) && (s.leg === 'out' ? ['SHIPPED', 'IN_TRANSIT'].includes(S.state) : ['RETURN_SHIPPED', 'RETURN_IN_TRANSIT'].includes(S.state))); }
+
+/* ---------- hết hạn (settleDue) ---------- */
+function settle() {
+  let moved = true;
+  while (moved) {
+    moved = false;
+    if (S.state === 'INSPECTION' && S.now >= S.inspectionDeadline) {
+      const g = gate();
+      if (g.noOpenIssue && g.noIdMismatch) { money('release'); go('RELEASED'); S.result = 'Hết 24 giờ kiểm hàng, không có mục nào chưa đạt hoặc chưa rõ. Hệ thống đã chuyển tiền cho bên bán.'; log('system', 'Qua cổng nhả tiền: chuyển ' + fmt(PRICE) + ' cho bên bán'); }
+      else { go('ARBITER'); log('system', 'Hết 24 giờ kiểm hàng nhưng còn mục chưa đạt hoặc chưa rõ. Chuyển người xử lý'); }
+      moved = true;
+    } else if (S.state === 'DISPUTED' && S.now >= S.disputeDeadline) {
+      S.returnDeadline = S.disputeDeadline + 3 * D; go('RETURNING'); log('system', 'Bên bán không phản hồi trong 24 giờ. Bên mua gửi trả hàng để được hoàn tiền'); moved = true;
+    } else if (S.state === 'DISCOUNT_OFFERED' && S.now >= S.offerDeadline) {
+      money('split', S.offer); go('PARTIAL_RELEASE'); S.result = 'Bên mua không trả lời đề nghị trong 24 giờ. Đề nghị được coi là chấp nhận; hệ thống đã chia tiền.'; log('system', 'Chia tiền: bên mua ' + fmt(S.offer) + ', bên bán ' + fmt(PRICE - S.offer)); moved = true;
+    } else if ((S.state === 'RETURNING' || S.state === 'RETURN_SHIPPED') && S.now >= S.returnDeadline) {
+      money('release'); go('RELEASED'); S.result = 'Hàng trả không được giao cho đơn vị vận chuyển trong 3 ngày. Hệ thống đã chuyển tiền cho bên bán.'; log('system', 'Chuyển ' + fmt(PRICE) + ' cho bên bán'); moved = true;
+    } else if (S.state === 'RETURN_DELIVERED' && S.now >= S.returnReceiveDeadline) {
+      money('refund'); go('REFUNDED'); S.result = 'Hàng trả đã giao cho bên bán 3 ngày mà bên bán chưa xác nhận. Hệ thống đã hoàn tiền cho bên mua.'; log('system', 'Hoàn ' + fmt(PRICE) + ' cho bên mua'); moved = true;
+    }
+  }
+}
+
+/* ---------- kiểm hàng và cổng nhả tiền ---------- */
+const TERMS = [
+  { key: 'pin', label: 'Pin ≥ 90%', tier: 1 },
+  { key: 'imei', label: 'IMEI đuôi 8842', tier: 1 },
+  { key: 'khung', label: 'Khung không trầy', tier: 2 }
+];
+function rows() {
+  if (!S.evidence) return [];
+  const read = S.evidence === 'good' ? { pin: '92%', imei: '8842' } : { pin: '81%', imei: '8824' };
+  return TERMS.map(t => {
+    if (t.tier === 1) { const pass = S.evidence === 'good'; return { ...t, shown: read[t.key], verdict: pass ? 'pass' : 'fail', src: 'code' }; }
+    const a = S.answers[t.key]; return { ...t, shown: 'Bên mua xác nhận', verdict: a ? a.v : 'unknown', src: 'buyer', note: a && a.note };
+  });
+}
+function gate() {
+  const r = rows();
+  return { delivered: true, noDispute: true, noOpenIssue: !r.some(x => x.verdict !== 'pass'), noIdMismatch: S.evidence !== 'bad' };
+}
+
+/* ---------- vẽ ---------- */
+const $ = id => document.getElementById(id);
+function needs() {
+  const s = S.state;
+  if (s === 'LOCKED') return 'seller';
+  if (['SHIPPED', 'IN_TRANSIT', 'RETURN_SHIPPED', 'RETURN_IN_TRANSIT'].includes(s)) return 'carrier';
+  if (['INSPECTION', 'DISCOUNT_OFFERED', 'RETURNING'].includes(s)) return 'buyer';
+  if (['DISPUTED', 'RETURN_DELIVERED'].includes(s)) return 'seller';
+  if (s === 'ARBITER') return 'arbiter';
+  return null;
+}
+function renderRoles() {
+  const list = ['buyer', 'seller'];
+  if (activeShip()) list.push('carrier');
+  if (S.state === 'ARBITER') list.push('arbiter');
+  if (!list.includes(S.role)) S.role = list.includes(needs()) ? needs() : 'buyer';
+  $('roles').innerHTML = list.map(r => `<button role="tab" aria-selected="${S.role === r}" class="role ${S.role === r ? 'on' : ''} ${r === 'carrier' ? 'sim' : ''}" data-role="${r}">${ROLE_NAME[r]}${needs() === r && S.role !== r ? '<span class="dot" aria-label="cần hành động"></span>' : ''}</button>`).join('');
+}
+function renderStepper() {
+  const cur = TERMINAL.includes(S.state) || ['DISPUTED', 'DISCOUNT_OFFERED', 'ARBITER', 'RETURNING', 'RETURN_SHIPPED', 'RETURN_IN_TRANSIT', 'RETURN_DELIVERED'].includes(S.state) ? 5 : 4;
+  const names = ['Dán chat', 'Hai bên xác nhận', 'Khóa tiền', 'Giao và kiểm hàng', 'Kết quả'];
+  $('stepper').innerHTML = names.map((n, i) => { const k = i + 1; return `<span class="step ${k < cur ? 'done' : ''} ${k === cur ? 'cur' : ''}">${k < cur ? '✓ ' : k + ' '}${n}</span>`; }).join('');
+}
+function renderAside() {
+  $('tiles').innerHTML = `<div class="tile"><small>Bên mua</small><b>${fmt(S.bal.buyer)}</b></div><div class="tile hold"><small>Đang giữ hộ</small><b>${fmt(S.bal.escrow)}</b></div><div class="tile"><small>Bên bán</small><b>${fmt(S.bal.seller)}</b></div>`;
+  $('ships').innerHTML = S.ships.slice().reverse().map(sp => {
+    const steps = ['created', 'picked', 'delivering', 'delivered'];
+    const reached = steps.map(st => sp.hist.some(h => h.status === st));
+    const bad = sp.hist.find(h => ['lost', 'damaged', 'returned_to_sender'].includes(h.status));
+    const dots = steps.map((st, i) => `${i ? `<div class="bar ${reached[i] ? 'on' : ''}"></div>` : ''}<div class="n ${reached[i] ? 'on' : ''} ${bad && i === steps.length - 1 && !reached[i] ? 'bad' : ''}">${reached[i] ? '✓' : i + 1}</div>`).join('');
+    return `<section class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Theo dõi vận đơn</h2><span class="badge ${sp.leg === 'out' ? 'b-info' : 'b-warn'}">${sp.leg === 'out' ? 'Giao đi' : 'Trả về'}</span></div>
+      <div class="kv"><span>Mã vận đơn</span><b>${sp.waybill}</b></div>
+      <div class="track">${dots}</div>
+      <div class="tlabels"><span>Chờ lấy</span><span>Đã lấy</span><span>Đang giao</span><span>Đã giao</span></div>
+      <ul class="hist">${sp.hist.slice().reverse().map(h => `<li><span class="${['lost', 'damaged', 'failed', 'returned_to_sender'].includes(h.status) ? 'bad' : ''}">${STATUS_TEXT[h.status]}</span><span class="row" style="gap:6px"><time>${tm(h.at)}</time>${h.status === 'created' ? '' : '<span class="sim-tag">mô phỏng</span>'}</span></li>`).join('')}</ul></section>`;
+  }).join('');
+  $('timeline').innerHTML = S.log.map(e => `<li><time>${tm(e.at)}</time><span class="who">${e.who === 'system' ? 'Hệ thống' : ROLE_NAME[e.who]}</span>: ${e.text} ${e.sim ? '<span class="sim-tag">nguồn: mô phỏng</span>' : ''}</li>`).join('');
+}
+function card(title, sub, body) { return `<section class="card"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`; }
+function waitFor(role, text) { return card('Đang chờ ' + ROLE_NAME[role].toLowerCase(), '', `<p class="notice n-info">${text}</p><button data-act="role:${role}">${role === 'carrier' ? 'Mở bảng vận chuyển mô phỏng' : 'Chuyển sang ' + ROLE_NAME[role].toLowerCase()}</button>`); }
+
+function viewCarrier() {
+  const sp = activeShip(); if (!sp) return card('Không có vận đơn đang chạy', '', '');
+  const nx = nextSteps(sp);
+  const label = { picked: sp.leg === 'out' ? 'Đã lấy hàng' : 'Đã lấy hàng trả', delivering: 'Đang giao', delivered: sp.leg === 'out' ? 'Giao thành công' : 'Giao trả thành công' };
+  const incidents = ['failed', 'lost', 'damaged'].concat(sp.leg === 'out' ? ['returned_to_sender'] : []);
+  return `<section class="card"><div class="simband"><b>MÔ PHỎNG</b> · Bảng này thay cho tín hiệu của đơn vị vận chuyển (như GHN, GHTK). Bản thật nhận tự động qua webhook.</div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Vận đơn ${sp.waybill}</h2><span class="badge ${sp.leg === 'out' ? 'b-info' : 'b-warn'}">${sp.leg === 'out' ? 'Giao đi' : 'Trả về'}</span></div>
+    <div class="kv"><span>Người gửi</span><b>${sp.leg === 'out' ? 'Bên bán' : 'Bên mua'}</b></div>
+    <div class="kv"><span>Người nhận</span><b>${sp.leg === 'out' ? 'Bên mua' : 'Bên bán'}</b></div>
+    <div class="kv" style="margin-bottom:14px"><span>Trạng thái hiện tại</span><b>${STATUS_TEXT[sp.status]}</b></div>
+    <div class="row">
+      <button class="primary" data-act="carrier:${sp.leg}:${nx[0]}">${label[nx[0]]}</button>
+      ${nx[1] ? `<button data-act="carrier:${sp.leg}:${nx[1]}">${label[nx[1]]}</button>` : ''}
+      <button data-act="fast:${sp.leg}">Giao nhanh</button>
+      <span class="menu"><button data-act="menu">Sự cố ▾</button>${S.menu ? `<span class="list">${incidents.map(st => `<button data-act="carrier:${sp.leg}:${st}">${STATUS_TEXT[st]}</button>`).join('')}</span>` : ''}</span>
+    </div>
+    <p class="hint" style="margin:14px 0 0">Mỗi nút gửi một sự kiện tới <code>/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.</p></section>`;
+}
+
+function viewMain() {
+  const s = S.state, r = S.role;
+  if (r === 'carrier') return viewCarrier();
+  if (TERMINAL.includes(s)) {
+    const t = { RELEASED: ['Đã chuyển tiền cho bên bán', 'n-ok'], REFUNDED: ['Đã hoàn tiền cho bên mua', 'n-ok'], PARTIAL_RELEASE: ['Đã chia tiền theo thỏa thuận', 'n-ok'], CANCELLED: ['Giao dịch đã hủy', 'n-info'] }[s];
+    return card('Kết quả', '', `<div class="big-result">${t[0]}</div>${S.result ? `<p class="notice ${t[1]}">${S.result}</p>` : ''}<div class="tiles"><div class="tile"><small>Bên mua</small><b>${fmt(S.bal.buyer)}</b></div><div class="tile hold"><small>Đang giữ hộ</small><b>${fmt(S.bal.escrow)}</b></div><div class="tile"><small>Bên bán</small><b>${fmt(S.bal.seller)}</b></div></div><div class="row" style="margin-top:14px"><button class="primary" data-act="reset">Giao dịch mới</button></div>`);
+  }
+  if (s === 'LOCKED') {
+    if (r !== 'seller') return waitFor('seller', 'Tiền đã được khóa. Đang chờ bên bán gửi hàng (hạn lấy hàng ' + tm(S.shipDeadline) + ').');
+    return card('Gửi hàng', 'Viết mã lên giấy, đặt cạnh gói hàng rồi chụp. Chụp thêm màn hình Cài đặt → Giới thiệu để ghi mã định danh.',
+      `<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><div class="hint">Mã xác thực của giao dịch</div><div class="code">4821</div></div></div>
+       <div class="tiles2"><div class="up done">Ảnh gói hàng · đã thấy mã 4821</div><div class="up done">Ảnh mã định danh · IMEI đuôi ${S.p2 ? '8824' : '8842'}</div></div>
+       <div class="choice"><label><input type="radio" name="p" data-act="p:1" ${!S.p2 ? 'checked' : ''}>Ảnh mẫu P1 (đúng máy)</label><label><input type="radio" name="p" data-act="p:2" ${S.p2 ? 'checked' : ''}>Ảnh mẫu P2 (gửi nhầm máy)</label></div>
+       <button class="primary" data-act="ship">Gửi hàng và tạo vận đơn</button>`);
+  }
+  if (s === 'SHIPPED') {
+    if (r === 'buyer') return card('Chờ lấy hàng', '', `<p class="notice n-info">Bên bán đã tạo vận đơn ${ship('out').waybill}. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ.</p>${S.now > S.shipDeadline ? `<button class="danger" data-act="cancelLate">Hủy và hoàn tiền</button>` : `<p class="hint">Nếu đến ${tm(S.shipDeadline)} hàng vẫn chưa được lấy, bạn được hủy và hoàn tiền.</p>`}`);
+    return waitFor('carrier', 'Vận đơn ' + ship('out').waybill + ' đang chờ đơn vị vận chuyển lấy hàng.');
+  }
+  if (s === 'IN_TRANSIT') {
+    if (r === 'buyer') {
+      const canNR = S.now >= S.deliveryDeadline;
+      return card('Hàng đang trên đường', '', `<p class="notice n-info">Hàng đang trên đường giao. Thời gian kiểm hàng 24 giờ chỉ bắt đầu khi hàng được giao thành công.</p>
+        <div class="row"><button class="primary" data-act="receive">Tôi đã nhận hàng</button>
+        <button data-act="notReceived">Chưa nhận được hàng</button></div>
+        <p class="hint" style="margin-top:8px">${canNR ? 'Đã quá 3 ngày kể từ lúc lấy hàng. Nếu chưa nhận được, bấm "Chưa nhận được hàng": tiền vẫn được giữ và người xử lý sẽ xem.' : 'Nút "Chưa nhận được hàng" dùng được sau ' + tm(S.deliveryDeadline) + ' (còn ' + left(S.deliveryDeadline) + '). Tua đồng hồ bao lâu, tiền cũng không tự chuyển khi hàng đang đi.'}</p>${S.err ? `<p class="err">${S.err}</p>` : ''}`);
+    }
+    return waitFor('carrier', 'Hàng đang trên đường giao.');
+  }
+  if (s === 'INSPECTION') {
+    if (r !== 'buyer') return waitFor('buyer', 'Hàng đã giao. Bên mua đang kiểm, còn ' + left(S.inspectionDeadline) + '.');
+    const rr = rows(), g = gate();
+    const tbl = rr.length ? `<table class="res"><thead><tr><th>Cam kết</th><th>Đọc được</th><th>Kết quả</th></tr></thead><tbody>${rr.map(x => `<tr><td>${x.label}</td><td>${x.shown}</td><td>${x.verdict === 'pass' ? '<span class="badge b-ok">Đạt</span>' : x.verdict === 'fail' ? '<span class="badge b-bad">Không đạt</span>' : `<div class="row"><button data-act="ans:${x.key}:pass">Đạt</button><button data-act="ans:${x.key}:fail">Không đạt</button></div>`}${x.note ? `<div class="hint">Ghi chú: ${x.note}</div>` : ''}</td></tr>`).join('')}</tbody></table>
+      ${S.answering ? `<div style="margin-bottom:12px"><label class="hint">Lý do "Không đạt" (bắt buộc)</label><textarea id="note"></textarea>${S.err ? `<p class="err">${S.err}</p>` : ''}<div class="row" style="margin-top:6px"><button class="primary" data-act="ansSave">Lưu</button><button class="ghost" data-act="ansCancel">Hủy</button></div></div>` : ''}
+      ${S.evidence === 'bad' ? '<p class="notice n-warn">Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.</p>' : ''}` : '';
+    const allDone = rr.length && rr.every(x => x.verdict !== 'unknown'), anyFail = rr.some(x => x.verdict === 'fail');
+    return card('Kiểm hàng', 'AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả.',
+      `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><div class="hint">Còn lại để kiểm</div><div class="count">${left(S.inspectionDeadline)}</div></div><span class="hint">Giao thành công lúc ${tm(S.inspectionDeadline - D)} <span class="sim-tag">mô phỏng</span></span></div>
+       ${!S.evidence ? `<div class="tiles2"><div class="up">Ảnh Cài đặt → Pin, Giới thiệu</div><div class="up">Ảnh mở hộp có mã 4821</div></div><div class="row"><button class="primary" data-act="ev:${S.p2 ? 'bad' : 'good'}">Dùng ảnh mẫu</button></div>` : tbl}
+       <div class="card" style="background:var(--muted-bg);border:0;margin:14px 0 12px;padding:12px 14px"><b style="font-size:14px">Cổng nhả tiền khi hết 24 giờ</b>
+       <ul class="gate"><li class="y">✓ Hàng đã được xác nhận giao</li><li class="y">✓ Không có tranh chấp đang mở</li><li class="${g.noOpenIssue || !S.evidence ? 'y' : 'x'}">${g.noOpenIssue || !S.evidence ? '✓' : '✗'} Không còn mục chưa đạt hoặc chưa rõ</li><li class="${g.noIdMismatch ? 'y' : 'x'}">${g.noIdMismatch ? '✓' : '✗'} Mã định danh khớp lúc gửi</li></ul>
+       <p class="hint" style="margin:6px 0 0">${(!S.evidence || (g.noOpenIssue && g.noIdMismatch)) ? 'Hết giờ mà đủ 4 điều kiện: tiền chuyển cho bên bán.' : 'Hết giờ mà còn điều kiện ✗: tiền vẫn giữ, chuyển người xử lý.'}</p></div>
+       ${allDone ? (anyFail ? `<div class="row"><button class="primary" data-act="dispute">Mở tranh chấp</button><button data-act="accept">Vẫn nhận hàng, nhả tiền</button></div>` : `<button class="primary" data-act="accept">Xác nhận kết quả, nhả tiền</button>`) : ''}`);
+  }
+  if (s === 'DISPUTED') {
+    if (r !== 'seller') return waitFor('seller', 'Bạn đã mở tranh chấp. Bên bán có 24 giờ để phản hồi (còn ' + left(S.disputeDeadline) + '). Tiền vẫn được giữ.');
+    return card('Bên mua mở tranh chấp', 'Còn ' + left(S.disputeDeadline) + ' để phản hồi. Không phản hồi: coi như đồng ý nhận lại hàng và hoàn tiền.',
+      `<p class="notice n-bad">Không đạt: Pin ≥ 90% (đọc được 81%), IMEI đuôi 8842 (đọc được 8824).</p>
+       <div class="row" style="margin-bottom:12px"><button class="primary" data-act="sRefund">Nhận lại hàng và hoàn tiền</button><button data-act="sContest">Không đồng ý, nhờ người xử lý</button></div>
+       <label class="hint">Hoặc đề nghị giảm giá (bên mua giữ hàng, cần bên mua đồng ý)</label>
+       <div class="row" style="margin-top:6px"><input id="disc" inputmode="numeric" placeholder="2.000.000" style="max-width:180px"><button data-act="sDiscount">Gửi đề nghị</button></div>${S.err ? `<p class="err">${S.err}</p>` : ''}`);
+  }
+  if (s === 'DISCOUNT_OFFERED') {
+    if (r !== 'buyer') return waitFor('buyer', 'Đã gửi đề nghị trả lại ' + fmt(S.offer) + '. Chờ bên mua trả lời (còn ' + left(S.offerDeadline) + ').');
+    return card('Đề nghị giảm giá', '', `<p class="notice n-info">Bên bán đề nghị trả lại <b>${fmt(S.offer)}</b> và bạn giữ hàng. Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận.</p>
+      <div class="kv"><span>Bạn nhận lại</span><b>${fmt(S.offer)}</b></div><div class="kv" style="margin-bottom:12px"><span>Bên bán nhận</span><b>${fmt(PRICE - S.offer)}</b></div>
+      <div class="row"><button class="primary" data-act="bAccept">Đồng ý, giữ hàng</button><button data-act="bReject">Từ chối</button></div><p class="hint" style="margin-top:8px">Còn ${left(S.offerDeadline)}.</p>`);
+  }
+  if (s === 'RETURNING') {
+    if (r !== 'buyer') return waitFor('buyer', 'Đang chờ bên mua gửi trả hàng (còn ' + left(S.returnDeadline) + '). Tiền vẫn được giữ.');
+    return card('Trả hàng để được hoàn tiền', '', `<p class="notice n-info">Hãy tạo vận đơn trả và giao hàng cho đơn vị vận chuyển trong 3 ngày. Tiền vẫn được giữ cho đến khi bên bán nhận lại đúng hàng.</p><div class="row"><button class="primary" data-act="returnShip">Tạo vận đơn trả</button><span class="hint">Còn ${left(S.returnDeadline)}</span></div>`);
+  }
+  if (s === 'RETURN_SHIPPED' || s === 'RETURN_IN_TRANSIT') {
+    if (r === 'buyer') return card(s === 'RETURN_SHIPPED' ? 'Chờ lấy hàng trả' : 'Hàng trả đang trên đường', '', `<p class="notice n-info">${s === 'RETURN_SHIPPED' ? 'Đã tạo vận đơn trả ' + ship('return').waybill + '. Hãy giao hàng cho đơn vị vận chuyển trước ' + tm(S.returnDeadline) + '.' : 'Hàng trả đang trên đường về bên bán. Không có hẹn giờ nào chạy khi hàng đang đi.'}</p>`);
+    return waitFor('carrier', 'Vận đơn trả ' + ship('return').waybill + (s === 'RETURN_SHIPPED' ? ' đang chờ lấy hàng.' : ' đang trên đường.'));
+  }
+  if (s === 'RETURN_DELIVERED') {
+    if (r !== 'seller') return waitFor('seller', 'Hàng trả đã tới bên bán. Bên bán có ' + left(S.returnReceiveDeadline) + ' để xác nhận; quá hạn thì hoàn tiền cho bên mua.');
+    const idTxt = S.idCheck === 'match' ? '<span class="badge b-ok">Đúng mã định danh · IMEI đuôi 8824</span>' : S.idCheck === 'mismatch' ? '<span class="badge b-bad">Mã nhận diện không khớp</span>' : '';
+    return card('Nhận lại hàng trả', 'Còn ' + left(S.returnReceiveDeadline) + '. Không xác nhận: hệ thống hoàn tiền cho bên mua.',
+      `<b style="font-size:14px">1. Mã định danh</b><div style="margin:6px 0 12px">${S.idCheck ? idTxt : `<div class="row"><button data-act="retId:match">Dùng ảnh mẫu (đúng máy)</button><button data-act="retId:mismatch">Ảnh máy khác</button></div>`}</div>
+       <b style="font-size:14px">2. Tình trạng hàng</b><div class="choice"><label><input type="radio" name="dmg" value="0" ${S.dmg === false ? 'checked' : ''} data-act="dmg:0">Đúng như lúc gửi</label><label><input type="radio" name="dmg" value="1" ${S.dmg === true ? 'checked' : ''} data-act="dmg:1">Có hư hỏng thêm</label></div>
+       ${(S.idCheck === 'mismatch' || S.dmg) ? `<label class="hint">Ghi chú (bắt buộc)</label><textarea id="rnote"></textarea>` : ''}
+       ${S.err ? `<p class="err">${S.err}</p>` : ''}<div class="row" style="margin-top:10px"><button class="primary" data-act="retConfirm">Xác nhận</button></div>`);
+  }
+  if (s === 'ARBITER') {
+    if (r !== 'arbiter') return waitFor('arbiter', 'Giao dịch đang chờ người xử lý. Tiền vẫn được giữ.');
+    return card('Hồ sơ cho người xử lý', 'AI tóm tắt trung lập, không đề xuất ai thắng. Dòng thời gian và vận đơn ở cột phải.',
+      `<p class="notice n-info">${S.goodsWith === 'buyer' ? 'Hàng đang ở bên mua. Chọn hoàn tiền thì bên mua phải trả hàng trước.' : S.goodsWith === 'seller' ? 'Hàng đang ở bên bán. Chọn hoàn tiền thì hoàn ngay.' : 'Hàng đang ở đơn vị vận chuyển (sự cố hoặc chưa giao). Chọn hoàn tiền thì hoàn ngay.'}</p>
+       <label class="hint">Lý do quyết định (bắt buộc, hiện cho cả hai bên)</label><textarea id="reason"></textarea>
+       <div class="row" style="margin-top:8px"><input id="split" inputmode="numeric" placeholder="Số tiền trả lại bên mua khi chia" style="max-width:260px"></div>
+       ${S.err ? `<p class="err">${S.err}</p>` : ''}
+       <div class="row" style="margin-top:10px"><button class="primary" data-act="arb:refund">Hoàn tiền</button><button data-act="arb:release">Nhả tiền</button><button data-act="arb:split">Chia</button></div>`);
+  }
+  return '';
+}
+function render() { settle(); renderRoles(); renderStepper(); renderAside(); $('main').innerHTML = viewMain(); $('clock').textContent = tm(S.now); }
+
+/* ---------- hành động ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act],[data-role]'); if (!b) return;
+  if (b.dataset.role) { S.role = b.dataset.role; S.err = ''; S.menu = false; return render(); }
+  const [a, x, y] = b.dataset.act.split(':'); const num = id => parseInt(($(id) && $(id).value || '').replace(/\D/g, ''), 10);
+  const val = id => ($(id) && $(id).value || '').trim();
+  switch (a) {
+    case 'role': S.role = x; break;
+    case 'reset': fresh(); break;
+    case 'p': S.p2 = x === '2'; break;
+    case 'ship': S.ships.push({ leg: 'out', waybill: 'VD-48213', status: 'created', hist: [{ status: 'created', at: S.now }] }); log('seller', 'Gửi hàng, đã ghi mã định danh IMEI đuôi ' + (S.p2 ? '8824' : '8842') + ', tạo vận đơn VD-48213'); go('SHIPPED'); break;
+    case 'menu': S.menu = !S.menu; return render();
+    case 'carrier': carrierEvent(x, y); S.menu = false; break;
+    case 'fast': fastShip(x); break;
+    case 'cancelLate': money('refund'); go('REFUNDED'); S.result = 'Quá hạn mà hàng chưa được lấy. Giao dịch đã hủy và hoàn tiền.'; log('buyer', 'Hủy vì quá hạn giao, hoàn ' + fmt(PRICE)); break;
+    case 'receive': S.goodsWith = 'buyer'; S.inspectionDeadline = S.now + D; log('buyer', 'Tôi đã nhận hàng. Bắt đầu 24 giờ kiểm hàng'); go('INSPECTION'); break;
+    case 'notReceived': if (S.now < S.deliveryDeadline) { S.err = 'Chưa đủ 3 ngày kể từ lúc lấy hàng. Hãy tua đồng hồ để thử.'; break; } log('buyer', 'Báo chưa nhận được hàng. Tiền vẫn được giữ'); go('ARBITER'); break;
+    case 'ev': S.evidence = x; log('buyer', 'Tải ảnh kiểm hàng và ảnh mở hộp'); break;
+    case 'ans': if (y === 'pass') { S.answers[x] = { v: 'pass' }; } else { S.answering = x; S.err = ''; } break;
+    case 'ansSave': { const n = val('note'); if (!n) { S.err = 'Hãy ghi lý do trước khi lưu.'; break; } S.answers[S.answering] = { v: 'fail', note: n }; S.answering = null; break; }
+    case 'ansCancel': S.answering = null; S.err = ''; break;
+    case 'accept': money('release'); go('RELEASED'); S.result = 'Bên mua xác nhận nhận hàng. Đã chuyển ' + fmt(PRICE) + ' cho bên bán (mô phỏng).'; log('buyer', 'Xác nhận kết quả, nhả tiền'); break;
+    case 'dispute': S.disputeDeadline = S.now + D; log('buyer', 'Mở tranh chấp'); go('DISPUTED'); break;
+    case 'sRefund': S.returnDeadline = S.now + 3 * D; log('seller', 'Đồng ý nhận lại hàng và hoàn tiền'); go('RETURNING'); break;
+    case 'sContest': log('seller', 'Không đồng ý, nhờ người xử lý'); go('ARBITER'); break;
+    case 'sDiscount': { const v = num('disc'); if (!v || v <= 0 || v >= PRICE) { S.err = 'Nhập số tiền lớn hơn 0 và nhỏ hơn giá.'; break; } S.offer = v; S.offerDeadline = S.now + D; log('seller', 'Đề nghị trả lại ' + fmt(v) + ', bên mua giữ hàng'); go('DISCOUNT_OFFERED'); break; }
+    case 'bAccept': money('split', S.offer); go('PARTIAL_RELEASE'); S.result = 'Bên mua đồng ý. Bên mua nhận ' + fmt(S.offer) + ', bên bán nhận ' + fmt(PRICE - S.offer) + '.'; log('buyer', 'Đồng ý giảm giá, giữ hàng'); break;
+    case 'bReject': log('buyer', 'Từ chối đề nghị giảm giá. Chuyển người xử lý'); go('ARBITER'); break;
+    case 'returnShip': S.ships.push({ leg: 'return', waybill: 'VD-50927', status: 'created', hist: [{ status: 'created', at: S.now }] }); log('buyer', 'Tạo vận đơn trả VD-50927'); go('RETURN_SHIPPED'); break;
+    case 'retId': S.idCheck = x; break;
+    case 'dmg': S.dmg = x === '1'; break;
+    case 'retConfirm': {
+      if (!S.idCheck) { S.err = 'Hãy tải ảnh mã định danh của hàng nhận lại.'; break; }
+      if (S.dmg === undefined) { S.err = 'Hãy chọn tình trạng hàng.'; break; }
+      const bad = S.idCheck === 'mismatch' || S.dmg; const n = val('rnote');
+      if (bad && !n) { S.err = 'Hãy ghi chú điều chưa khớp.'; break; }
+      if (bad) { log('seller', 'Hàng trả chưa khớp: ' + n); go('ARBITER'); log('system', 'Thông tin hoặc tình trạng hàng trả chưa khớp. Chuyển người xử lý'); }
+      else { money('refund'); go('REFUNDED'); S.result = 'Bên bán xác nhận đúng mã và đúng tình trạng. Đã hoàn ' + fmt(PRICE) + ' cho bên mua.'; log('seller', 'Xác nhận nhận lại đúng hàng'); }
+      break;
+    }
+    case 'arb': {
+      const rs = val('reason'); if (!rs) { S.err = 'Hãy ghi lý do quyết định.'; break; }
+      if (x === 'release') { money('release'); go('RELEASED'); S.result = 'Người xử lý: ' + rs; }
+      if (x === 'refund') { if (S.goodsWith === 'buyer') { S.returnDeadline = S.now + 3 * D; go('RETURNING'); } else { money('refund'); go('REFUNDED'); S.result = 'Người xử lý: ' + rs; } }
+      if (x === 'split') { const v = num('split'); if (!v || v <= 0 || v >= PRICE) { S.err = 'Nhập số tiền trả lại lớn hơn 0 và nhỏ hơn giá.'; break; } money('split', v); go('PARTIAL_RELEASE'); S.result = 'Người xử lý: ' + rs; }
+      log('arbiter', 'Quyết định ' + ({ release: 'nhả tiền', refund: 'hoàn tiền', split: 'chia tiền' })[x] + '. Lý do: ' + rs); break;
+    }
+  }
+  render();
+});
+$('ff').onclick = () => { S.now += D; log('system', 'Tua nhanh +24 giờ'); render(); };
+$('reset').onclick = () => { fresh(); render(); };
+fresh(); render();
+</script>
+</body>
+</html>

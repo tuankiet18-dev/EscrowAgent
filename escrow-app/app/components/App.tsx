@@ -7,7 +7,7 @@ import { Aside, StepperBar } from './Chrome';
 import { StartCard } from './Steps123';
 import { Screen } from './Screen';
 import { Button, Notice, cx } from './ui';
-import { DemoStrip, Mark } from './landing/Sections';
+import { Mark } from './landing/Sections';
 import { useJudge } from '../../lib/client/judge';
 import { availableRoles, useDeal, type Ctx } from './useDeal';
 
@@ -24,7 +24,6 @@ export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
   return (
     <div className="min-h-screen">
       {d.busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
-      <DemoStrip />
       <header className="border-b border-cream-100 bg-cream-50 text-ink-900">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
           <Link href="/" aria-label="Về trang chủ" className="flex items-center gap-3">

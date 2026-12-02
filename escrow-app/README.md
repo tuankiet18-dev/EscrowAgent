@@ -6,7 +6,7 @@ Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một
 
 ## Dùng thử
 
-- **Link:** https://escrowagent-escrow-app.vercel.app/
+- **Link:** https://dealmate-escrow.vercel.app/
 - **Hướng dẫn một trang cho giám khảo:** [docs/huong-dan-giam-khao.md](../docs/huong-dan-giam-khao.md) (có đoạn chat mẫu, ảnh mẫu, tài khoản dùng thử).
 - **Kịch bản demo chi tiết, ai làm gì ở hệ thống nào:** [docs/kich-ban-demo.md](../docs/kich-ban-demo.md).
 - **Không cần tài khoản** để mua bán: người mua tạo giao dịch rồi gửi link mời cho người bán. Có tài khoản (đăng ký hoặc dùng tài khoản dùng thử) thì mở lại giao dịch được ở thiết bị khác.

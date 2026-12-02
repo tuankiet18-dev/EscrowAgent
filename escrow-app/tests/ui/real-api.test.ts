@@ -112,6 +112,15 @@ describe('giao diện nói chuyện với máy chủ thật theo hợp đồng l
     expect(JSON.parse(String(calls[2].init.body))).not.toHaveProperty('role');
   });
 
+  it('tua giờ nhắm đúng phiên của giao dịch đang xem, không phải giao dịch đọc gần nhất', async () => {
+    stub(c => c.url.includes('/d1?role=arbiter') ? json(view({ sessionId: 'sess-1' }))
+      : c.url.includes('?role=arbiter') ? json(view({ dealId: 'd2', sessionId: 'sess-2' })) : json(view()));
+    const api = createRealApi();
+    await asSimulator(async () => { await api.getDeal('d1'); await api.getDeal('d2'); await api.advance(24, ['sess-1']); }, undefined, true);
+    expect(JSON.parse(String(calls[2].init.body))).toEqual({ sessionId: 'sess-1', hours: 24 });
+    expect(calls).toHaveLength(3);
+  });
+
   it('tài khoản: xem mình là ai, đăng nhập, đăng xuất, danh sách giao dịch của tôi và hàng đợi vận hành', async () => {
     const account = { id: 'a1', email: 'mua@dealmate.demo', name: 'Người mua mẫu', role: 'user' };
     stub(c => c.url === '/api/auth/me' ? json({ account }) : c.url === '/api/my/deals' ? json({ deals: [{ dealId: 'd1', role: 'buyer', state: 'DRAFT', product: 'x', price: 1 }] })
