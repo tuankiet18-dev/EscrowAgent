@@ -12,13 +12,7 @@ import { QuickReceipt } from './quick-receipt';
 import { ProductMotion } from './product-motion';
 import { ProductFooter, ProductNav } from './product-nav';
 
-const stateNames: Record<DealStateName,string> = {
-  DRAFT:'Chờ xác nhận', AWAITING_FUNDS:'Chờ ký quỹ', LOCKED:'Đã giữ hộ', SHIPPED:'Chờ lấy hàng',
-  IN_TRANSIT:'Đang giao hàng', INSPECTION:'Đang kiểm hàng', DISPUTED:'Tranh chấp', DISCOUNT_OFFERED:'Đề nghị giảm giá',
-  RETURNING:'Chờ trả hàng', RETURN_SHIPPED:'Chờ lấy hàng trả', RETURN_IN_TRANSIT:'Đang giao trả',
-  RETURN_DELIVERED:'Chờ kiểm hàng trả', ARBITER:'Đang xem xét', RELEASED:'Đã thanh toán',
-  REFUNDED:'Đã hoàn tiền', PARTIAL_RELEASE:'Đã chia tiền', CANCELLED:'Đã hủy',
-};
+import { stateNames } from '../../lib/client/state-names';
 type Portfolio = Awaited<ReturnType<typeof loadPortfolio>>;
 type Load = {owner:string; data?: Portfolio; error?: 'login'|'retry'};
 const filters = ['Tất cả','Cần chú ý','Đã kết thúc'] as const;

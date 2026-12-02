@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Notifications } from './notifications';
 import { LogIn, LogOut } from 'lucide-react';
 import { useAccount } from '../../lib/client/useAccount';
 
@@ -32,6 +33,7 @@ export function AccountMenu({ className = '' }: { className?: string }) {
       <span className="max-w-[10rem] truncate font-medium text-ink-900" title={account.email}>
         {account.name}{ROLE_LABEL[account.role] && !account.name.includes(ROLE_LABEL[account.role]) ? <span className="ml-1 font-normal text-ink-900/55">· {ROLE_LABEL[account.role]}</span> : null}
       </span>
+      <Notifications key={account.id}/>
       <button type="button" onClick={out} title={account.name + ' · Thoát'} className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-ink-900/70 hover:bg-cream-50 hover:text-ink-900">
         <LogOut className="size-4" aria-hidden /><span className="max-sm:sr-only">Thoát</span>
       </button>

@@ -240,3 +240,8 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
 .dm-quick button:disabled { opacity:.5; }
 @media (hover:hover) and (pointer:fine) { .dm-seg button[aria-checked=false]:hover { color:var(--dm-ink); } .dm-quick button:hover:not(:disabled) { background:#e5eee7; border-color:var(--dm-teal); } }
 @media (max-width:420px) { .dm-form { padding:16px; } }
+
+@media (max-width: 640px) {
+  .dm-account:has(button) { width: auto; max-width: none; }
+  .dm-account [aria-label="Thông báo"] + span { position: fixed; top: 4rem; right: 1rem; }
+}
