@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { ProductFooter, ProductNav } from '../../components/product-nav';
 import { HeroForm } from '../../components/landing/HeroForm';
 import { APP_NAME } from '../../../lib/config';
+
+export const metadata: Metadata = { title: `Tạo giao dịch mới · ${APP_NAME}` };
 
 // Bọc trong .dm-product: các màu của biểu mẫu (navy, mint, teal) là biến CSS khai báo ở khung này.
 export default function CreateDealPage() {

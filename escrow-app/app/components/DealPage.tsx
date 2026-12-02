@@ -34,7 +34,7 @@ function InvitePanel({ id, other, joined, run, error }: {
   };
   return (
     <Card title={`Mời ${name} vào giao dịch`} eyebrow="Bước đầu tiên">
-      <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">Gửi link này cho {name} qua Zalo hoặc Facebook. Họ mở link, đăng nhập{process.env.NEXT_PUBLIC_REQUIRE_LOGIN === '1' ? '' : ' (hoặc không cần)'} là thấy đúng giao dịch này.</p>
+      <p className="max-w-xl text-[15px] leading-relaxed text-ink-900/75">Gửi link này cho {name} qua Zalo hoặc Facebook. Họ mở link{process.env.NEXT_PUBLIC_REQUIRE_LOGIN === '1' ? ' và đăng nhập' : ''} là thấy đúng giao dịch này.</p>
       {link ? (
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input readOnly aria-label={`Link mời ${name}`} value={link} onFocus={e => e.currentTarget.select()}

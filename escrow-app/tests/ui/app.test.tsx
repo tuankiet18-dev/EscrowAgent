@@ -56,6 +56,41 @@ describe('P2 qua giao diện: nhánh tranh chấp, trả hàng, hoàn tiền', (
   };
   const tab = async (name: RegExp) => fireEvent.click(await screen.findByRole('tab', { name }));
 
+  it('chỉ còn mục chờ người mua xác nhận thì không nói "chưa đạt"', async () => {
+    render(<App judge />);
+    await press(/^Hàng đúng/);
+    await press('Đồng ý và gửi cho người bán');
+    await tab(/Người bán/); await press('Đồng ý');
+    await tab(/Người mua/); await press(/giữ hộ/);
+    await tab(/Người bán/); await press('Gửi hàng và tạo vận đơn');
+    await waitFor(() => expect(screen.getByRole('tab', { name: /Vận chuyển/ })).toBeTruthy());
+    await tab(/Vận chuyển/); await press(/Giao nhanh/);
+    await screen.findByText('Kiểm hàng', {}, { timeout: 5000 });
+    await tab(/Người mua/); await press('Dùng ảnh mẫu');
+    await screen.findByText(/Còn mục cần bạn xác nhận/);
+    expect(screen.queryByText(/Còn mục chưa đạt/)).toBeNull();
+  });
+
+  it('đang ghi lý do "Không đạt" cho một mục thì không chấm lẫn sang mục khác (không mất lựa chọn đầu)', async () => {
+    render(<App judge />);
+    await press(/^Hàng sai/);
+    await press('Đồng ý và gửi cho người bán');
+    await tab(/Người bán/); await press('Đồng ý');
+    await tab(/Người mua/); await press(/giữ hộ/);
+    await tab(/Người bán/); await press('Gửi hàng và tạo vận đơn');
+    await waitFor(() => expect(screen.getByRole('tab', { name: /Vận chuyển/ })).toBeTruthy());
+    await tab(/Vận chuyển/); await press(/Giao nhanh/);
+    await screen.findByText('Kiểm hàng', {}, { timeout: 5000 });
+    await tab(/Người mua/); await press('Dùng ảnh mẫu');
+    await screen.findAllByRole('button', { name: 'Không đạt' });
+    await press('Không đạt');
+    await screen.findByText(/Lý do "Không đạt" cho/);
+    const buttons = screen.getAllByRole('button', { name: 'Không đạt' }) as HTMLButtonElement[];
+    expect(buttons.filter(b => !b.disabled)).toHaveLength(1);
+    expect(buttons.filter(b => b.disabled).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Lưu hoặc hủy mục này trước/)).toBeTruthy();
+  });
+
   it('đi hết từ chọn kịch bản đến Người mua đã được hoàn tiền, ví mua về 50 triệu', async () => {
     render(<App judge />);
     await press(/^Hàng sai/);

@@ -34,7 +34,7 @@ Tài liệu này đổi một số quyết định trong `escrow-spec.md`. Cần
 3. Làm mới trạng thái giữa hai máy: **thăm dò** (poll) vài giây một lần, dừng khi tab ẩn. Không dùng WebSocket (Vercel Hobby).
 4. Thiết kế lại theo bản thiết kế từ Stitch (xem `docs/stitch-prompt.md`, cần cập nhật mục "layout" và "vai" theo bảng trên).
 5. `MockBackend` cập nhật theo để chạy được hai tab trình duyệt (dùng `localStorage` chung), giữ phát triển độc lập khỏi máy chủ.
-6. Chế độ giám khảo: một công tắc ẩn (`?judge=1`) hiện lại tua nhanh, vai vận chuyển, kịch bản mẫu.
+6. Lối tắt dùng thử (tua nhanh, vai vận chuyển, kịch bản mẫu): từ 02/12 **bật sẵn** để giám khảo chỉ cần một link; `?judge=0` ẩn, `NEXT_PUBLIC_DEMO_SHORTCUTS=0` tắt hẳn.
 
 ## 4. Kế hoạch theo thời gian (đến freeze 12:00 02/12)
 

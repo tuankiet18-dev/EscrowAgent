@@ -47,19 +47,21 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     return progress ? { ...shipment, status: progress.status } : shipment;
   });
   const {rows: events} = await tx.query<{
-    at: number | string; actor: Actor; type: string; source: string | null; note: string | null;
+    at: number | string; actor: Actor; type: string; source: string | null; note: string | null; detail: string | null;
   }>(`
     SELECT at, actor, type, payload->>'source' AS source,
       CASE WHEN type='CARRIER' THEN payload->>'status'
            WHEN type='RETURN_RECEIVED' THEN payload->>'note'
-           WHEN type='ARBITER_DECIDE' THEN payload->>'reason' END AS note
+           WHEN type='ARBITER_DECIDE' THEN payload->>'reason' END AS note,
+      CASE WHEN type='INSPECT_RESULT' THEN CASE WHEN jsonb_array_length(COALESCE(payload->'failedKeys','[]'::jsonb)) > 0 AND NOT COALESCE((payload->>'buyerAccepts')::boolean,false) THEN 'dispute' ELSE 'accept' END
+           WHEN type='ARBITER_DECIDE' THEN CASE WHEN jsonb_typeof(payload->'outcome')='object' THEN 'split' ELSE payload->>'outcome' END END AS detail
     FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
   const warnings = await photoWarnings(tx, row.id, row.secret_code, row.shipped_ids, inspected.hasReads);
   if (row.extract.tu_choi_ky_quy) warnings.push('Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ.');
   if (row.extract.can_xem_ky.includes('gia_vnd')) warnings.push('Giá trong đoạn chat cần được hai bên kiểm tra lại trước khi xác nhận.');
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
   const idMismatch = ctx.inspect.idMismatch || inspected.flags.idMismatch;
-  if (idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
+  if (idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc báo hàng không đúng.');
   const idCheck = row.return_receive_deadline === null ? undefined : await returnIdentity(tx, row.id, row.shipped_ids);
   return DealResponseSchema.parse({
     idCheck,
@@ -80,6 +82,6 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     deadlines: { ship: ctx.shipDeadline, delivery: ctx.deliveryDeadline, inspection: ctx.inspectionDeadline,
       dispute: ctx.disputeDeadline, offer: ctx.offerDeadline, return: ctx.returnDeadline, returnReceive: ctx.returnReceiveDeadline },
     gate: row.state === 'INSPECTION' ? { delivered: true, noDispute: true, noOpenIssue: !ctx.inspect.hasOpenIssue, noIdMismatch: !idMismatch } : null,
-    shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined, note: e.note ?? undefined })), clockNow: now,
+    shipments, events: events.map(e => ({ ...e, at: Number(e.at), source: e.source ?? undefined, note: e.note ?? undefined, detail: e.detail ?? undefined })), clockNow: now,
   });
 }

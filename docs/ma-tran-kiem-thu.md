@@ -55,7 +55,7 @@ Ghi chú: M là người mua, B là người bán, N là nhân viên, V là vậ
 
 | # | Cách thử | Kết quả đúng |
 |---|---|---|
-| D1 | M tải ảnh đúng, bấm Chấp nhận | `RELEASED`: B 15.000.000đ, M 35.000.000đ, giữ hộ 0đ, dấu "ĐÃ NHẢ TIỀN" |
+| D1 | M tải ảnh đúng, bấm Chấp nhận | `RELEASED`: B 15.000.000đ, M 35.000.000đ, giữ hộ 0đ, dấu "ĐÃ CHUYỂN TIỀN" |
 | D2 | M tải ảnh sai (pin 81, IMEI 8824), bấm báo không đúng | Hai mục không đạt, `DISPUTED`, tiền vẫn giữ |
 | D3 | M không tải ảnh, im lặng, tua +24 giờ | Qua cổng (không có khiếu nại, không lệch mã) thì tự `RELEASED` |
 | D4 | M tải ảnh, còn mục chưa rõ, tua +24 giờ | Không qua cổng: sang `ARBITER`, tiền vẫn giữ |
@@ -124,7 +124,7 @@ Bắt đầu từ trạng thái `DISPUTED` (D2).
 |---|---|---|
 | I1 | Đăng nhập sai mật khẩu, và đăng nhập email chưa đăng ký | Cùng một thông báo "Email hoặc mật khẩu chưa đúng" |
 | I2 | Đăng ký email đã tồn tại; mật khẩu dưới 8 ký tự | Báo email đã có tài khoản; báo mật khẩu quá ngắn |
-| I3 | M đăng nhập ở thiết bị khác, vào "Giao dịch của tôi" | Thấy giao dịch, mở được không cần link |
+| I3 | M đăng nhập ở thiết bị khác, vào mục "Giao dịch" | Thấy giao dịch, mở được không cần link |
 | I4 | Tài khoản thứ ba mở địa chỉ `/d/<mã>` của giao dịch người khác | Không mở được |
 | I5 | Đăng xuất rồi tải lại trang giao dịch | Báo cần đăng nhập |
 | I6 | M xem trang giao dịch | Không thấy mã chụp ảnh 4 số của B (chỉ B thấy) |
@@ -136,11 +136,26 @@ Bắt đầu từ trạng thái `DISPUTED` (D2).
 | # | Cách thử | Kết quả đúng |
 |---|---|---|
 | J1 | Mở trang chủ và trang giao dịch ở màn hình 360 px | Không cuộn ngang, chữ đọc được, nút bấm được |
-| J2 | Mọi màn hình có số tiền | Ghi "VÍ DEMO – tiền mô phỏng, không phải tiền thật" |
+| J2 | Mở `/mo-phong` | Tiêu đề "Hệ thống bên ngoài (mô phỏng)"; giao diện thường không có dải "VÍ DEMO" (bỏ 02/12) |
 | J3 | Dán chat có số điện thoại, số tài khoản | Không thấy số thật trong thỏa thuận hiển thị lại (đã che trước khi gửi AI) |
 | J4 | Ảnh trên 3 MB hoặc không phải PNG, JPEG | Báo ảnh phải là PNG hoặc JPEG tối đa 3 MB |
-| J5 | Tắt AI (nhờ mình đặt `LLM_DISABLED=1`) và dùng `?judge=1` | Ba giao dịch mẫu vẫn chạy trọn |
+| J5 | Tắt AI (nhờ mình đặt `LLM_DISABLED=1`) và dùng hồ sơ mẫu | Ba giao dịch mẫu vẫn chạy trọn (lối tắt bật sẵn, không cần `?judge=1`) |
 | J6 | Gọi liên tiếp nhiều lần dán chat | Quá 40 lượt AI mỗi phiên thì báo hết lượt, vẫn dùng được giao dịch mẫu |
+
+### K. Bổ sung sau đợt kiểm thử 02/12
+
+| # | Cách thử | Kết quả đúng |
+|---|---|---|
+| K1 | Mỗi bên mở giao dịch đã khóa tiền | Người mua chỉ thấy "Ví của bạn" và khoản giữ hộ; người bán cũng vậy; API trả `null` cho ví bên kia |
+| K2 | Mở `/giao-dich`, `/vi` khi chưa đăng nhập | Lời mời đăng nhập, không hiện "0đ" |
+| K3 | Một tài khoản giữ cả hai vai của cùng giao dịch | Danh sách và chuông thông báo chỉ hiện giao dịch đó một lần |
+| K4 | Chọn "Không đạt" ở một mục rồi nhìn mục khác | Nút của mục khác bị khóa tới khi lưu hoặc hủy; có dòng nhắc |
+| K5 | Còn mục chờ người mua xác nhận, chưa mục nào lệch | Ghi "Còn mục cần bạn xác nhận", không ghi "chưa đạt" |
+| K6 | Người mua báo hàng không đúng; nhân viên quyết định | Nhật ký ghi "Người mua báo hàng không đúng" và "DealMate quyết định hoàn tiền / chuyển tiền / chia tiền: <lý do>" |
+| K7 | Ví của giao dịch đã chuyển tiền | Hiện 15.000.000đ cùng nhãn "Đã thanh toán", khớp danh sách |
+| K8 | Dán chat có dấu | Giá trị trích giữ dấu ("Titan tự nhiên", "Không trầy") |
+| K9 | Mở từng trang | Mỗi trang có tiêu đề tab riêng |
+| K10 | Bấm "Tua nhanh +24 giờ" ở `/mo-phong?deal=...` | Chỉ giao dịch đó được tua |
 
 ## Cách ghi kết quả
 

@@ -76,6 +76,8 @@ export const DealViewSchema = z.object({
   shipments: z.array(ShipmentSchema),
   events: z.array(z.object({
     at: z.number(), actor: ActorSchema, type: z.string(), note: z.string().optional(),
+    // Kết quả của sự kiện để nhật ký nói rõ: INSPECT_RESULT là dispute (báo hàng không đúng) hoặc accept; ARBITER_DECIDE là release, refund hoặc split.
+    detail: z.string().optional(),
     source: z.literal('simulated').optional(),
   })),
   disputeSummary: z.string().optional(),

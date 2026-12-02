@@ -345,7 +345,7 @@ flowchart TD
   SUM --> J{"Người xử lý chọn<br/>(bắt buộc ghi lý do)"}
   J -->|"Hoàn tiền, hàng đang ở bên mua"| RT
   J -->|"Hoàn tiền, hàng ở bên bán<br/>hoặc ở vận chuyển"| R
-  J -->|"Nhả tiền"| REL
+  J -->|"Chuyển tiền cho người bán"| REL
   J -->|"Chia"| P
 ```
 
@@ -400,7 +400,7 @@ flowchart LR
 |---|---|---|---|
 | Mới tạo | 50.000.000 | 0 | 0 |
 | Sau khóa tiền | 35.000.000 | 15.000.000 | 0 |
-| Nhả tiền (P1) | 35.000.000 | 0 | 15.000.000 |
+| Chuyển tiền cho người bán (P1) | 35.000.000 | 0 | 15.000.000 |
 | Chờ trả hàng (P2) | 35.000.000 | 15.000.000 | 0 |
 | Hoàn tiền sau khi bên bán nhận lại hàng (P2) | 50.000.000 | 0 | 0 |
 | Bên bán đề nghị giảm 2 triệu, bên mua chưa trả lời | 35.000.000 | 15.000.000 | 0 |

@@ -38,6 +38,20 @@ export const TEXT = {
 const money = (n: number) => n.toLocaleString('vi-VN') + 'đ';
 export { money };
 
+/** Giá trị đọc từ ảnh kèm đơn vị như cam kết ("256" thành "256GB", "92" thành "92%"). */
+export function shownLabel(key: string, shown: string | null | undefined): string | null | undefined {
+  if (!shown) return shown;
+  if (key === 'dung_luong' && /^\d+$/.test(shown)) return shown + 'GB';
+  if (key === 'pin_toi_thieu_pct' && /^\d+(?:[.,]\d+)?$/.test(shown)) return shown + '%';
+  return shown;
+}
+
+/** Số tiền ở dòng của trang Ví: khoản đang giữ; giao dịch đã chuyển hay hoàn tiền thì hiện số đã đi, khớp nhãn trạng thái. */
+export function walletAmount(v: Pick<DealView, 'state' | 'price' | 'balances'>): number {
+  const settled = v.state === 'RELEASED' || v.state === 'REFUNDED' || v.state === 'PARTIAL_RELEASE';
+  return v.balances.escrow > 0 || !settled ? v.balances.escrow : v.price ?? 0;
+}
+
 /** Câu mô tả một sự kiện trong dòng thời gian, tiếng Việt, đúng với điều vừa xảy ra. */
 export function eventText(e: DealView['events'][number], v: DealView): string {
   const n = e.note ? `: ${e.note}` : '';
@@ -52,12 +66,13 @@ export function eventText(e: DealView['events'][number], v: DealView): string {
     case 'CARRIER': return (SHIP_TEXT[(e.note ?? 'created') as ShipStatusName] ?? 'Cập nhật vận đơn');
     case 'RECEIVE': return 'Người mua báo đã nhận hàng. Bắt đầu 24 giờ kiểm hàng';
     case 'NOT_RECEIVED': return 'Báo chưa nhận được hàng. DealMate xem xét, tiền vẫn được giữ';
-    case 'INSPECT_RESULT': return 'Kiểm hàng xong';
+    case 'INSPECT_RESULT': return e.detail === 'dispute' ? 'Người mua báo hàng không đúng, tiền vẫn được giữ'
+      : e.detail === 'accept' ? 'Người mua chấp nhận hàng, tiền chuyển cho người bán' : 'Kiểm hàng xong';
     case 'SELLER_REFUND': return 'Người bán đồng ý nhận lại hàng và hoàn tiền';
     case 'SELLER_DISCOUNT': return 'Người bán đề nghị giảm giá';
     case 'SELLER_CONTEST': return 'Người bán không đồng ý, nhờ DealMate xem xét';
     case 'BUYER_DISCOUNT': return 'Người mua trả lời đề nghị giảm giá';
-    case 'ARBITER_DECIDE': return `DealMate quyết định${n}`;
+    case 'ARBITER_DECIDE': return `DealMate quyết định ${e.detail === 'release' ? 'chuyển tiền cho người bán' : e.detail === 'refund' ? 'hoàn tiền cho người mua' : e.detail === 'split' ? 'chia tiền cho hai bên' : ''}`.trimEnd() + n;
     case 'RETURN_SHIP': return 'Người mua tạo vận đơn trả';
     case 'RETURN_RECEIVED': return `Người bán xác nhận hàng trả${n}`;
     case 'CANCEL_LATE': return 'Hủy vì quá hạn giao, hoàn tiền';

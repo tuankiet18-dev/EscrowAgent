@@ -13,7 +13,7 @@
 **Vấn đề sản phẩm giải:** tiền cọc chuyển xong thì mất quyền kiểm soát; cam kết trong chat ("pin trên 90", "IMEI đuôi 8842") không ai kiểm.
 
 **Trong phạm vi bản nộp:**
-- Ứng dụng web chạy online, giám khảo tự thử không cần đăng nhập, đóng cả hai vai.
+- Ứng dụng web chạy online tại `dealmate-escrow.vercel.app`. Giám khảo đăng nhập bằng tài khoản dùng thử (mua, bán, nhân viên, vận chuyển, mật khẩu công khai trong hướng dẫn) và đóng từng vai ở từng cửa sổ.
 - Trích cam kết từ chat (AI), hai bên xác nhận, khóa tiền, giao hàng (ghi mã định danh của hàng gửi đi), vận chuyển mô phỏng (lấy hàng, giao thành công, sự cố), kiểm hàng bằng ảnh (AI đọc giá trị, code so sánh), nhả tiền qua cổng điều kiện, tranh chấp, trả hàng trước khi hoàn tiền, hết hạn.
 - Ba kịch bản mẫu chạy không cần AI.
 
@@ -39,7 +39,7 @@
 | 9 | Ví bên mua khởi tạo **50.000.000đ**; giá tối đa mỗi giao dịch 50.000.000đ, tối thiểu 10.000đ. | 20 triệu không đủ cho laptop; giám khảo dán chat laptop 25 triệu sẽ gặp lỗi thiếu tiền. |
 | 10 | Phí: **0đ** trong bản demo, ghi rõ "Phí: 0đ (bản demo)". Mô hình phí chỉ nói trong slide. | Không phải tính, không phải giải thích trên giao diện. |
 | 11 | Khi có tiêu chí "không đạt", bên mua chọn **"Mở tranh chấp"** (nút chính) hoặc **"Vẫn nhận hàng, nhả tiền"**. | Ngoài đời người mua đôi khi chấp nhận lệch nhỏ; không có nút này thì họ bị ép tranh chấp. |
-| 12 | Tiêu chí mức 1 mà code đã chấm "Đạt" thì bên mua **không sửa được**. Muốn khiếu nại vì lý do khác thì thêm ghi chú, vẫn mở tranh chấp được. | Giữ nguyên tắc "code chấm, không ai chấm lại theo ý mình", nhưng không khóa quyền khiếu nại. |
+| 12 | Tiêu chí mức 1 mà code đã chấm "Đạt" thì bên mua **không sửa được**. Muốn khiếu nại vì lý do khác thì thêm ghi chú, vẫn báo hàng không đúng được. | Giữ nguyên tắc "code chấm, không ai chấm lại theo ý mình", nhưng không khóa quyền khiếu nại. |
 | 13 | Kịch bản mẫu **luôn dùng kết quả lưu sẵn** (không gọi AI), kể cả khi AI đang hoạt động. Chat tự dán và ảnh tự tải mới gọi AI. | Giám khảo thấy kết quả ngay, giống nhau mỗi lần, không tốn hạn mức. |
 | 14 | Deal tạo từ kịch bản mẫu dùng **mã xác thực cố định của kịch bản** (vì ảnh mẫu đã in sẵn mã). Deal tự tạo dùng mã ngẫu nhiên. | Không thì ảnh mẫu luôn bị báo sai mã. |
 | 15 | Hết hạn được xét **mỗi khi có yêu cầu chạm tới deal** (kể cả `GET`) và ngay sau khi tua đồng hồ. Không có tiến trình chạy nền. | Serverless không có tiến trình chạy nền; xét lười như vậy đủ cho demo và không cần cron. |
@@ -77,7 +77,7 @@ Người tạo chọn vai mua hoặc bán và chuyển link mời cho bên kia. 
 
 | Vai | Làm được | Không làm được |
 |---|---|---|
-| Bên mua | Tạo deal từ chat, sửa bảng, xác nhận, khóa tiền, bấm đã nhận (khi hàng đã được lấy), báo chưa nhận được hàng, tải ảnh kiểm hàng và ảnh mở hộp, trả lời tiêu chí, chấp nhận hoặc mở tranh chấp, đồng ý hoặc từ chối giảm giá, hủy khi quá hạn giao, tạo vận đơn trả | Phản hồi tranh chấp thay bên bán, xác nhận nhận hàng trả, quyết định trọng tài, cập nhật trạng thái vận đơn |
+| Bên mua | Tạo deal từ chat, sửa bảng, xác nhận, khóa tiền, bấm đã nhận (khi hàng đã được lấy), báo chưa nhận được hàng, tải ảnh kiểm hàng và ảnh mở hộp, trả lời tiêu chí, chấp nhận hoặc báo hàng không đúng, đồng ý hoặc từ chối giảm giá, hủy khi quá hạn giao, tạo vận đơn trả | Phản hồi tranh chấp thay bên bán, xác nhận nhận hàng trả, quyết định trọng tài, cập nhật trạng thái vận đơn |
 | Bên bán | Sửa bảng, xác nhận hoặc từ chối, xem mã xác thực, tải ảnh gửi hàng và ảnh mã định danh (tạo vận đơn chiều đi), phản hồi tranh chấp (hoàn tiền, đề nghị giảm giá, phản đối), xác nhận nhận hàng trả | Khóa tiền, kiểm hàng, cập nhật trạng thái vận đơn |
 | Vận chuyển (mô phỏng) | Chỉ hiện khi có vận đơn đang chạy. Báo trạng thái vận đơn: đã lấy, đang giao, đã giao, giao không thành công, thất lạc, hư hỏng, hoàn về người gửi (chỉ chiều đi) | Mọi hành động khác. Ngoài đời không phải là người dùng: là webhook của hãng vận chuyển |
 | Người xử lý (mô phỏng) | Chỉ hiện khi deal ở `ARBITER`. Đọc hồ sơ, chọn hoàn tiền, nhả tiền hoặc chia, kèm lý do | Mọi hành động khác |
@@ -110,7 +110,7 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 - Hiện số dư ví người mua, số tiền sẽ khóa (toàn bộ giá), phí 0đ, hạn giao.
 - Nút **"Khóa [giá] vào ký quỹ"**. Bấm hai lần hoặc gửi lại chỉ khóa một lần.
-- Sau khi khóa: ba ô số dư **Bên mua / Đang giữ hộ / Bên bán** luôn hiện ở cột phải từ đây về sau.
+- Sau khi khóa: cột phải luôn hiện **ví của chính người xem** và khoản **Đang giữ hộ**. **Ví của bên kia không hiện**: máy chủ trả `null` cho `balances.buyer` hoặc `balances.seller` của bên kia (chốt 02/12). Nhân viên và bảng `/mo-phong` vẫn thấy đủ ba số.
 
 ### Bước 4. Giao hàng và kiểm hàng
 
@@ -153,7 +153,7 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 - Có dòng không đạt: hiện danh sách dòng lệch và hai nút **"Mở tranh chấp"** (chính) / **"Vẫn nhận hàng, nhả tiền"**.
 - Tranh chấp (`DISPUTED`): chuyển vai bên bán, có 24 giờ, ba lựa chọn: **Nhận lại hàng và hoàn tiền**, **Đề nghị giảm giá** (nhập số tiền trả lại, nhỏ hơn giá), **Không đồng ý, nhờ người xử lý**.
 - Đề nghị giảm giá (`DISCOUNT_OFFERED`): chuyển vai bên mua. Thẻ đề nghị: "Bên bán đề nghị trả lại 2.000.000đ và bạn giữ hàng." Hai nút **"Đồng ý, giữ hàng"** (`PARTIAL_RELEASE`) và **"Từ chối"** (`ARBITER`). Dòng nhỏ: "Nếu bạn không trả lời trong 24 giờ, đề nghị được coi là chấp nhận."
-- Người xử lý (`ARBITER`): xem hồ sơ do AI tóm tắt (mục 6.3), bảng tiêu chí, giá trị đọc được, `shippedIds` và mã đọc được ở các chặng sau, các cảnh báo, ghi chú hai bên, **dòng thời gian vận đơn**. Ba nút: **Hoàn tiền** (qua bước trả hàng nếu hàng đang ở bên mua), **Nhả tiền**, **Chia** (nhập số tiền trả lại bên mua; bên mua giữ hàng). Ô **lý do** bắt buộc.
+- Người xử lý (`ARBITER`): xem hồ sơ do AI tóm tắt (mục 6.3), bảng tiêu chí, giá trị đọc được, `shippedIds` và mã đọc được ở các chặng sau, các cảnh báo, ghi chú hai bên, **dòng thời gian vận đơn**. Ba nút: **Hoàn tiền** (qua bước trả hàng nếu hàng đang ở bên mua), **Chuyển tiền cho người bán**, **Chia** (nhập số tiền trả lại bên mua; bên mua giữ hàng). Ô **lý do** bắt buộc.
 
 ### Bước 5b. Trả hàng (khi kết quả là hoàn tiền)
 
@@ -171,7 +171,7 @@ Công tắc vai chỉ đổi giao diện, không gọi API, không mất dữ li
 
 ### 4.1 Khung chung
 
-Bốn màn mua bán dùng chung thanh điều hướng. Trang chủ (`/`) cho phép tạo giao dịch từ chat. Danh sách (`/giao-dich`) và ví (`/vi`) lấy các giao dịch người xem có quyền mở. Chi tiết (`/d/[id]`) hiển thị cam kết, việc cần làm theo vai, khoản giữ hộ, vận đơn và lịch sử. Ví cộng số dư ký quỹ từng giao dịch một lần và báo lỗi khi không đọc được đủ số dư.
+Bốn màn mua bán dùng chung thanh điều hướng. Trang chủ (`/`) cho phép tạo giao dịch từ chat. Tạo giao dịch riêng ở `/giao-dich/moi`. Danh sách (`/giao-dich`) và ví (`/vi`) lấy các giao dịch người xem có quyền mở, mỗi giao dịch một dòng dù tài khoản giữ cả hai vai; chỉ mở đầy đủ 20 giao dịch mới nhất, tổng giữ hộ lấy từ truy vấn danh sách. Chưa đăng nhập thì hai trang này mời đăng nhập, không hiện "0đ". Chuông thông báo cạnh tên tài khoản liệt kê tối đa 10 giao dịch vừa có hoạt động (`GET /api/my/notifications`). Mỗi trang có `<title>` riêng. Chi tiết (`/d/[id]`) hiển thị cam kết, việc cần làm theo vai, khoản giữ hộ, vận đơn và lịch sử. Ví cộng số dư ký quỹ từng giao dịch một lần và báo lỗi khi không đọc được đủ số dư.
 
 Giao diện vận hành một phiên (`/app`) có các thành phần sau.
 
@@ -179,13 +179,13 @@ Giao diện vận hành một phiên (`/app`) có các thành phần sau.
 - Dưới đầu trang: thanh bước `1 Dán chat` · `2 Hai bên xác nhận` · `3 Khóa tiền` · `4 Giao và kiểm hàng` · `5 Kết quả`. Bước hiện tại tô màu; bước đã qua có dấu ✓.
 - Dòng hướng dẫn một lần: "Bạn đang đóng cả hai vai. Dùng công tắc ở trên để đổi giữa bên mua và bên bán."
 - Bảng vận hành ở `/app` và `/mo-phong` không còn banner "VÍ DEMO" (bỏ ngày 02/12/2026); trang vẫn ghi rõ "Hệ thống bên ngoài (mô phỏng)".
-- Cột phải từ bước 3: số dư ba ô và dòng thời gian (giờ mô phỏng, ai làm, việc gì).
+- Cột phải từ bước 3: ví của người xem, khoản giữ hộ và dòng thời gian (giờ mô phỏng, ai làm, việc gì). Nhật ký nói rõ kết quả: "Người mua báo hàng không đúng" hay "Người mua chấp nhận hàng"; "DealMate quyết định hoàn tiền cho người mua / chuyển tiền cho người bán / chia tiền cho hai bên: <lý do>".
 - Màn hình hẹp (điện thoại): một cột, cột phải xuống dưới. Chiều rộng tối thiểu hỗ trợ 360 px.
 - Màu: trung tính, một màu nhấn không phải hồng hay tím của MoMo (gợi ý xanh dương đậm `#1d4ed8`). Màu trạng thái: xanh lá đạt, đỏ không đạt, xám chưa xác định, vàng cảnh báo.
 
 ### 4.2 Màn hình đầu
 
-Trang chủ dùng slogan ở quyết định 8. Người dùng có thể mở danh sách giao dịch, dán chat và chọn vai, hoặc tìm hiểu cách chốt cam kết, giữ tiền và kiểm hàng. Chế độ giám khảo (`/?judge=1`) mở thêm ba kịch bản có sẵn.
+Trang chủ dùng slogan ở quyết định 8. Người dùng có thể mở danh sách giao dịch, dán chat và chọn vai, hoặc tìm hiểu cách chốt cam kết, giữ tiền và kiểm hàng. Lối tắt dùng thử (ba hồ sơ có sẵn, hai nút chat mẫu, nút "Điền sẵn" tài khoản, lối vào bảng vận hành) **bật sẵn** nên giám khảo chỉ cần một link. `/?judge=0` ẩn chúng trong tab đó; đặt `NEXT_PUBLIC_DEMO_SHORTCUTS=0` để tắt hẳn ở bản thật. Máy chủ không phân biệt chế độ này, mọi quyền vẫn kiểm ở API.
 
 ### 4.3 Văn bản cố định
 
@@ -201,7 +201,7 @@ Giọng: minh bạch, trung lập, luôn nói **tiền đang ở đâu** và **b
 | Thiếu mã xác thực | "Chưa thấy mã xác thực trong ảnh. Hãy đặt mã cạnh sản phẩm và chụp lại." |
 | Dòng nhắc AI | "Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ." |
 | Chưa ghi mã định danh | "Chưa ghi nhận mã nhận diện sản phẩm (IMEI hoặc serial nếu có). Hãy bổ sung để đối chiếu khi giao và trả hàng." |
-| Mã định danh lệch khi kiểm | "Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp." |
+| Mã định danh lệch khi kiểm | "Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc báo hàng không đúng." |
 | Thiếu mã trong ảnh mở hộp | "Chưa thấy mã xác thực trong ảnh mở hộp." |
 | Nhãn bảng vận chuyển | "MÔ PHỎNG · Bảng này thay cho tín hiệu của đơn vị vận chuyển (như GHN, GHTK). Bản thật nhận tự động qua webhook." |
 | Chờ lấy hàng | "Bên bán đã tạo vận đơn VD-48213. Đang chờ đơn vị vận chuyển lấy hàng. Tiền vẫn được giữ hộ." |
@@ -246,7 +246,7 @@ Mockup minh họa luồng (không phải mẫu thiết kế đồ họa): `docs/
 | `SHIPPED` | Đã tạo vận đơn, chờ lấy hàng | seller | Không (như trên) |
 | `IN_TRANSIT` | Vận chuyển đã lấy hàng, đang giao | carrier | **Không** |
 | `INSPECTION` | Đã giao, bên mua kiểm 24 giờ | buyer | `inspectionDeadline` → cổng nhả tiền |
-| `DISPUTED` | Bên mua mở tranh chấp, bên bán có 24 giờ | buyer | `disputeDeadline` → `RETURNING` |
+| `DISPUTED` | Bên mua báo hàng không đúng, bên bán có 24 giờ | buyer | `disputeDeadline` → `RETURNING` |
 | `DISCOUNT_OFFERED` | Bên bán đề nghị giảm giá, bên mua có 24 giờ | buyer | `offerDeadline` → `PARTIAL_RELEASE` |
 | `RETURNING` | Chờ bên mua tạo vận đơn trả | buyer | `returnDeadline` → `RELEASED` |
 | `RETURN_SHIPPED` | Đã tạo vận đơn trả, chờ lấy | buyer | `returnDeadline` → `RELEASED` |
@@ -417,7 +417,7 @@ Kết quả cuối của từng tiêu chí lưu kèm nguồn: `code` (mức 1 co
 | | Chat | Bằng chứng | Kết quả mong đợi |
 |---|---|---|---|
 | **P1 Giao đúng hàng** | iPhone 15 Pro 256GB titan tự nhiên, 15 triệu, pin ≥ 90%, IMEI đuôi 8842, khung không trầy, hạn giao 2 ngày | Chặng 1: gói hàng có mã 4821, Giới thiệu IMEI đuôi 8842; vận chuyển "Giao nhanh"; chặng 2: pin 92%, Giới thiệu IMEI đuôi 8842, model và 256 GB, ảnh mở hộp có mã 4821 | Mức 1 đạt hết; mã định danh khớp; bên mua chọn Đạt cho mức 2; `RELEASED` |
-| **P2 Giao sai pin / IMEI** | Như P1 | Chặng 1: gói hàng có mã 4821, Giới thiệu IMEI đuôi **8824** (bên bán gửi nhầm máy); vận chuyển "Giao nhanh"; chặng 2: pin 81%, IMEI đuôi 8824, ảnh mở hộp có mã 4821; hàng trả: IMEI đuôi 8824, tình trạng đúng | `failedKeys = ['pin_toi_thieu_pct','imei_4_so_cuoi']`; mở tranh chấp; bên bán bấm "Nhận lại hàng và hoàn tiền" (hoặc tua 25 giờ) → `RETURNING`; bên mua "Tạo vận đơn trả" → `RETURN_SHIPPED`; vận chuyển "Giao nhanh" chiều trả → `RETURN_DELIVERED`; bên bán dùng ảnh mẫu hàng trả, mã khớp, chọn "Đúng như lúc gửi" → `REFUNDED` |
+| **P2 Giao sai pin / IMEI** | Như P1 | Chặng 1: gói hàng có mã 4821, Giới thiệu IMEI đuôi **8824** (bên bán gửi nhầm máy); vận chuyển "Giao nhanh"; chặng 2: pin 81%, IMEI đuôi 8824, ảnh mở hộp có mã 4821; hàng trả: IMEI đuôi 8824, tình trạng đúng | `failedKeys = ['pin_toi_thieu_pct','imei_4_so_cuoi']`; báo hàng không đúng; bên bán bấm "Nhận lại hàng và hoàn tiền" (hoặc tua 25 giờ) → `RETURNING`; bên mua "Tạo vận đơn trả" → `RETURN_SHIPPED`; vận chuyển "Giao nhanh" chiều trả → `RETURN_DELIVERED`; bên bán dùng ảnh mẫu hàng trả, mã khớp, chọn "Đúng như lúc gửi" → `REFUNDED` |
 | **P3 Bên bán từ chối ký quỹ** | Chat E10 trong `spike/escrow/chats.json` | Không có | Banner vàng; bên bán bấm "Từ chối" → `CANCELLED`, số dư không đổi |
 
   Mỗi kịch bản lưu sẵn `ExtractResult`, ảnh và `ReadValue` của từng ảnh. Bấm "Dùng ảnh mẫu" thì dùng kết quả lưu sẵn; tải ảnh khác thì gọi AI thật. Vận chuyển trong kịch bản mẫu vẫn bấm qua bảng mô phỏng (hoặc "Giao nhanh"), để giám khảo thấy bước này; không tự chạy ngầm.
@@ -479,7 +479,7 @@ interface DealView {
   gate: { delivered: boolean; noDispute: boolean; noOpenIssue: boolean; noIdMismatch: boolean } | null; // chỉ ở INSPECTION
   shipments: Array<{ leg: 'out'|'return'; waybill: string; carrier: 'simulated'; status: ShipStatus;
                      history: Array<{ status: ShipStatus; at: number; source: 'simulated' }> }>;
-  events: Array<{ at: number; actor: Actor; type: string; note?: string; source?: 'simulated' }>;
+  events: Array<{ at: number; actor: Actor; type: string; note?: string; detail?: string; source?: 'simulated' }>; // detail: INSPECT_RESULT là dispute hoặc accept; ARBITER_DECIDE là release, refund hoặc split
   disputeSummary?: string; clockNow: number;
 }
 ```
