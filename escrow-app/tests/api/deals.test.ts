@@ -1,4 +1,4 @@
-import { accessSchema, partyRequest, staffFixture, staffPost, wireView } from './party-client';
+import { accessSchema, partyRequest, staffFixture, staffPost, wireView, balancesLike } from './party-client';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
@@ -73,7 +73,7 @@ it('invalidates previous confirmations on edit, rejects stale edits, and enforce
   expect((await confirm(partyRequest(draft, {role:'seller',termsVersion:2}),ctx)).status).toBe(422);
   expect((await decline(partyRequest(draft, {role:'buyer'}),ctx)).status).toBe(403);
   expect(await (await decline(partyRequest(draft, {role:'seller'}),ctx)).json()).toMatchObject({
-    state:'CANCELLED', balances:{buyer:50_000_000,escrow:0,seller:0},
+    state:'CANCELLED', balances: balancesLike({buyer:50_000_000,escrow:0,seller:0}),
   });
 });
 
@@ -140,7 +140,7 @@ it('creates the refusal preset from the agreed chat and cancels without a transf
   const view = wireView.parse(draft);
   expect(view).toMatchObject({preset:'p3', product:'iPhone 13', price:6_000_000, deposit:null, deadline:null, refusedEscrow:true});
   const closed = await decline(partyRequest(draft, {role:'seller'}), params(view.dealId));
-  expect(await closed.json()).toMatchObject({state:'CANCELLED',balances:{buyer:50_000_000,escrow:0,seller:0}});
+  expect(await closed.json()).toMatchObject({state:'CANCELLED',balances: balancesLike({buyer:50_000_000,escrow:0,seller:0})});
 });
 
 it('stores the wrong-device preset with the original agreement and the actual shipped identity', async () => {

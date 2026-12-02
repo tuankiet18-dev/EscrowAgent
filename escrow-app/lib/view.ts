@@ -32,35 +32,39 @@ export function domainContext(row: DealRow, now: number, buyerBalance: number): 
 
 // The caller has established ownership and locked this deal for the duration of the read.
 export async function buildView(tx: LedgerTransaction, row: DealRow, now: number): Promise<DealResponse> {
-  const funds = await balances(tx, row.id);
-  const ctx = domainContext(row, now, funds.buyer);
-  const inspected = await inspection({ tx, dealId: row.id, terms: row.terms, shippedIds: row.shipped_ids });
-  const {rows: storedShipments} = await tx.query<Shipment>(`
+  // Các truy vấn độc lập gửi cùng lúc trên một kết nối (pipeline): một lượt đi về database thay vì nhiều lượt nối tiếp.
+  const [funds, inspected, {rows: storedShipments}, {rows: events}] = await Promise.all([
+    balances(tx, row.id),
+    inspection({ tx, dealId: row.id, terms: row.terms, shippedIds: row.shipped_ids }),
+    tx.query<Shipment>(`
     SELECT s.leg, s.waybill, s.carrier, s.status,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('status', e.status, 'at', e.at, 'source', e.source)
           ORDER BY e.id) FROM shipment_events e WHERE e.waybill=s.waybill), '[]'::jsonb) AS history
-    FROM shipments s WHERE s.deal_id=$1 ORDER BY s.created_at, s.waybill`, [row.id]);
-  const shipments = storedShipments.map(shipment => {
-    // Older webhook writes saved the failed attempt as the shipment's current status.
-    if (shipment.status !== 'failed') return shipment;
-    const progress = shipment.history.findLast(event => event.status !== 'failed');
-    return progress ? { ...shipment, status: progress.status } : shipment;
-  });
-  const {rows: events} = await tx.query<{
+    FROM shipments s WHERE s.deal_id=$1 ORDER BY s.created_at, s.waybill`, [row.id]),
+    tx.query<{
     at: number | string; actor: Actor; type: string; source: string | null; note: string | null;
   }>(`
     SELECT at, actor, type, payload->>'source' AS source,
       CASE WHEN type='CARRIER' THEN payload->>'status'
            WHEN type='RETURN_RECEIVED' THEN payload->>'note'
            WHEN type='ARBITER_DECIDE' THEN payload->>'reason' END AS note
-    FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]);
-  const warnings = await photoWarnings(tx, row.id, row.secret_code, row.shipped_ids, inspected.hasReads);
+    FROM events WHERE deal_id=$1 ORDER BY id`, [row.id]),
+  ]);
+  const ctx = domainContext(row, now, funds.buyer);
+  const shipments = storedShipments.map(shipment => {
+    // Older webhook writes saved the failed attempt as the shipment's current status.
+    if (shipment.status !== 'failed') return shipment;
+    const progress = shipment.history.findLast(event => event.status !== 'failed');
+    return progress ? { ...shipment, status: progress.status } : shipment;
+  });
+
+  const [warnings, idCheck] = await Promise.all([photoWarnings(tx, row.id, row.secret_code, row.shipped_ids, inspected.hasReads),
+    row.return_receive_deadline === null ? Promise.resolve(undefined) : returnIdentity(tx, row.id, row.shipped_ids)]);
   if (row.extract.tu_choi_ky_quy) warnings.push('Đoạn chat có dấu hiệu đề nghị chuyển tiền trước hoặc không dùng ký quỹ. Hãy cân nhắc rủi ro trước khi thanh toán. Bạn vẫn có thể gửi đề nghị ký quỹ.');
   if (row.extract.can_xem_ky.includes('gia_vnd')) warnings.push('Giá trong đoạn chat cần được hai bên kiểm tra lại trước khi xác nhận.');
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
   const idMismatch = ctx.inspect.idMismatch || inspected.flags.idMismatch;
   if (idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
-  const idCheck = row.return_receive_deadline === null ? undefined : await returnIdentity(tx, row.id, row.shipped_ids);
   return DealResponseSchema.parse({
     idCheck,
     dealId: row.id, preset: row.preset, state: row.state, termsVersion: ctx.termsVersion,

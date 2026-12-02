@@ -42,16 +42,18 @@ export const notSignedIn = () => new HttpError(401, 'NotSignedIn', 'Bạn cần 
 
 export async function readAccess(db: Sql, request: Request, id: string): Promise<PartyAccess> {
   const match = /^Bearer ([A-Za-z0-9_-]{32,128})$/i.exec(request.headers.get('authorization') ?? '');
+  // Tài khoản đang đăng nhập được tra cùng lúc với link (hai truy vấn độc lập), kết quả dùng lại ở nhánh dự phòng.
+  const claimantLookup = claimantId(db, request);
   if (match) {
     const hash = digest(match[1]);
-    const { rows: [row] } = await db.query<{session_id:string; role:Party}>(
+    const [{ rows: [row] }] = await Promise.all([db.query<{session_id:string; role:Party}>(
       'SELECT d.session_id, a.role FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.token_hash=$2',
-      [id, hash]);
+      [id, hash]), claimantLookup.catch(() => null)]);
     if (row) {
       let usable = true;
       if (loginRequired()) {
         // Link chỉ cho biết vai; người dùng phải đăng nhập, và vai đó thuộc về đúng một tài khoản.
-        const claimant = await claimantId(db, request);
+        const claimant = await claimantLookup;
         if (!claimant) throw notSignedIn();
         const { rows: [owner] } = await db.query<{account_id:string|null}>(
           'SELECT account_id FROM deal_access WHERE deal_id=$1 AND role=$2', [id, row.role]);
@@ -66,7 +68,7 @@ export async function readAccess(db: Sql, request: Request, id: string): Promise
     }
   }
   // Không có link hợp lệ: người đã đăng nhập và đã nhận vai trong giao dịch này vẫn vào được từ thiết bị khác.
-  const claimant = await claimantId(db, request);
+  const claimant = await claimantLookup;
   if (!claimant) throw notFound();
   const { rows: [owned] } = await db.query<{session_id:string; role:Party; token_hash:string}>(
     'SELECT d.session_id, a.role, a.token_hash FROM deals d JOIN deal_access a ON a.deal_id=d.id WHERE d.id=$1 AND a.account_id=$2 ORDER BY a.role LIMIT 1',
@@ -118,10 +120,18 @@ export function withoutPhotoCode<T extends object>(view: T) {
   return safe;
 }
 
+/** Ví của bên kia không thuộc về người xem: giấu ở máy chủ, không chỉ trên giao diện. */
+export function hideOtherWallet<T extends object>(view: T, role: Party): T {
+  const funds = (view as { balances?: { buyer: number | null; escrow: number; seller: number | null } }).balances;
+  if (!funds) return view;
+  return { ...view, balances: { ...funds, [role === 'buyer' ? 'seller' : 'buyer']: null } };
+}
+
 export async function partyView<T extends object>(tx: Sql, id: string, role: Party, view: T) {
   const {rows} = await tx.query<{role:Party; seen:boolean}>(
     'SELECT role, first_seen_at IS NOT NULL AS seen FROM deal_access WHERE deal_id=$1', [id]);
   const parties = {buyer:false, seller:false};
   for (const row of rows) parties[row.role] = row.seen;
-  return { ...(role === 'seller' ? view : withoutPhotoCode(view)), viewerRole:role, parties };
+  const visible = role === 'seller' ? view : withoutPhotoCode(view);
+  return { ...hideOtherWallet(visible, role), viewerRole:role, parties };
 }

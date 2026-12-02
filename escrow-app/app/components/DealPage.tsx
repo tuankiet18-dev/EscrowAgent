@@ -106,7 +106,7 @@ export default function DealPage({ id }: { id: string }) {
         <section className="dm-cover" aria-label="Khoản giữ hộ"><div className="dm-caption"><LockKeyhole size={20}/> Khoản giữ hộ</div>
           <strong key={v.balances.escrow} className="dm-amount">{money(v.balances.escrow)}</strong>
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
-          <dl><div><dt>Ví người mua</dt><dd>{money(v.balances.buyer)}</dd></div><div><dt>Ví người bán</dt><dd>{money(v.balances.seller)}</dd></div></dl></section>
+          <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
       </aside></div>
       <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>

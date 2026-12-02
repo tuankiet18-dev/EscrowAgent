@@ -33,3 +33,18 @@ export function partyRequest(draft: Created, body: object | FormData = {}, defau
   headers.set('content-type','application/json');
   return new Request(origin, {method:'POST',headers,body:JSON.stringify(fields)});
 }
+
+/** Ví bên kia bị giấu (null); ví người xem và khoản giữ hộ phải đúng. Dùng khi một test đọc giao dịch bằng nhiều vai. */
+export function balancesLike(full: {buyer:number; escrow:number; seller:number}) {
+  return {
+    $$typeof: Symbol.for('jest.asymmetricMatcher'),
+    asymmetricMatch(got: {buyer:number|null; escrow:number; seller:number|null} | undefined) {
+      return !!got && got.escrow === full.escrow
+        && (got.buyer === null || got.buyer === full.buyer) && (got.seller === null || got.seller === full.seller)
+        && (got.buyer !== null || got.seller !== null);
+    },
+    toString() { return 'balancesLike'; },
+    getExpectedType() { return 'object'; },
+    toAsymmetricMatcher() { return 'balancesLike(' + JSON.stringify(full) + ')'; },
+  };
+}

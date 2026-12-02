@@ -527,11 +527,11 @@ export function ResultCard({ ctx, onNew }: { ctx: Ctx; onNew(): void }) {
       {v.state === 'CANCELLED' ? <Notice tone="info">{v.confirmed.buyer && v.confirmed.seller ? 'Giao dịch đã hủy.' : TEXT.declined}</Notice> : null}
       {last?.note ? <Notice tone="ok">DealMate: {last.note}</Notice> : null}
       {auto ? <Notice tone="info">Hết hạn nên DealMate đã tự xử lý theo quy định.</Notice> : null}
-      <div className="grid grid-cols-3 gap-2">
-        {[['Người mua', v.balances.buyer, ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50'], ['Người bán', v.balances.seller, '']].map(([l, n, c]) => (
+      <div className="grid grid-cols-2 gap-2">
+        {[['Ví của bạn', v.balances[v.viewerRole === 'seller' ? 'seller' : 'buyer'], ''], ['Đang giữ hộ', v.balances.escrow, 'ring-brand-100 bg-brand-50']].map(([l, n, c]) => (
           <div key={String(l)} className={cx('rounded-lg bg-cream-50 px-3 py-3 ring-1 ring-cream-100', c as string)}>
             <div className="text-xs text-ink-900/60">{l}</div>
-            <div className="text-sm font-bold text-ink-900 sm:text-base"><AnimatedMoney value={n as number} /></div>
+            <div className="text-sm font-bold text-ink-900 sm:text-base"><AnimatedMoney value={(n as number | null) ?? 0} /></div>
           </div>
         ))}
       </div>

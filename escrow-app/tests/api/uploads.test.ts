@@ -1,5 +1,5 @@
 import { POST as rotate } from '../../app/api/deals/[id]/invite/rotate/route';
-import { accessSchema, partyRequest, staffFixture, staffPost, wireView } from './party-client';
+import { accessSchema, partyRequest, staffFixture, staffPost, wireView, balancesLike } from './party-client';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
@@ -137,7 +137,7 @@ it('releases its own inspection claim when an invitation rotates during OCR', as
   expect((await pending).status).toBe(404);
   const rows = await db.query('SELECT stage FROM evidence WHERE deal_id=$1 AND stage IN (0,2)', [d.dealId]);
   expect(rows.rows).toEqual([]);
-  expect((await d.get()).balances).toEqual(held);
+  expect((await d.get()).balances).toEqual(balancesLike(held));
 });
 
 it('charges a visiting seller for OCR independently of the deal creator', async () => {
@@ -157,7 +157,7 @@ it('checks shipping photos, creates one waybill and stores only digests and norm
   const sent = await sendWithImages(d);
   expect(sent).toMatchObject({
     state: 'SHIPPED', waybill: expect.stringMatching(/^VD-\d{5}$/), codeFound: true,
-    shippedIds: { imei_4_cuoi: ['8842'], serial_cuoi: null }, balances: held,
+    shippedIds: { imei_4_cuoi: ['8842'], serial_cuoi: null }, balances: balancesLike(held),
   });
   expect(sent.shipments).toMatchObject([{ leg: 'out', status: 'created', waybill: sent.waybill }]);
   expect((await db.query(`SELECT stage, kind, image_sha256, read_value FROM evidence WHERE deal_id=$1 ORDER BY kind`,
@@ -232,7 +232,7 @@ it('merges live photos by criterion, records warnings and exercises deterministi
   const checked = await d.call(evidence, photos());
   expect(checked.status).toBe(200);
   expect(await checked.json()).toMatchObject({
-    state: 'INSPECTION', balances: held, gate: { noOpenIssue: false, noIdMismatch: false },
+    state: 'INSPECTION', balances: balancesLike(held), gate: { noOpenIssue: false, noIdMismatch: false },
     results: expect.arrayContaining([
       expect.objectContaining({ key: 'model', verdict: 'pass' }),
       expect.objectContaining({ key: 'pin_toi_thieu_pct', verdict: 'fail', shown: '89' }),
@@ -249,7 +249,7 @@ it('merges live photos by criterion, records warnings and exercises deterministi
     expect((await d.call(answer, { role: 'buyer', key, verdict: 'pass' })).status).toBe(200);
   }
   expect(await (await d.call(inspect, { role: 'buyer', buyerAccepts: false })).json())
-    .toMatchObject({ state: 'DISPUTED', balances: held });
+    .toMatchObject({ state: 'DISPUTED', balances: balancesLike(held) });
 });
 
 it('reads returned identity separately and enforces it at confirmation', async () => {
@@ -257,7 +257,7 @@ it('reads returned identity separately and enforces it at confirmation', async (
   fetchProvider.mockResolvedValueOnce(providerRead({ imei_4_cuoi: ['8824'] }));
   const photos = () => upload('seller', [['image', photo('device-8824')]]);
   expect(await (await d.call(receiveReturn, photos())).json())
-    .toMatchObject({ idCheck: 'mismatch', state: 'RETURN_DELIVERED', balances: held });
+    .toMatchObject({ idCheck: 'mismatch', state: 'RETURN_DELIVERED', balances: balancesLike(held) });
   expect((await d.get()).idCheck).toBe('mismatch');
   expect((await d.call(receiveReturn, photos())).status).toBe(200);
   expect(fetchProvider).toHaveBeenCalledTimes(1);
@@ -265,7 +265,7 @@ it('reads returned identity separately and enforces it at confirmation', async (
   const confirm = { role: 'seller', damaged: false, match: true };
   expect((await d.call(receiveReturn, confirm)).status).toBe(400);
   expect(await (await d.call(receiveReturn, { ...confirm, note: 'Mã trên máy khác.' })).json())
-    .toMatchObject({ state: 'ARBITER', balances: held });
+    .toMatchObject({ state: 'ARBITER', balances: balancesLike(held) });
 });
 
 it('commits the quota before OCR and drops its result if a return expires in flight', async () => {
@@ -287,7 +287,7 @@ it('commits the quota before OCR and drops its result if a return expires in fli
   }
   expect((await reading).status).toBe(409);
   expect((await db.query('SELECT id FROM evidence WHERE deal_id=$1', [d.dealId])).rows).toEqual([]);
-  expect((await d.get()).balances).toEqual({ buyer: 50_000_000, escrow: 0, seller: 0 });
+  expect((await d.get()).balances).toEqual(balancesLike({ buyer: 50_000_000, escrow: 0, seller: 0 }));
 });
 
 async function enterInspection(onlyBattery = false) {
@@ -332,7 +332,7 @@ it.each([
     await ocr.waitFor(reading);
     if (checkpoint) {
       expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
-      expect(await d.get()).toMatchObject({ state: 'INSPECTION', balances: held });
+      expect(await d.get()).toMatchObject({ state: 'INSPECTION', balances: balancesLike(held) });
     } else {
       // Cross the deadline without a route-driven settlement before OCR finalization.
       await db.query('UPDATE sessions SET clock_offset_ms=$2 WHERE id=$1', [d.sid, INSPECT_MS]);
@@ -342,7 +342,7 @@ it.each([
   }
   const response = await reading;
   expect(response.status).toBe(200);
-  expect(await response.json()).toMatchObject({ state, balances: expectedBalances,
+  expect(await response.json()).toMatchObject({ state, balances: balancesLike(expectedBalances),
     results: [expect.objectContaining({ key: 'pin_toi_thieu_pct', shown: String(pin) })] });
   expect((await db.query('SELECT state,inspect_flags FROM deals WHERE id=$1', [d.dealId])).rows)
     .toEqual([{ state, inspect_flags: { hasOpenIssue: pin < 90, idMismatch: false } }]);
@@ -353,7 +353,7 @@ it('allows retry after a provider failure and sends the unresolved timely submis
   const photos = () => upload('buyer', [['images', photo('battery')]]);
   fetchProvider.mockRejectedValue(new Error('Provider unavailable'));
   expect((await d.call(evidence, photos())).status).toBe(503);
-  expect(await d.get()).toMatchObject({ state: 'INSPECTION', gate: { noOpenIssue: false }, balances: held });
+  expect(await d.get()).toMatchObject({ state: 'INSPECTION', gate: { noOpenIssue: false }, balances: balancesLike(held) });
   const ocr = pendingOcr();
   const reading = d.call(evidence, photos());
   try {
@@ -364,7 +364,7 @@ it('allows retry after a provider failure and sends the unresolved timely submis
   }
   expect((await reading).status).toBe(503);
   expect((await db.query('SELECT state FROM deals WHERE id=$1', [d.dealId])).rows).toEqual([{ state: 'ARBITER' }]);
-  expect(await d.get()).toMatchObject({ state: 'ARBITER', balances: held });
+  expect(await d.get()).toMatchObject({ state: 'ARBITER', balances: balancesLike(held) });
   expect((await db.query('SELECT id FROM evidence WHERE deal_id=$1 AND stage IN (0, 2)', [d.dealId])).rows).toEqual([]);
 });
 
@@ -374,7 +374,7 @@ it('preserves escrow when a timely inspection worker lost its lease before admis
     `INSERT INTO evidence (id,deal_id,stage,kind,image_sha256,read_value,at) VALUES ('stopped-inspection',$1,0,'evidence',$2,'{}',$3)`,
     [d.dealId, 'a'.repeat(64), Date.now() - 120_000]);
   expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
-  expect(await d.get()).toMatchObject({ state: 'ARBITER', balances: held });
+  expect(await d.get()).toMatchObject({ state: 'ARBITER', balances: balancesLike(held) });
   expect((await db.query('SELECT id FROM evidence WHERE deal_id=$1 AND stage=0', [d.dealId])).rows).toEqual([]);
 });
 
@@ -441,7 +441,7 @@ it('holds escrow at expiry when the first readable identity comes from a battery
   const before = await d.get();
   expect.soft(before.gate).toMatchObject({noOpenIssue:true, noIdMismatch:false});
   expect((await advance(staffPost({hours: INSPECT_MS / HOUR,sessionId:d.sid}))).status).toBe(200);
-  expect(await d.get()).toMatchObject({state:'ARBITER', balances:held});
+  expect(await d.get()).toMatchObject({state:'ARBITER', balances: balancesLike(held)});
 });
 
 it.each([

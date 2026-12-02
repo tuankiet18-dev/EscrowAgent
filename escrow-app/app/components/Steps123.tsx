@@ -157,7 +157,7 @@ export function FundCard({ ctx }: { ctx: Ctx }) {
     <Card title="Đặt tiền vào giữ hộ" icon={<Wallet className="size-5" />} sub="Tiền nằm ở DealMate, người bán chưa nhận được.">
       <Notice tone="info">{TEXT.depositNote}</Notice>
       <div className="rounded-lg bg-cream-50 px-4 py-2 ring-1 ring-cream-100">
-        <Row label="Số dư ví người mua">{money(v.balances.buyer)}</Row>
+        <Row label="Số dư ví của bạn">{money(v.balances.buyer ?? 0)}</Row>
         <Row label="Số tiền đặt giữ hộ"><span className="text-lg font-bold text-brand-700">{v.price ? money(v.price) : '–'}</span></Row>
         <Row label="Phí">{money(0)}</Row>
         {v.deadline ? <Row label="Hạn giao">{new Date(v.deadline).toLocaleDateString('vi-VN')}</Row> : null}

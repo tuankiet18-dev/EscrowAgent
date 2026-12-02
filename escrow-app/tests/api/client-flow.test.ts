@@ -99,7 +99,7 @@ describe('giao diện thật với máy chủ thật: hai người, P1 tới REL
     for (const key of v.needsBuyer ?? []) v = await api.answer(id, { role: 'buyer', key, verdict: 'pass' });
     v = await api.inspect(id, { role: 'buyer', buyerAccepts: false });
     expect(v.state).toBe('RELEASED');
-    expect(v.balances).toMatchObject({ buyer: 35_000_000, escrow: 0, seller: 15_000_000 });
+    expect(v.balances).toEqual({ buyer: 35_000_000, escrow: 0, seller: null }); // người mua chỉ thấy ví mình
 
     // Người xem hồ sơ nhân viên đọc được phiên đích để tua giờ; người mua và người bán thì không
     const staff = await asSimulator(() => api.getDeal(id), 'khoa-nhan-vien-thu');
@@ -119,6 +119,6 @@ describe('giao diện thật với máy chủ thật: hai người, P1 tới REL
     actAs(id, rotated.inviteToken);
     const buyerView = await api.join(id);
     expect(buyerView.viewerRole).toBe('buyer');
-    expect(buyerView.balances).toEqual({ buyer: 50_000_000, escrow: 0, seller: 0 });
+    expect(buyerView.balances).toEqual({ buyer: 50_000_000, escrow: 0, seller: null });
   });
 });
