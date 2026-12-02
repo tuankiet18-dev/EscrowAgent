@@ -46,6 +46,25 @@ it('creates and reloads a live draft using two masked reads and a persistent fou
   const got=await reload(partyRequest(view,{},'seller'),{params:Promise.resolve({id:view.dealId})});
   expect(await got.json()).toMatchObject({state:'DRAFT',secretCode:view.secretCode,terms:view.terms});
 });
+it('keeps sample evidence and code when a preset comes with a pasted chat, but reads the terms from that chat', async () => {
+  enable();
+  const provider = vi.fn(async () => reply(extraction));
+  vi.stubGlobal('fetch',provider);
+  const res = await create(post({chat,chatDate:'2026-11-30',role:'seller',preset:'p1'}));
+  expect(res.status).toBe(201);
+  const view=await res.json();
+  expect(view).toMatchObject({state:'DRAFT',preset:'p1',secretCode:'4821',price:15000000});
+  expect(view.terms).toHaveLength(1);
+  expect(provider).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(provider.mock.calls)).not.toContain('buyer@example.test');
+});
+it('still creates a preset deal without any model call when the chat is empty', async () => {
+  const provider = vi.fn();
+  vi.stubGlobal('fetch',provider);
+  const res = await create(post({chat:'',preset:'p1',role:'buyer'}));
+  expect(res.status).toBe(201);
+  expect(provider).not.toHaveBeenCalled();
+});
 it('leaves no deal or ledger entry when the live model fails', async () => {
   enable();
   vi.stubGlobal('fetch',vi.fn(async () => new Response(null,{status:503})));
