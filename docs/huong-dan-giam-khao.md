@@ -2,7 +2,7 @@
 
 **DealMate giữ tiền hộ khi mua bán qua chat.** Dán đoạn chat mua bán, AI lập bảng cam kết, hai bên đồng ý, tiền bị khóa trong ví mô phỏng, chỉ chuyển cho người bán khi hàng đã giao và ảnh kiểm hàng khớp cam kết. Hết luồng mất khoảng 5 phút.
 
-**Link:** https://escrowagent-escrow-app.vercel.app/
+**Link:** https://dealmate-escrow.vercel.app/
 **Cần:** hai thiết bị (điện thoại và máy tính), hoặc hai cửa sổ ẩn danh của cùng một trình duyệt. Người mua một bên, người bán một bên, giống ngoài đời.
 
 ```
@@ -30,8 +30,8 @@ Người mua  ──tiền──▶  DealMate giữ hộ  ──khi nhận đún
 
 ## Ảnh mẫu (tải về, dùng ở bước 7)
 
-- Hàng đúng: [giới thiệu máy](https://escrowagent-escrow-app.vercel.app/anh-mau/gioi-thieu-dung.png) và [tình trạng pin](https://escrowagent-escrow-app.vercel.app/anh-mau/pin-dung.png)
-- Hàng sai: [giới thiệu máy](https://escrowagent-escrow-app.vercel.app/anh-mau/gioi-thieu-sai.png) và [tình trạng pin](https://escrowagent-escrow-app.vercel.app/anh-mau/pin-sai.png)
+- Hàng đúng: [giới thiệu máy](https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png) và [tình trạng pin](https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png)
+- Hàng sai: [giới thiệu máy](https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png) và [tình trạng pin](https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png)
 
 ## Đoạn chat mẫu
 

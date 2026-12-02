@@ -1,6 +1,6 @@
 # Ghi chú test Production và việc còn lại (gửi Trí)
 
-Ngày 01/12/2026, Kiệt test toàn bộ luồng trên Production (`escrowagent-escrow-app.vercel.app`) bằng trình duyệt và gọi API trực tiếp. Tài liệu này ghi lại đã test gì, kết quả, và Trí nên test hoặc làm tiếp gì.
+Ngày 01/12/2026, Kiệt test toàn bộ luồng trên Production (`dealmate-escrow.vercel.app`) bằng trình duyệt và gọi API trực tiếp. Tài liệu này ghi lại đã test gì, kết quả, và Trí nên test hoặc làm tiếp gì.
 
 ## 1. Đã test và đúng spec
 

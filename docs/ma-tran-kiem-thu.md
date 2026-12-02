@@ -4,7 +4,7 @@ Dùng để bạn tự thử từng trường hợp trên bản chạy thật. B
 
 ## Chuẩn bị
 
-- **Link:** https://escrowagent-escrow-app.vercel.app/ (từ nay phải đăng nhập để tạo và vào giao dịch).
+- **Link:** https://dealmate-escrow.vercel.app/ (từ nay phải đăng nhập để tạo và vào giao dịch).
 - **Hai cửa sổ ẩn danh** (hoặc hai thiết bị): cửa sổ M đăng nhập `mua@dealmate.demo`, cửa sổ B đăng nhập `ban@dealmate.demo`, mật khẩu `dealmate2026`.
 - **Cửa sổ thứ ba N** cho nhân viên (`nhanvien@dealmate.demo`) và cửa sổ V cho vận chuyển (`vanchuyen@dealmate.demo`); mật khẩu hai tài khoản này bạn đã có. Cả hai vào `/mo-phong`.
 - **Tua giờ:** cửa sổ N mở `/mo-phong?deal=<mã giao dịch>` (mã nằm trong địa chỉ `/d/<mã>`), bấm **Tua nhanh +24 giờ**. Tua tác động cả phiên của người tạo giao dịch. Giao dịch ở các trạng thái `LOCKED`, `SHIPPED`, `IN_TRANSIT`, `RETURN_IN_TRANSIT`, `ARBITER` không đổi khi tua.
