@@ -179,3 +179,15 @@ it('keeps only quotes that really appear in the chat and only known risk signals
   expect(system).toContain('trich_dan');
   expect(system).toContain('dau_hieu_rui_ro');
 });
+
+it('drops the speaker label at the start of a quote so the card reads naturally', async () => {
+  const chat = 'Bán: cọc trước 2 triệu để mình giữ máy\nMua: ok';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted, tieu_chi: [],
+    dau_hieu_rui_ro: [{ loai: 'chuyen_truoc', trich_dan: 'Bán: cọc trước 2 triệu để mình giữ máy' }],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.dau_hieu).toEqual([{ loai: 'chuyen_truoc', trich_dan: 'cọc trước 2 triệu để mình giữ máy' }]);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('còn mỗi 1 máy');
+});

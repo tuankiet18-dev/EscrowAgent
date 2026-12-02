@@ -33,7 +33,7 @@ Hiểu tiếng Việt không dấu và cách viết tắt, nhưng khi ghi value 
 Dùng các khóa ${TERM_KEYS.join(', ')} trong tieu_chi. Điều khoản ngoài danh sách dùng khóa khac kèm mô tả ngắn.
 tu_choi_ky_quy là true nếu một bên từ chối hoặc né dùng ký quỹ.
 Với mỗi tiêu chí, trich_dan là đoạn ngắn (dưới 80 ký tự) chép NGUYÊN VĂN từ chat làm căn cứ cho value; không có căn cứ thì null. trich_dan_gia là đoạn nguyên văn nói về giá cuối.
-dau_hieu_rui_ro liệt kê dấu hiệu lừa đảo thường gặp, mỗi dấu hiệu kèm trich_dan nguyên văn: chuyen_truoc (đòi chuyển khoản hoặc đặt cọc trước, ngoài ký quỹ), ne_ky_quy (từ chối hoặc né ký quỹ), hoi_thuc (hối thúc, ép quyết nhanh), doi_kenh (đòi chuyển sang kênh khác, gửi link hoặc mã lạ), gia_bat_thuong (giá thấp bất thường so với món hàng). Không có thì mảng rỗng. Chỉ ghi điều có trong chat, không suy đoán.
+dau_hieu_rui_ro liệt kê dấu hiệu lừa đảo thường gặp, mỗi dấu hiệu kèm trich_dan nguyên văn: chuyen_truoc (đòi chuyển khoản hoặc đặt cọc trước, ngoài ký quỹ), ne_ky_quy (từ chối hoặc né ký quỹ), hoi_thuc (hối thúc, ép quyết nhanh, ví dụ "còn mỗi 1 máy", "10 phút nữa bán người khác"), doi_kenh (đòi chuyển sang kênh khác, gửi link hoặc mã lạ), gia_bat_thuong (giá thấp bất thường so với món hàng cùng loại, ví dụ máy mới đời cao giá chỉ bằng nửa thị trường). Mỗi loại chỉ ghi một lần; xét từng loại một, đủ cả năm loại. Không có thì mảng rỗng. Chỉ ghi điều có trong chat, không suy đoán.
 Khi không có nội dung mua bán, dùng san_pham là chuỗi rỗng và gia_vnd là null.
 
 Các khóa JSON bắt buộc:
@@ -56,7 +56,9 @@ function normalize(text: string) {
 function quoteIn(chat: string, quote: string | null | undefined): string | null {
   const text = quote?.trim();
   if (!text || text.length > 200) return null;
-  return normalize(chat).includes(normalize(text)) ? text : null;
+  if (!normalize(chat).includes(normalize(text))) return null;
+  // Bỏ nhãn người nói ở đầu câu ("Bán:", "Mua:") cho thẻ cảnh báo đọc tự nhiên.
+  return text.replace(/^(?:người\s+)?(?:bán|ban|mua)\s*:\s*/iu, '') || text;
 }
 
 function termKey(value: string): TermKey {
