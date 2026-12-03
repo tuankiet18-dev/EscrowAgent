@@ -61,7 +61,7 @@ export function Timeline({ v, you = 'buyer' }: { v: DealResponse; you?: 'buyer' 
           return (
             <li key={i} className={cx('flex flex-col', witness ? 'items-center' : mine ? 'items-end' : 'items-start')}>
               <div className={cx('max-w-[88%] px-3.5 py-2',
-                witness ? 'rounded-2xl bg-ink-900 text-center text-slate-100'
+                witness ? 'rounded-2xl bg-brand-50 text-center text-brand-900'
                   : mine ? 'rounded-2xl rounded-br-md bg-brand-600 text-white' : 'rounded-2xl rounded-bl-md bg-white text-ink-900 ring-1 ring-cream-100')}>
                 {text}
               </div>

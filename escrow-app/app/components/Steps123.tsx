@@ -55,7 +55,7 @@ export function StartCard({ busy, error, onStart }: {
           <div className="mt-1 text-right text-xs text-ink-900/45">{chat.length} / 6.000</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="coral" disabled={busy} onClick={() => onStart({ chat })} className="px-5">
+          <Button variant="primary" disabled={busy} onClick={() => onStart({ chat })} className="px-5">
             <Sparkles className="size-4" />Tạo giao dịch an toàn
           </Button>
           {busy ? <span className="text-sm text-ink-900/60">AI đang đọc đoạn chat…</span> : null}

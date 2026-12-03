@@ -50,7 +50,7 @@ describe('trang chủ cho người dùng', () => {
   it('minh họa hai kết quả giữ hộ và cho dừng hoặc tiếp tục chuyển động', () => {
     const create = vi.spyOn(getApi(), 'createDealAs');
     render(<Landing />, { wrapper: AccountProvider });
-    expect(screen.getByRole('img', {name:/trao.+kiện hàng/})).toBeTruthy();
+    expect(screen.getByRole('img', {name:/Máy ảnh, máy tính/})).toBeTruthy();
     const caption = screen.getByRole('region', {name:'Khoản tiền đi đâu?'});
     const journey = within(caption);
     const flow = journey.getByRole('list', {name:'Luồng giữ hộ'});

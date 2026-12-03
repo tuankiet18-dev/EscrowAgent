@@ -16,14 +16,14 @@ function motionBlocks(src: string): string {
 }
 const outsideMotion = (src: string) => src.replace(/@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/g, '@@').split('@@')[0];
 
-it('hero headline italic has a light sweep, only when motion is allowed', () => {
-  expect(motionBlocks(css)).toMatch(/\.dm-copy h1 em\s*\{[^}]*animation:\s*dm-shimmer/);
-  expect(motionBlocks(css)).toMatch(/@keyframes dm-shimmer/);
-  expect(outsideMotion(css)).not.toMatch(/animation:\s*dm-shimmer/);
+it('hero artwork moves only when motion is allowed', () => {
+  expect(motionBlocks(css)).toMatch(/\.dm-hero-artwork img\s*\{[^}]*animation:\s*dm-hero-float/);
+  expect(motionBlocks(css)).toMatch(/@keyframes dm-hero-float/);
+  expect(outsideMotion(css)).not.toMatch(/animation:\s*dm-hero-float/);
 });
 
-it('hero create button pulses a ring, only when motion is allowed', () => {
-  expect(motionBlocks(css)).toMatch(/\.dm-hero \.dm-bright[^{]*\{[^}]*animation:\s*dm-ring/);
-  expect(motionBlocks(css)).toMatch(/@keyframes dm-ring/);
-  expect(outsideMotion(css)).not.toMatch(/animation:\s*dm-ring/);
+it('the explanatory animation can pause and has a reduced-motion fallback', () => {
+  expect(css).toContain('--dm-escrow-play:paused');
+  expect(css).toContain('animation-play-state:var(--dm-escrow-play)');
+  expect(css).toMatch(/@media\s*\(prefers-reduced-motion:reduce\)/);
 });

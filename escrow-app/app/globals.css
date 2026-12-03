@@ -14,20 +14,20 @@
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-display: var(--font-bricolage), var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --color-brand-50: #e9efea;
-  --color-brand-100: #cdd9d3;
-  --color-brand-500: #1d4d68;
-  --color-brand-600: #0d2942;
-  --color-brand-700: #091d30;
-  --color-brand-900: #0c2437;
-  --color-ink-800: #17354b;
-  --color-ink-900: #0c2437;
-  --color-ink-950: #07192a;
-  --color-cream-50: #f0f3ee;
-  --color-cream-100: #cdd9d3;
+  --color-brand-50: #edf4ff;
+  --color-brand-100: #d5e5ff;
+  --color-brand-500: #3470ee;
+  --color-brand-600: #1d56d6;
+  --color-brand-700: #1744ac;
+  --color-brand-900: #12316d;
+  --color-ink-800: #284260;
+  --color-ink-900: #142544;
+  --color-ink-950: #0c1729;
+  --color-cream-50: #f3f7fd;
+  --color-cream-100: #dbe5f1;
   --color-vault-400: #34d3a0;
   --color-vault-500: #1fbf8f;
-  --color-vault-600: #0f8f6b;
+  --color-vault-600: #0a805a;
   --color-gold-400: #f5b83d;
   --color-coral-400: #f0605d;
   --color-coral-500: #e5484d;
@@ -36,9 +36,26 @@
 }
 
 html { color-scheme: light; }
+:root {
+  --dm-ink: #142544;
+  --dm-soft: #52627d;
+  --dm-paper: #fdfefe;
+  --dm-surface: #ffffff;
+  --dm-line: #dbe5f1;
+  --dm-blue: #1d56d6;
+  --dm-blue-tint: #e8f0ff;
+  --dm-navy: var(--dm-blue);
+  --dm-mint: #8befb1;
+  --dm-teal: #087c55;
+  --dm-green-tint: #e4f8ed;
+  --dm-landing-tint: #eef5ff;
+  --dm-landing-panel: var(--dm-surface);
+  --dm-landing-selected: var(--dm-green-tint);
+  --dm-ease: cubic-bezier(.2,.75,.22,1);
+}
 body {
-  background: #f7f8f4;
-  color: #0c2437;
+  background: var(--dm-paper);
+  color: var(--dm-ink);
   -webkit-font-smoothing: antialiased;
 }
 button, [role='tab'] { cursor: pointer; }
