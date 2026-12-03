@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { DealResponse, PresetId } from '../../../lib/api-types';
 import { APP_NAME, CHAT_IMAGES_MAX, CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
-import { ImageError, compressImage } from '../../../lib/client/image';
+import { ImageError, checkSizes, compressImage } from '../../../lib/client/image';
 import { RiskSignals } from '../Steps123';
 import { useJudge } from '../../../lib/client/judge';
 import { useAccount } from '../../../lib/client/useAccount';
@@ -92,12 +92,15 @@ export function HeroForm() {
     setPasteMessage(files.length > CHAT_IMAGES_MAX ? `Chỉ đọc ${CHAT_IMAGES_MAX} ảnh đầu tiên.` : null);
     let read = 0;
     try {
-      for (const file of files.slice(0, CHAT_IMAGES_MAX)) {
-        const text = await getApi().readChatImage(await compressImage(file));
-        read += 1;
-        setSample(null);
-        setChat(prev => (prev.trim() ? prev.replace(/\s+$/u, '') + '\n' + text : text).slice(0, CHAT_MAX_CHARS));
-      }
+      // Gửi chung các ảnh trong một lần để AI thấy cả cuộc trò chuyện: bỏ dòng trùng chỗ hai ảnh chồng nhau, giữ nhãn người gửi thống nhất.
+      const shots: File[] = [];
+      for (const file of files.slice(0, CHAT_IMAGES_MAX)) shots.push(await compressImage(file));
+      const tooBig = checkSizes(shots);
+      if (tooBig) throw new ImageError(tooBig);
+      const text = await getApi().readChatImages(shots);
+      read = shots.length;
+      setSample(null);
+      setChat(prev => (prev.trim() ? prev.replace(/\s+$/u, '') + '\n' + text : text).slice(0, CHAT_MAX_CHARS));
       setPasteMessage('Đã chép chữ từ ảnh. Hãy đọc lại và sửa nếu cần trước khi tiếp tục.');
     } catch (e) {
       if (e instanceof ApiException && e.status === 401) { toLogin(); return; }

@@ -19,7 +19,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const shot = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 'chat.jpg', { type: 'image/jpeg' });
 
 it('pasting a chat screenshot fills the chat box with the transcript for the user to review', async () => {
-  const read = vi.spyOn(getApi(), 'readChatImage').mockResolvedValue('Bên kia: Máy 15 triệu\nTôi: Ok chốt');
+  const read = vi.spyOn(getApi(), 'readChatImages').mockResolvedValue('Bên kia: Máy 15 triệu\nTôi: Ok chốt');
   const create = vi.spyOn(getApi(), 'createDealAs');
   render(<HeroForm />, { wrapper: AccountProvider });
   const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
@@ -30,17 +30,19 @@ it('pasting a chat screenshot fills the chat box with the transcript for the use
   expect(create).not.toHaveBeenCalled();
 });
 
-it('choosing several screenshots appends each transcript after what is already typed', async () => {
-  vi.spyOn(getApi(), 'readChatImage').mockResolvedValueOnce('Bên kia: phần 1').mockResolvedValueOnce('Bên kia: phần 2');
+it('sends several screenshots together in one request and appends the single transcript', async () => {
+  const read = vi.spyOn(getApi(), 'readChatImages').mockResolvedValue('Bên kia: phần 1' + String.fromCharCode(10) + 'Bên kia: phần 2');
   render(<HeroForm />, { wrapper: AccountProvider });
   const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
   fireEvent.change(box, { target: { value: 'Tôi: chào' } });
-  fireEvent.change(screen.getByLabelText('Chọn ảnh chụp đoạn chat'), { target: { files: [shot(), shot()] } });
+  fireEvent.change(screen.getByLabelText('Chọn ảnh chụp đoạn chat'), { target: { files: [shot(), shot(), shot(), shot()] } });
   await waitFor(() => expect(box.value).toBe('Tôi: chào\nBên kia: phần 1\nBên kia: phần 2'));
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(read.mock.calls[0][0]).toHaveLength(3);
 });
 
 it('shows the server message when the screenshot cannot be read and keeps the typed chat', async () => {
-  vi.spyOn(getApi(), 'readChatImage').mockRejectedValue(new ApiException(400, 'NoChatInImage', 'Không thấy đoạn chat trong ảnh.'));
+  vi.spyOn(getApi(), 'readChatImages').mockRejectedValue(new ApiException(400, 'NoChatInImage', 'Không thấy đoạn chat trong ảnh.'));
   render(<HeroForm />, { wrapper: AccountProvider });
   const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
   fireEvent.change(box, { target: { value: 'Tôi: chào' } });
@@ -50,7 +52,7 @@ it('shows the server message when the screenshot cannot be read and keeps the ty
 });
 
 it('pasting plain text still works as normal typing', async () => {
-  const read = vi.spyOn(getApi(), 'readChatImage');
+  const read = vi.spyOn(getApi(), 'readChatImages');
   render(<HeroForm />, { wrapper: AccountProvider });
   const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
   fireEvent.paste(box, { clipboardData: { files: [], items: [], types: ['text/plain'], getData: () => 'abc' } });
