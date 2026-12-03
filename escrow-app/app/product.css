@@ -489,3 +489,10 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
 .dm-reputation { border:1px solid var(--dm-line); border-radius:12px; padding:14px 16px; background:#fff; font-size:13px; color:var(--dm-soft); }
 .dm-reputation h3 { display:flex; align-items:center; gap:7px; margin:0 0 6px; color:var(--dm-ink); font-size:14px; font-weight:650; }
 .dm-reputation p { margin:0 0 6px; color:var(--dm-ink); font-size:15px; font-weight:600; line-height:1.4; }
+
+/* Gợi ý thông tin chat chưa nhắc tới: hộp nhẹ, các mục là thẻ nhỏ, không phải danh sách mã. */
+.dm-missing { margin-top:14px; padding:12px 14px; border-radius:12px; background:#f0f3ee; color:var(--dm-soft); font-size:14px; }
+.dm-missing p { display:flex; align-items:center; gap:7px; margin:0 0 8px; color:var(--dm-ink); font-weight:600; line-height:1.4; }
+.dm-missing ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+.dm-missing li { padding:3px 10px; border-radius:999px; background:#fff; border:1px solid var(--dm-line); color:var(--dm-ink); font-size:13px; }
+.dm-missing li.dm-missing-more { background:transparent; border-color:transparent; color:var(--dm-soft); }
