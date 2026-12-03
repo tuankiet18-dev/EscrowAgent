@@ -2,13 +2,13 @@
 
 Sản phẩm dự thi MoMo Tech Contest 2026. **Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.**
 
-Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một người dán đoạn chat vào DealMate, AI lập bảng cam kết (tên máy, dung lượng, pin, IMEI, giá, hạn), hai bên đồng ý (mỗi điều khoản kèm câu chat gốc làm căn cứ; chat có dấu hiệu lừa đảo thì AI cảnh báo trước khi đặt tiền), tiền được khóa trong **Ví Demo** (tiền mô phỏng). Người bán gửi hàng kèm ảnh có mã đối chiếu. Hàng giao tới, người mua chụp ảnh kiểm hàng, hệ thống so từng mục với cam kết, đủ điều kiện mới nhả tiền cho người bán. Không khớp thì tiền vẫn được giữ, hoàn lại hoặc chuyển nhân viên xem xét.
+Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một người dán đoạn chat vào DealMate, AI lập bảng cam kết (tên máy, dung lượng, pin, IMEI, giá, hạn), hai bên đồng ý (mỗi điều khoản kèm câu chat gốc làm căn cứ; chat có dấu hiệu lừa đảo thì AI cảnh báo trước khi đặt tiền), tiền được khóa trong **ví giữ hộ** (tiền mô phỏng). Người bán gửi hàng kèm ảnh có mã đối chiếu. Hàng giao tới, người mua chụp ảnh kiểm hàng, hệ thống so từng mục với cam kết, đủ điều kiện mới nhả tiền cho người bán. Không khớp thì tiền vẫn được giữ, hoàn lại hoặc chuyển nhân viên xem xét.
 
 ## Dùng thử
 
 - **Link:** https://dealmate-escrow.vercel.app/
-- **Hướng dẫn một trang cho giám khảo:** [docs/huong-dan-giam-khao.md](../docs/huong-dan-giam-khao.md) (có đoạn chat mẫu, ảnh mẫu, tài khoản dùng thử).
-- **Kịch bản demo chi tiết, ai làm gì ở hệ thống nào:** [docs/kich-ban-demo.md](../docs/kich-ban-demo.md).
+- **Hướng dẫn sử dụng một trang:** tệp PDF nộp kèm (tài khoản dùng thử, luồng từng bước, các tình huống, đoạn chat mẫu và ảnh mẫu).
+- **Ảnh mẫu để thử:** thư mục `public/anh-mau/`, trên bản online ở `https://dealmate-escrow.vercel.app/anh-mau/<tên tệp>` (ảnh chụp chat `chat-mau.png`, ảnh kiểm hàng đúng `gioi-thieu-dung.png`, `pin-dung.png`, ảnh kiểm hàng sai `gioi-thieu-sai.png`, `pin-sai.png`).
 - **Cần đăng nhập** để tạo và vào giao dịch (tài khoản dùng thử bên dưới, hoặc tự đăng ký). Người mua tạo giao dịch rồi gửi link mời cho người bán; mỗi vai gắn với một tài khoản nên mở lại được ở thiết bị khác.
 - Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở link, bấm **Tạo giao dịch**, chọn một trong ba hồ sơ mẫu hoặc **Chat mẫu** (lối tắt dùng thử bật sẵn; `/?judge=0` ẩn, `NEXT_PUBLIC_DEMO_SHORTCUTS=0` tắt hẳn).
 
@@ -20,11 +20,11 @@ Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-
 |---|---|---|
 | Người mua mẫu | `mua@dealmate.demo` | `dealmate2026` |
 | Người bán mẫu | `ban@dealmate.demo` | `dealmate2026` |
-| Nhân viên DealMate, đơn vị vận chuyển (mô phỏng) | `nhanvien@dealmate.demo`, `vanchuyen@dealmate.demo` | mật khẩu ghi trong hướng dẫn cho giám khảo |
+| Nhân viên DealMate, đơn vị vận chuyển (mô phỏng) | `nhanvien@dealmate.demo`, `vanchuyen@dealmate.demo` | mật khẩu ghi trong hướng dẫn sử dụng PDF |
 
 ## Điều cần biết (giới hạn trung thực)
 
-- **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Giao diện thường không gắn chữ "demo"; tính chất mô phỏng ghi ở `/mo-phong`, trang đăng nhập và hướng dẫn giám khảo. Trên giao diện mua bán, **Ví giữ hộ** hiển thị số tiền đang giữ theo sổ cái.
+- **Tiền là mô phỏng.** Ví giữ hộ không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Giao diện thường không gắn chữ "demo"; tính chất mô phỏng ghi ở `/mo-phong`, trang đăng nhập và hướng dẫn giám khảo. Trên giao diện mua bán, **Ví giữ hộ** hiển thị số tiền đang giữ theo sổ cái.
 - **Vận chuyển là mô phỏng và được nén thời gian.** Ngoài đời giao hàng mất vài ngày và đơn vị vận chuyển tự gửi trạng thái qua webhook. Trong bản dự thi, máy chủ tự gửi các mốc (đã lấy, đang giao, giao thành công) cách nhau vài giây (`CARRIER_AUTO_MS`), qua đúng đường xử lý của `POST /api/carrier/webhook` mà webhook GHN, GHTK sẽ gọi ở bản thật. Sự cố (mất, hỏng, giao không thành) do tài khoản vận chuyển bấm tay. Bảng vận hành ghi rõ "mô phỏng". **Chưa tích hợp GHN, GHTK thật.** Mã vận đơn mô phỏng ngắn; bản thật cần chữ ký webhook.
 - **Nhân viên DealMate là người thật ngoài đời**, ở đây do một tài khoản đóng vai: xem hồ sơ khiếu nại (bản tóm tắt trung lập do AI viết, bảng kết quả kiểm hàng, lịch sử vận đơn) và quyết định hoàn tiền, chuyển tiền cho người bán hay chia tiền, bắt buộc ghi lý do.
 - **AI chỉ đọc và viết.** AI trích tiêu chí từ chat, đọc giá trị trong ảnh, tóm tắt hồ sơ khiếu nại. Việc so sánh với cam kết, chuyển trạng thái và chuyển tiền do code làm, ghi sổ cái chống ghi trùng. Lược đồ đầu ra của AI không có trường "đạt hay không". AI không chắc thì tiền được giữ, không tự nhả.
@@ -36,13 +36,27 @@ Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-
 
 ## Chạy trên máy
 
-Cần Node 22 trở lên.
+Cần Node.js 22 trở lên và npm. Mọi lệnh chạy trong thư mục gốc của tệp nén (nơi có `package.json`).
+
+**Cách 1, nhanh nhất, không cần cơ sở dữ liệu hay khóa AI:** chạy giao diện với máy chủ giả trong trình duyệt. Dùng được ba hồ sơ mẫu và toàn bộ máy trạng thái; không có tài khoản, không gọi AI.
 
 ```bash
 npm ci
-cp .env.example .env.local      # điền giá trị, KHÔNG commit file này
-npm run dev                     # http://localhost:3000
+cp .env.example .env.local      # rồi đặt NEXT_PUBLIC_API_MODE=mock
+npm run dev                     # mở http://localhost:3000
 ```
+
+**Cách 2, đầy đủ như bản online:** cần Postgres (ví dụ Neon) và khóa OpenAI.
+
+```bash
+npm ci
+cp .env.example .env.local      # điền DATABASE_URL, OPENAI_API_KEY, IP_SALT, STAFF_KEY, CARRIER_AUTO_MS=4000; KHÔNG commit file này
+npm run db:migrate              # tạo bảng
+npm run seed:accounts -- --apply  # tạo bốn tài khoản dùng thử
+npm run dev                     # mở http://localhost:3000
+```
+
+**Kiểm thử:** `npm run check` (kiểu TypeScript và toàn bộ test, không cần mạng hay cơ sở dữ liệu vì test dùng Postgres trong bộ nhớ). Bản production: `npm run build` rồi `npm start`.
 
 Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 
@@ -81,7 +95,15 @@ Mỗi phiên có giới hạn 40 lượt gọi AI, mỗi địa chỉ IP 120 lư
 
 ## Công nghệ
 
-TypeScript, Next.js (App Router), React, Tailwind CSS, Postgres (Neon), zod, Vitest. Triển khai trên Vercel.
+| Lớp | Công nghệ |
+|---|---|
+| Ngôn ngữ | TypeScript 5.9 (strict) |
+| Giao diện và máy chủ | Next.js 16 (App Router, route handlers), React 19, Tailwind CSS 4 |
+| Cơ sở dữ liệu | PostgreSQL trên Neon, trình điều khiển `postgres` |
+| Kiểm tra dữ liệu | zod 4 (body API và đầu ra của AI) |
+| AI | OpenAI API (chat completions, đầu ra JSON) |
+| Kiểm thử | Vitest 4, Testing Library, jsdom, PGlite |
+| Triển khai | Vercel (bản xem trước cho mỗi pull request, production khi merge vào `main`), cơ sở dữ liệu Neon |
 
 Cấu trúc chính:
 
@@ -96,15 +118,28 @@ Cấu trúc chính:
 
 ## Tài sản có sẵn, thư viện mã nguồn mở và công cụ AI đã dùng
 
-**Thư viện mã nguồn mở:** Next.js, React, Tailwind CSS, lucide-react (biểu tượng), zod, postgres (trình điều khiển Postgres), Vitest, Testing Library, jsdom, PGlite (Postgres trong bộ nhớ, dùng cho test), tsx, TypeScript. Font Be Vietnam Pro, Bricolage Grotesque và JetBrains Mono (giấy phép OFL) nạp qua `next/font`. Mật khẩu băm bằng `scrypt` của Node.js, không dùng thêm thư viện.
+**Thư viện mã nguồn mở:** Next.js, React, Tailwind CSS, lucide-react (biểu tượng), zod, postgres (trình điều khiển Postgres), Vitest, Testing Library, jsdom, PGlite (Postgres trong bộ nhớ, dùng cho test), tsx, TypeScript. Font Be Vietnam Pro, Bricolage Grotesque, Newsreader và JetBrains Mono (giấy phép OFL) nạp qua `next/font`. Mật khẩu băm bằng `scrypt` của Node.js, không dùng thêm thư viện.
 
 **Mô hình AI chạy trong sản phẩm:** OpenAI qua API chat completions, đầu ra ép về JSON và kiểm bằng zod. Bản dự thi dùng `gpt-4.1-mini` (dự phòng `gpt-4o-mini`). Dùng cho bốn việc: đọc ảnh chụp đoạn chat thành chữ, trích tiêu chí từ chat, đọc giá trị trong ảnh kiểm hàng, tóm tắt hồ sơ khiếu nại.
 
 **Công cụ AI hỗ trợ viết code:** Claude Code (Anthropic) và Codex (OpenAI). Mọi thay đổi do người trong nhóm xem trước khi merge.
 
-**Hình ảnh:** ảnh minh họa trên trang chủ do nhóm tạo bằng công cụ AI tạo ảnh. Ảnh dùng để thử đọc là ảnh tự dựng trong `docs/anh-mau`, không có thông tin cá nhân thật.
+**Hình ảnh:** ảnh minh họa trên trang chủ do nhóm tạo bằng công cụ AI tạo ảnh. Ảnh mẫu để thử (`public/anh-mau`, `lib/presets/images`, `tests/fixtures/ocr/images`) do nhóm tự dựng, không có thông tin cá nhân thật. Không dùng logo, tên hay màu của MoMo, GHN, GHTK.
 
 **Dữ liệu:** toàn bộ dữ liệu trong ba kịch bản mẫu và tài khoản dùng thử là **mô phỏng**; không có thông tin cá nhân thật.
+
+## Nội dung tệp nén
+
+| Thư mục, tệp | Nội dung |
+|---|---|
+| `app/` | Giao diện và các route API (Next.js App Router) |
+| `lib/` | Nghiệp vụ: máy trạng thái, sổ cái, `act()`, AI, xác thực, lược đồ cơ sở dữ liệu (`schema.sql`, `migrations/`), hồ sơ mẫu |
+| `public/` | Ảnh giao diện và ảnh mẫu để thử |
+| `scripts/` | Tạo bảng, tạo tài khoản dùng thử, kiểm thử nhanh qua HTTP, đo độ chính xác AI |
+| `tests/` | Kiểm thử đơn vị, API, giao diện (358 test) |
+| `package.json`, `package-lock.json` | Thư viện và lệnh |
+| `.env.example` | Tên biến môi trường, không có giá trị bí mật |
+| `tsconfig.json`, `vitest.config.mts`, `postcss.config.mjs`, `vercel.json`, `neon.ts` | Cấu hình |
 
 ## Bảo mật
 
