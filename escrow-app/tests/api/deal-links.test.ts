@@ -235,3 +235,15 @@ it('requires a configured staff key for arbitration, clock advance and reset', a
     }
   }
 });
+
+it('tells each party who created the deal so the invited side can be welcomed', async () => {
+  for (const creator of ['buyer', 'seller'] as const) {
+    const { draft, id, path, ctx } = await newDraft(creator, creator === 'seller');
+    const { buyer, seller } = tokens(draft);
+    for (const [role, token] of [['buyer', buyer], ['seller', seller]] as const) {
+      const view = await partyView(await read(request(path, token), ctx), role);
+      expect(view.dealId).toBe(id);
+      expect(view.creatorRole).toBe(creator);
+    }
+  }
+});

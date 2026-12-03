@@ -88,6 +88,8 @@ export const DealViewSchema = z.object({
   disputeSummary: z.string().optional(),
   // Danh tính theo link riêng từng bên (docs/ban-dung-that.md). Máy chủ cũ chưa có thì giao diện về chế độ một người xem cả hai bên.
   viewerRole: z.enum(['buyer', 'seller']).optional(),
+  /** Bên tạo giao dịch: để màn chào biết ai là người mời. */
+  creatorRole: z.enum(['buyer', 'seller']).optional(),
   parties: z.object({ buyer: z.boolean(), seller: z.boolean() }).optional(),
   // Chỉ có khi nhân viên đọc (bảng mô phỏng): phiên đích để tua giờ và đặt lại
   sessionId: z.string().optional(),

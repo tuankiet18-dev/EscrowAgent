@@ -9,6 +9,7 @@ import { ProductFooter, ProductNav } from './product-nav';
 import { CountUp, ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
 import { LinkCheck } from './link-check';
+import { InviteWelcome, dismissInviteWelcome, showInviteWelcome } from './invite-welcome';
 import { StepperBar } from './Chrome';
 import { ShipmentCard } from './Aside';
 import { Screen } from './Screen';
@@ -77,6 +78,7 @@ export function InvitePanel({ id, other, joined, run, error, deal }: {
 export default function DealPage({ id }: { id: string }) {
   const d = useParty(id);
   const { v } = d;
+  const [welcomed, setWelcomed] = useState(false);
 
   if (!d.ready) {
     return <Shell><div role="status" aria-label="Đang mở giao dịch" className="space-y-4 py-6"><div className="dm-skeleton h-10 w-2/3"/><div className="dm-skeleton h-24"/><div className="dm-skeleton h-56"/></div></Shell>;
@@ -102,6 +104,14 @@ export default function DealPage({ id }: { id: string }) {
     );
   }
 
+  if (!welcomed && showInviteWelcome(v)) {
+    return (
+      <Shell busy={d.busy} dealId={v.dealId}>
+        <InviteWelcome deal={v} onContinue={() => { dismissInviteWelcome(v.dealId); setWelcomed(true); }}
+          onDecline={() => d.run((a, did) => a.decline(did, { role: 'seller' }))} />
+      </Shell>
+    );
+  }
   const you = v.viewerRole ?? 'buyer';
   const other = you === 'buyer' ? 'seller' : 'buyer';
   const ctx: Ctx = { api: d.api, v, role: you, setRole: () => {}, busy: d.busy, error: d.error, run: d.run, fail: d.setError, fixed: true };

@@ -421,7 +421,8 @@ export class MockBackend {
   private identityFields(d: MockDeal) {
     const viewerRole = this.viewerRole(d.id)!;
     const joined = this.s.joined[d.id] ?? { buyer: false, seller: false };
-    return { viewerRole, parties: { ...joined } };
+    const creatorRole = this.s.creators[d.id]?.role;
+    return { viewerRole, parties: { ...joined }, ...(creatorRole ? { creatorRole } : {}) };
   }
   private view(d: MockDeal): DealResponse {
     const ins = this.inspection(d);

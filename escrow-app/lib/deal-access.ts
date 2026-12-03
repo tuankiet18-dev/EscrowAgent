@@ -130,6 +130,9 @@ export async function partyView<T extends object>(tx: Sql, id: string, role: Par
     'SELECT role, first_seen_at IS NOT NULL AS seen FROM deal_access WHERE deal_id=$1', [id]);
   const parties = {buyer:false, seller:false};
   for (const row of rows) parties[row.role] = row.seen;
+  const made = await tx.query<{ creator: Party | null }>(
+    "SELECT payload->>'creatorRole' AS creator FROM events WHERE deal_id=$1 AND type='DEAL_CREATED' LIMIT 1", [id]);
+  const creatorRole = made.rows[0]?.creator ?? undefined;
   const visible = role === 'seller' ? view : withoutPhotoCode(view);
-  return { ...hideOtherWallet(visible, role), viewerRole:role, parties };
+  return { ...hideOtherWallet(visible, role), viewerRole:role, parties, ...(creatorRole ? { creatorRole } : {}) };
 }
