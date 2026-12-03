@@ -1,23 +1,36 @@
 # DealMate (EscrowAgent)
 
-Sản phẩm dự thi MoMo Tech Contest 2026. Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng: dán đoạn chat, AI lập bảng cam kết, hai bên xác nhận, tiền khóa trong ví demo, bằng chứng nhận hàng được AI đọc và code so với cam kết.
+Sản phẩm dự thi MoMo Tech Contest 2026 của nhóm 3 bé bé 3. **Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.**
 
-Ví là **mô phỏng**, không phải tiền thật, không liên kết với ví điện tử thật nào.
+Người mua dán đoạn chat (hoặc ảnh chụp chat), AI lập bảng cam kết, mỗi điều khoản kèm câu chat gốc và cảnh báo nếu chat có dấu hiệu lừa đảo. Hai bên đồng ý, tiền khóa trong ví giữ hộ. Người bán gửi hàng kèm ảnh có mã đối chiếu, người mua chụp ảnh kiểm hàng, code so từng mục với cam kết rồi mới chuyển tiền. Sai thì trả hàng, giảm giá hoặc nhờ nhân viên DealMate phân xử. AI chỉ đọc và viết; so sánh, chuyển trạng thái và chuyển tiền do code làm.
 
-## Tài liệu
+Ví, đơn vị vận chuyển và nhân viên là **mô phỏng**; không phải tiền thật, không liên kết ví điện tử hay đơn vị vận chuyển thật nào.
+
+## Dùng thử
+
+- **Link:** https://dealmate-escrow.vercel.app/
+- **Hướng dẫn sử dụng một trang (tài khoản dùng thử, luồng từng bước, chat và ảnh mẫu):** [docs/huong-dan-giam-khao.pdf](docs/huong-dan-giam-khao.pdf)
+
+## Mã nguồn
+
+Ứng dụng nằm ở [`escrow-app/`](escrow-app/). Cách chạy, công nghệ, biến môi trường, tài sản có sẵn, thư viện mã nguồn mở và công cụ AI đã dùng: xem [escrow-app/README.md](escrow-app/README.md).
+
+Tóm tắt: Next.js 16, React 19, TypeScript, Tailwind CSS 4, Postgres (Neon), zod, OpenAI API, Vitest (358 test). Triển khai trên Vercel.
+
+```bash
+cd escrow-app
+npm ci
+cp .env.example .env.local   # đặt NEXT_PUBLIC_API_MODE=mock để chạy không cần cơ sở dữ liệu và AI
+npm run dev                  # http://localhost:3000
+```
+
+## Tài liệu trong repo
 
 | File | Nội dung |
 |---|---|
-| [escrow-spec.md](escrow-spec.md) | Spec chốt, nguồn đúng duy nhất cho hành vi sản phẩm |
-| [escrow-plan.md](escrow-plan.md) | Kế hoạch theo task (T0–T15), người phụ trách, test |
-| [phan-cong-team.md](phan-cong-team.md) | Phân công 3 người theo yêu cầu nộp của BTC, lịch theo ngày |
-| [escrow-build-plan.md](escrow-build-plan.md) | Tổng quan phạm vi và rủi ro |
-| [phan-tich-escrowagent-vs-mandatevault.md](phan-tich-escrowagent-vs-mandatevault.md) | Pháp lý, đối thủ, luồng tranh chấp |
-| [docs/mockups/first-screen.html](docs/mockups/first-screen.html) | Mockup màn hình đầu (chọn phương án A) |
-| [spike/](spike/README.md) | Bài thử AI: trích cam kết từ chat, đọc ảnh |
-
-Ứng dụng sẽ nằm ở `escrow-app/` (Next.js + Postgres, deploy trên Vercel), xem Task 0 trong plan.
-
-## Hạn
-
-Nộp trước 23:59:59 ngày 03/12/2026; freeze tính năng 12:00 ngày 02/12; sản phẩm chạy online đến hết 11/12/2026.
+| [escrow-spec.md](escrow-spec.md) | Spec: các quyết định, máy trạng thái, API, dữ liệu, câu chữ |
+| [escrow-plan.md](escrow-plan.md) | Kế hoạch theo task, test và tiêu chí xong |
+| [docs/luong-he-thong.md](docs/luong-he-thong.md) | Sơ đồ luồng hệ thống |
+| [docs/kich-ban-demo.md](docs/kich-ban-demo.md), [docs/kich-ban-video.md](docs/kich-ban-video.md) | Kịch bản demo và video |
+| [docs/ma-tran-kiem-thu.md](docs/ma-tran-kiem-thu.md) | Ma trận kiểm thử thủ công |
+| [spike/](spike/README.md) | Bài thử AI ban đầu: trích cam kết từ chat, đọc ảnh |
