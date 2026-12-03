@@ -401,6 +401,11 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
   /* Ô tải: khối nhấp nháy thay chữ "Đang mở…" */
   .dm-skeleton { background: linear-gradient(100deg,#e6ece8 30%,#f4f7f3 50%,#e6ece8 70%); background-size: 220% 100%; animation: dm-skel 1.3s linear infinite; }
   @keyframes dm-skel { to { background-position: -120% 0; } }
+  /* Hero: ánh sáng lướt qua chữ nghiêng, vòng sáng nhấp nháy quanh nút tạo giao dịch */
+  .dm-copy h1 em { width: fit-content; color: transparent; -webkit-text-fill-color: transparent; background: linear-gradient(100deg,var(--dm-mint) 40%,#fff 50%,var(--dm-mint) 60%) 100% 0 / 220% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: dm-shimmer 6s ease-in-out 1.4s infinite; }
+  @keyframes dm-shimmer { 0% { background-position: 100% 0; } 35%,100% { background-position: 0 0; } }
+  .dm-hero .dm-bright:not(:hover):not(:focus-visible):not([aria-expanded=true]) { animation: dm-ring 2.2s ease-out 1.6s infinite; }
+  @keyframes dm-ring { 0% { box-shadow: 0 0 0 0 #abf2d299; } 70%,100% { box-shadow: 0 0 0 13px #abf2d200; } }
 }
 .dm-button:focus-visible,.dm-nav a:focus-visible,.dm-features button:focus-visible,.dm-faq summary:focus-visible { outline: 2px solid var(--dm-teal); outline-offset: 2px; }
 
