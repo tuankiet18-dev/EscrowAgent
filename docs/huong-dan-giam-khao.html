@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   :root { --ink:#0c2437; --soft:#4c6170; --paper:#f7f8f4; --line:#cdd9d3; --navy:#0d2942; --mint:#abf2d2; --teal:#116450; --tint:#e5eee7; }
   html, body { width: 210mm; height: 297mm; }
-  body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); font-size: 7.6pt; line-height: 1.25; padding: 0 9mm 3mm; }
+  body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); font-size: 7.6pt; line-height: 1.25; padding: 0 9mm 0; }
   a { color: inherit; text-decoration: none; }
   header { margin: 0 -9mm; padding: 4.5mm 9mm 3.2mm; background: var(--navy); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
   h1 { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 16pt; font-weight: 700; letter-spacing: -.02em; }
@@ -31,7 +31,7 @@
   li { margin: .25mm 0; }
   li::marker { color: var(--teal); }
   .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; }
-  .chat { margin-top: .8mm; padding: 1.2mm 2mm; border: .25mm solid var(--line); border-left: 1mm solid var(--mint); border-radius: 1mm; background: #fff; font-family: Consolas, "Courier New", monospace; font-size: 7.6pt; line-height: 1.35; white-space: pre-wrap; }
+  .chat { margin-top: .8mm; padding: 1.2mm 2mm; border: .25mm solid var(--line); border-left: 1mm solid var(--mint); border-radius: 1mm; background: #fff; font-family: Consolas, "Courier New", monospace; font-size: 7.4pt; line-height: 1.28; white-space: pre-wrap; }
   .note { background: var(--tint) !important; }
   .brand { margin-top: 1.6mm; color: var(--soft); }
   .brand b { color: var(--teal); }
@@ -83,25 +83,27 @@
     <h2>4. Dùng chat và ảnh của bạn</h2>
     <ul>
       <li>Dán chat thật, món hàng bất kỳ; mục ảnh không đọc được thì người mua tự chấm.</li>
-      <li>Ảnh PNG/JPEG, tối đa 4 ảnh mỗi lần; mục chưa rõ bấm <b>Chụp lại</b> (2 lần). iPhone qua Safari tự đổi sang JPEG.</li>
+      <li>Ảnh PNG/JPEG, tối đa 4 ảnh mỗi lần; mục chưa rõ bấm <b>Chụp lại</b> (2 lần).</li>
       <li>Giá 10.000đ đến 50.000.000đ; chat tối đa 6.000 ký tự; số điện thoại, số tài khoản được che trước khi gửi AI.</li>
-      <li>40 lượt AI mỗi phiên (tạo giao dịch 2, đọc ảnh 1). Hết lượt hoặc AI bận: dùng dữ liệu mẫu.</li>
-      <li>Bấm mà chưa thấy đổi: đợi vài giây hoặc tải lại trang.</li>
-      <li class="brand" style="list-style:none;margin-left:-4mm"><b>DealMate.</b> MoMo Tech Contest 2026 · Nhóm 3 bé bé 3</li>
+      <li>40 lượt AI mỗi phiên (tạo giao dịch 2, đọc ảnh 1). Hết lượt hoặc AI bận: dùng dữ liệu mẫu. Chưa thấy đổi: tải lại trang.</li>
     </ul>
+    <table style="margin-top:1mm">
+      <tr><th colspan="2">Ảnh mẫu (bấm tên file để mở và lưu)</th></tr>
+      <tr><td style="width:17%"><b>Ảnh chat</b></td><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/chat-mau.png">chat-mau.png</a>: chat mẫu bên phải, cho <b>Tải ảnh chat</b></td></tr>
+      <tr><td><b>Ảnh đúng</b></td><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png">gioi-thieu-dung.png</a> (IMEI 8842), <a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png">pin-dung.png</a> (pin 90%)</td></tr>
+      <tr><td><b>Ảnh sai</b></td><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png">gioi-thieu-sai.png</a> (IMEI 8824), <a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png">pin-sai.png</a> (pin 81%)</td></tr>
+    </table>
+    <p class="brand"><b>DealMate.</b> Nhóm 3 bé bé 3 · MoMo Tech Contest 2026</p>
   </div>
   <div>
     <h2>Dữ liệu mẫu</h2>
     <b>Đoạn chat</b> <span class="muted">(khớp ảnh đúng)</span>
     <div class="chat">Bán: Mình pass iPhone 15 Pro 256GB màu titan tự nhiên, pin từ 90%, IMEI đuôi 8842, khung không trầy. Giá 15 triệu, giao trong 2 ngày.
 Mua: Ok chốt, mình dùng DealMate giữ tiền nhé.</div>
-    <table style="margin-top:1mm">
-      <tr><th>Ảnh mẫu (mở link để lưu)</th><th>Cho thấy</th></tr>
-      <tr><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png">/anh-mau/gioi-thieu-dung.png</a></td><td>IMEI 8842</td></tr>
-      <tr><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png">/anh-mau/pin-dung.png</a></td><td>Pin 90%</td></tr>
-      <tr><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png">/anh-mau/gioi-thieu-sai.png</a></td><td>IMEI 8824</td></tr>
-      <tr><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png">/anh-mau/pin-sai.png</a></td><td>Pin 81%</td></tr>
-    </table>
+    <div style="margin-top:.8mm"><b>Chat lừa đảo</b> <span class="muted">(dán để xem cảnh báo)</span></div>
+    <div class="chat">Mua: Mình dùng DealMate giữ tiền cho an toàn nha.
+Bán: iPhone 13 128GB 6 triệu. Mất công lắm, chuyển khoản trước đi, qua Telegram mình gửi số tài khoản.
+Bán: Nhanh nha, 5 phút nữa mình bán người khác.</div>
   </div>
 </div>
 
