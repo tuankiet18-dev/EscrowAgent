@@ -247,3 +247,10 @@ it('tells each party who created the deal so the invited side can be welcomed', 
     }
   }
 });
+
+it('gives each party the other side reputation as counts only, null while that side has no account', async () => {
+  const { draft, path, ctx } = await newDraft();
+  const { buyer } = tokens(draft);
+  const view = await partyView(await read(request(path, buyer), ctx), 'buyer');
+  expect(view.counterparty).toEqual({ reputation: null });
+});

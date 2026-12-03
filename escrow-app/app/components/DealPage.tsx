@@ -9,6 +9,7 @@ import { ProductFooter, ProductNav } from './product-nav';
 import { CountUp, ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
 import { LinkCheck } from './link-check';
+import { ReputationCard } from './reputation-card';
 import { InviteWelcome, dismissInviteWelcome, showInviteWelcome } from './invite-welcome';
 import { StepperBar } from './Chrome';
 import { ShipmentCard } from './Aside';
@@ -132,6 +133,7 @@ export default function DealPage({ id }: { id: string }) {
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
+        <ReputationCard who={other} reputation={v.counterparty?.reputation ?? null} />
         <LinkCheck dealId={v.dealId}/>
       </aside></div>
       <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>

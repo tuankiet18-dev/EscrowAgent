@@ -5,6 +5,7 @@ import { APP_NAME } from '../../lib/config';
 import { ROLE_NAME, money } from '../../lib/client/labels';
 import { Button } from './ui';
 import { LinkCheck } from './link-check';
+import { ReputationCard } from './reputation-card';
 
 const key = (id: string) => `dm-welcome-${id}`;
 
@@ -37,6 +38,7 @@ export function InviteWelcome({ deal: v, onContinue, onDecline, host }: {
       </div>
       <ol className="dm-welcome-steps">{STEPS[you].map(s => <li key={s}>{s}</li>)}</ol>
       <p className="dm-welcome-free">Tham gia không mất phí.</p>
+      <ReputationCard who={v.creatorRole ?? 'seller'} reputation={v.counterparty?.reputation ?? null} />
       <LinkCheck dealId={v.dealId} host={host} />
       <div className="dm-welcome-actions">
         <Button variant="primary" onClick={onContinue}>Xem cam kết</Button>

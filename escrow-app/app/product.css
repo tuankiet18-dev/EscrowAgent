@@ -484,3 +484,8 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
 .dm-welcome-free { margin:0; font-weight:600; color:var(--dm-ink); }
 .dm-welcome-actions { display:flex; flex-wrap:wrap; gap:10px; }
 .dm-welcome-steps li + li { margin-top:10px; }
+
+/* Uy tín bên kia: một dòng số đếm, giọng trung tính. */
+.dm-reputation { border:1px solid var(--dm-line); border-radius:12px; padding:14px 16px; background:#fff; font-size:13px; color:var(--dm-soft); }
+.dm-reputation h3 { display:flex; align-items:center; gap:7px; margin:0 0 6px; color:var(--dm-ink); font-size:14px; font-weight:650; }
+.dm-reputation p { margin:0 0 6px; color:var(--dm-ink); font-size:15px; font-weight:600; line-height:1.4; }

@@ -90,6 +90,8 @@ export const DealViewSchema = z.object({
   viewerRole: z.enum(['buyer', 'seller']).optional(),
   /** Bên tạo giao dịch: để màn chào biết ai là người mời. */
   creatorRole: z.enum(['buyer', 'seller']).optional(),
+  /** Uy tín của bên kia, chỉ là số đếm; null khi bên kia chưa đăng nhập. */
+  counterparty: z.object({ reputation: z.object({ completed: z.number(), refunded: z.number(), split: z.number(), joined: z.string() }).nullable() }).optional(),
   parties: z.object({ buyer: z.boolean(), seller: z.boolean() }).optional(),
   // Chỉ có khi nhân viên đọc (bảng mô phỏng): phiên đích để tua giờ và đặt lại
   sessionId: z.string().optional(),
