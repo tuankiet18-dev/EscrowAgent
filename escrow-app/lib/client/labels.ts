@@ -13,6 +13,11 @@ export const SHIP_TEXT: Record<ShipStatusName, string> = {
 };
 
 export const TIER_BADGE = { 1: 'Tự kiểm bằng ảnh', 2: 'Bạn tự xem', 3: 'Bạn tự xác nhận' } as const;
+export const TIER_NOTE = {
+  1: 'DealMate đọc ảnh khi hàng tới rồi đối chiếu với các mục này.',
+  2: 'Bạn xem hàng và chọn Đạt hoặc Không đạt.',
+  3: 'Không kiểm được bằng ảnh, bạn tự xác nhận khi nhận hàng.',
+} as const;
 
 export const TERM_LABEL: Record<string, string> = {
   model: 'Tên máy', mau: 'Màu', dung_luong: 'Dung lượng', pin_toi_thieu_pct: 'Pin từ (%)',
