@@ -14,17 +14,17 @@
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-display: var(--font-bricolage), var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #dce4fd;
-  --color-brand-500: #4a72f0;
-  --color-brand-600: #2f5bea;
-  --color-brand-700: #2447c4;
-  --color-brand-900: #0e1726;
-  --color-ink-800: #1b2740;
-  --color-ink-900: #0e1726;
-  --color-ink-950: #080f1c;
-  --color-cream-50: #f3f6fa;
-  --color-cream-100: #d9dfe9;
+  --color-brand-50: #e9efea;
+  --color-brand-100: #cdd9d3;
+  --color-brand-500: #1d4d68;
+  --color-brand-600: #0d2942;
+  --color-brand-700: #091d30;
+  --color-brand-900: #0c2437;
+  --color-ink-800: #17354b;
+  --color-ink-900: #0c2437;
+  --color-ink-950: #07192a;
+  --color-cream-50: #f0f3ee;
+  --color-cream-100: #cdd9d3;
   --color-vault-400: #34d3a0;
   --color-vault-500: #1fbf8f;
   --color-vault-600: #0f8f6b;
@@ -37,8 +37,8 @@
 
 html { color-scheme: light; }
 body {
-  background: #e9edf3;
-  color: #0e1726;
+  background: #f7f8f4;
+  color: #0c2437;
   -webkit-font-smoothing: antialiased;
 }
 button, [role='tab'] { cursor: pointer; }
@@ -59,7 +59,7 @@ button:disabled { cursor: progress; }
 @keyframes shake { 0%, 100% { transform: translate(0); } 25% { transform: translate(-2px, 1px); } 60% { transform: translate(2px, -1px); } }
 @keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
 @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.45); } 100% { box-shadow: 0 0 0 10px rgb(37 99 235 / 0); } }
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgb(17 100 80 / 0.4); } 100% { box-shadow: 0 0 0 10px rgb(17 100 80 / 0); } }
 @keyframes flow { to { stroke-dashoffset: -24; } }
 
 .anim-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }

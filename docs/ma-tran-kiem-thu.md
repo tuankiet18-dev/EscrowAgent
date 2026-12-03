@@ -161,7 +161,7 @@ Bắt đầu từ trạng thái `DISPUTED` (D2).
 
 | # | Cách thử | Kết quả đúng |
 |---|---|---|
-| L1 | Dán chat 1 (iPhone 15 Pro, pin 90%, IMEI 8842) rồi **Tạo giao dịch an toàn** | Thẻ "Cam kết vừa tạo" và trang thỏa thuận có dòng nghiêng "Trích từ chat: “pin từ 90%”" dưới từng điều khoản và dưới giá |
+| L1 | Dán chat 1 (iPhone 15 Pro, pin 90%, IMEI 8842) rồi **Phân tích và lập cam kết** | Thẻ "Cam kết vừa tạo" và trang thỏa thuận có dòng nghiêng "Trích từ chat: “pin từ 90%”" dưới từng điều khoản và dưới giá |
 | L2 | Sửa giá trị của một điều khoản rồi lưu | Câu trích của điều khoản đó biến mất (không để căn cứ cũ cho giá trị mới) |
 | L3 | Dán chat lừa đảo: bán iPhone giá thấp, đòi cọc trước qua số tài khoản, hối thúc "10 phút nữa", rủ sang Telegram | Thẻ "Cảnh báo trước khi đặt tiền" liệt kê từng dấu hiệu kèm câu trích nguyên văn; số tài khoản trong câu trích hiện `[STK]` |
 | L4 | Mở bước "Đặt tiền vào giữ hộ" của giao dịch L3 | Thẻ cảnh báo vẫn hiện; việc đặt tiền vẫn do người mua quyết định |

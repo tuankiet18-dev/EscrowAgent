@@ -1,8 +1,15 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export function ProductMotion({children}: {children: ReactNode}) {
   const root = useRef<HTMLDivElement>(null);
+  // Chỉ ẩn phần tử chờ hiện khi JS đã chạy và người dùng không tắt chuyển động
+  useLayoutEffect(() => {
+    const surface = root.current;
+    if (!surface || typeof window.matchMedia !== 'function' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    surface.classList.add('dm-armed');
+    return () => surface.classList.remove('dm-armed');
+  }, []);
   useEffect(() => {
     const surface = root.current;
     if (!surface || typeof window.matchMedia !== 'function') return;
@@ -41,4 +48,26 @@ export function ProductMotion({children}: {children: ReactNode}) {
     };
   }, []);
   return <div ref={root}>{children}</div>;
+}
+
+/** Số tiền chạy từ giá trị cũ sang giá trị mới. Tắt chuyển động thì hiện luôn. */
+export function CountUp({value, format}: {value: number; format: (n: number) => string}) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    if (start === value || typeof window.matchMedia !== 'function' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      from.current = value; setShown(value); return;
+    }
+    const t0 = performance.now(), dur = 900;
+    let frame = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+      setShown(Math.round(start + (value - start) * eased));
+      if (k < 1) frame = requestAnimationFrame(tick); else from.current = value;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); from.current = value; };
+  }, [value]);
+  return <>{format(shown)}</>;
 }

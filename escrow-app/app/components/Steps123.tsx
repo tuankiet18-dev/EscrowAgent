@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { Banknote, CheckCircle2, FileCheck2, PackageX, ShieldAlert, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { Banknote, Check, CheckCircle2, Clock, Eye, FileCheck2, PackageX, ScanSearch, ShieldAlert, ShieldCheck, Sparkles, UserCheck, Wallet } from 'lucide-react';
 import { APP_NAME, APP_SUBTITLE } from '../../lib/config';
 import type { DealResponse, PresetId } from '../../lib/api-types';
-import { TERM_LABEL, TEXT, TIER_BADGE, money } from '../../lib/client/labels';
+import { TERM_LABEL, TEXT, TIER_BADGE, TIER_NOTE, money } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { Badge, Button, Card, ErrorText, Notice, Row, cx, inputCls } from './ui';
 import type { Ctx } from './useDeal';
@@ -66,7 +66,7 @@ export function StartCard({ busy, error, onStart }: {
   );
 }
 
-const TIER_TONE = { 1: 'info', 2: 'warn', 3: 'mute' } as const;
+const TIER_ICON = { 1: ScanSearch, 2: Eye, 3: UserCheck } as const;
 
 /** Bước 2: thỏa thuận, sửa, hai bên xác nhận hoặc người bán từ chối. */
 /** Dấu hiệu lừa đảo AI tìm thấy trong chat, kèm câu trích nguyên văn. Chỉ cảnh báo, không đổi trạng thái hay tiền. */
@@ -76,7 +76,7 @@ export function RiskSignals({ v }: { v: Pick<DealResponse, 'riskSignals'> }) {
   return (
     <section aria-label="Cảnh báo trước khi đặt tiền" className="mb-4 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-900"><ShieldAlert className="size-4" aria-hidden />Cảnh báo trước khi đặt tiền</h3>
-      <div className="mt-1 text-xs text-amber-900/80">AI đọc đoạn chat và thấy các dấu hiệu lừa đảo thường gặp dưới đây. Giữ tiền qua {APP_NAME} để không mất tiền nếu người kia không giao đúng hàng.</div>
+      <div className="mt-1 text-xs text-amber-900/80">AI tìm thấy dấu hiệu rủi ro trong các câu trích bên dưới. Bạn có thể đọc lại đoạn chat trước khi quyết định đặt tiền.</div>
       <ul className="mt-2 space-y-1.5">
         {signals.map(s => (
           <li key={s.kind} className="text-sm text-ink-900">
@@ -92,7 +92,7 @@ export function RiskSignals({ v }: { v: Pick<DealResponse, 'riskSignals'> }) {
 /** Câu chat làm căn cứ cho một điều khoản (AI trích, code đã kiểm có thật trong chat). */
 export function Quote({ text }: { text?: string }) {
   if (!text) return null;
-  return <div className="mt-0.5 text-xs text-ink-900/55"><span className="sr-only">Trích từ chat: </span><span aria-hidden className="mr-1 not-italic">Trích từ chat:</span><span className="italic">“{text}”</span></div>;
+  return <div className="mt-0.5 line-clamp-2 text-xs text-ink-900/55"><span className="sr-only">Trích từ chat: </span><span aria-hidden className="mr-1">Trích từ chat:</span><span className="italic">“{text}”</span></div>;
 }
 
 export function TermsCard({ ctx }: { ctx: Ctx }) {
@@ -134,30 +134,44 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
           {!showInputs ? <Quote text={v.priceQuote} /> : null}
         </div>
       </div>
-      <ul className="divide-y divide-cream-100 rounded-lg ring-1 ring-cream-100">
-        {v.terms.map(t => (
-          <li key={t.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-3">
-            <div className="min-w-0">
-              <div className="text-xs text-ink-900/60">
-                {TERM_LABEL[t.key] ?? t.key}
-                {v.canXemKy.includes(t.key) ? <span title="AI không chắc, hãy kiểm tra lại" aria-label="AI không chắc" className="ml-1 text-amber-600">⚠</span> : null}
-              </div>
-              {showInputs
-                ? <input aria-label={TERM_LABEL[t.key]} value={edits[t.key] ?? t.value}
-                    onChange={e => setEdits(s => ({ ...s, [t.key]: e.target.value }))} className={cx(inputCls, 'mt-1 w-56 py-1.5')} />
-                : <><div className="font-medium text-ink-900">{t.value}</div><Quote text={t.quote} /></>}
-            </div>
-            <Badge tone={TIER_TONE[t.tier]}>{TIER_BADGE[t.tier]}</Badge>
-          </li>
-        ))}
-      </ul>
+      {([1, 2, 3] as const).map(tier => {
+        const items = v.terms.filter(t => t.tier === tier);
+        if (!items.length) return null;
+        const Icon = TIER_ICON[tier];
+        return (
+          <section key={tier} aria-label={TIER_BADGE[tier]} className="mb-3 overflow-hidden rounded-xl ring-1 ring-cream-100">
+            <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 bg-cream-50 px-4 py-2.5">
+              <Icon className="size-4 shrink-0 text-brand-600" aria-hidden />
+              <h3 className="text-sm font-semibold text-ink-900">{TIER_BADGE[tier]}</h3>
+              <span className="rounded-full bg-white px-2 text-xs font-medium text-ink-900/60 ring-1 ring-cream-100">{items.length}</span>
+              <p className="basis-full text-xs text-ink-900/60 sm:ml-1 sm:basis-auto">{TIER_NOTE[tier]}</p>
+            </header>
+            <ul className="divide-y divide-cream-100">
+              {items.map(t => (
+                <li key={t.key} className="grid gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline">
+                  <div className="text-sm text-ink-900/60">
+                    {TERM_LABEL[t.key] ?? t.key}
+                    {v.canXemKy.includes(t.key) ? <span title="AI không chắc, hãy kiểm tra lại" aria-label="AI không chắc" className="ml-1.5 rounded-full bg-amber-50 px-1.5 text-xs font-medium text-amber-900">kiểm tra lại</span> : null}
+                  </div>
+                  <div className="min-w-0">
+                    {showInputs
+                      ? <input aria-label={TERM_LABEL[t.key]} value={edits[t.key] ?? t.value}
+                          onChange={e => setEdits(s => ({ ...s, [t.key]: e.target.value }))} className={cx(inputCls, 'w-full py-1.5 sm:max-w-xs')} />
+                      : <><div className="font-medium text-ink-900">{t.value}</div><Quote text={t.quote} /></>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {v.missingInfo.length ? (
         <p className="mt-3 text-sm text-ink-900/60"><b className="font-semibold text-ink-900/80">Thông tin còn thiếu (gợi ý, không bắt buộc): </b>{v.missingInfo.map(k => ({ coc_vnd: 'tiền cọc', han_ban_giao: 'hạn bàn giao' } as Record<string, string>)[k] ?? k).join('; ')}.</p>
       ) : null}
-      <div className="mt-4 flex items-center gap-4 text-sm">
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-ink-900/60">Đã đồng ý</span>
-        <Badge tone={v.confirmed.buyer ? 'ok' : 'mute'}>Người mua {v.confirmed.buyer ? '✓' : '…'}</Badge>
-        <Badge tone={v.confirmed.seller ? 'ok' : 'mute'}>Người bán {v.confirmed.seller ? '✓' : '…'}</Badge>
+        <Badge tone={v.confirmed.buyer ? 'ok' : 'mute'}>{v.confirmed.buyer ? <Check className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}Người mua{v.confirmed.buyer ? ' đã đồng ý' : ' chưa đồng ý'}</Badge>
+        <Badge tone={v.confirmed.seller ? 'ok' : 'mute'}>{v.confirmed.seller ? <Check className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}Người bán{v.confirmed.seller ? ' đã đồng ý' : ' chưa đồng ý'}</Badge>
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         {showInputs ? <Button variant="primary" disabled={ctx.busy || !dirty} onClick={save}>Lưu sửa đổi</Button> : null}

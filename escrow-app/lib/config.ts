@@ -21,6 +21,8 @@ export const RETURN_RECEIVE_MS = 3 * DAY; // bên bán xác nhận hàng trả, 
 export const CONF_MIN = 0.8;
 export const MAX_RETAKES = 2;
 export const CHAT_MAX_CHARS = 6000;
+/** Số ảnh chụp đoạn chat đọc được trong một lần chọn (mỗi ảnh một lượt AI). */
+export const CHAT_IMAGES_MAX = 3;
 export const IMAGE_MAX_BYTES = 3 * 1024 * 1024;
 export const IMAGE_MAX_EDGE_PX = 1600;
 export const IMAGE_JPEG_QUALITY = 0.8;

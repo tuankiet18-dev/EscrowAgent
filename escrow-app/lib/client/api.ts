@@ -49,6 +49,8 @@ export interface Api {
   /** Tua đồng hồ. `sessionIds`: phiên của các giao dịch đang xem; không truyền thì dùng phiên của giao dịch đọc gần nhất. */
   advance(hours: number, sessionIds?: string[]): Promise<void>;
   createDeal(b: Body<'createDeal'>): Promise<DealResponse>;
+  /** AI chép một ảnh chụp đoạn chat thành văn bản (đã che thông tin cá nhân) để người dùng xem lại. Không tạo giao dịch. */
+  readChatImage(image: File): Promise<string>;
   getDeal(id: string): Promise<DealResponse>;
   editTerms(id: string, b: Body<'terms'>): Promise<DealResponse>;
   confirm(id: string, b: Body<'confirm'>): Promise<DealResponse>;
@@ -131,6 +133,8 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     reset: () => later(() => mock.reset()),
     advance: h => later(() => { mock.advance(h); }),
     createDeal: b => later(() => mock.createDeal(b)),
+    // Mock không gọi AI: báo rõ thay vì trả một đoạn chat bịa.
+    readChatImage: () => Promise.reject(new ApiException(503, 'AiUnavailable', 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh chụp chat. Hãy dán chữ của đoạn chat.')),
     getDeal: id => as(mock, id, () => mock.getDeal(id)),
     editTerms: (id, b) => as(mock, id, () => mock.editTerms(id, b)),
     confirm: (id, b) => as(mock, id, () => mock.confirm(id, b)),
@@ -258,6 +262,11 @@ export function createRealApi(): Api {
       for (const sessionId of targets) await request('POST', '/api/session/advance', { sessionId, hours }, undefined, key);
     },
     createDeal: b => deal('POST', '/api/deals', b),
+    readChatImage: async image => {
+      const data = await request('POST', '/api/chat-image', buildForm(null, { image })) as { chat?: unknown };
+      if (typeof data?.chat !== 'string') throw new ApiException(502, 'ContractMismatch', 'Máy chủ không trả đoạn chat đọc từ ảnh.');
+      return data.chat;
+    },
     getDeal: async id => {
       if (staffKey || staffAccount) {
         const data = await request('GET', `/api/deals/${id}?role=arbiter`, undefined, undefined, staffKey);

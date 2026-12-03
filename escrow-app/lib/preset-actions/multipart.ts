@@ -199,3 +199,14 @@ export async function readUpload(request: Request, action: UploadAction) {
   }
   return { key, photos };
 }
+
+/** Một ảnh chụp đoạn chat (trường `image`), kiểm như ảnh bằng chứng nhưng không gắn với giao dịch nào. */
+export async function readChatImageUpload(request: Request): Promise<{ bytes: Buffer; mime: ImageMime }> {
+  if (mediaType(request) !== 'multipart/form-data') throw invalid();
+  const form = await boundedFormData(request);
+  for (const name of form.keys()) if (name !== 'image') throw invalid();
+  const files = form.getAll('image');
+  if (files.length !== 1) throw invalid();
+  const { bytes, mime } = await readImage('inspect', files[0]);
+  return { bytes, mime };
+}

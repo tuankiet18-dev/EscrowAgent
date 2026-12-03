@@ -61,12 +61,12 @@ export function Notice({ tone, children, className }: { tone: Tone; children: Re
 }
 
 const BADGE: Record<'info' | 'ok' | 'warn' | 'bad' | 'mute', string> = {
-  info: 'border-brand-600/30 bg-brand-50 text-brand-700', ok: 'border-vault-500/40 bg-emerald-50 text-emerald-800',
-  warn: 'border-amber-500/40 bg-amber-50 text-amber-900', bad: 'border-coral-500/40 bg-rose-50 text-rose-800',
-  mute: 'border-cream-100 bg-cream-50 text-ink-900/70',
+  info: 'bg-brand-50 text-brand-700', ok: 'bg-emerald-50 text-emerald-800',
+  warn: 'bg-amber-50 text-amber-900', bad: 'bg-rose-50 text-rose-800',
+  mute: 'bg-cream-50 text-ink-900/70 ring-1 ring-inset ring-cream-100',
 };
 export function Badge({ tone = 'mute', children }: { tone?: keyof typeof BADGE; children: ReactNode }) {
-  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-xs font-semibold', BADGE[tone])}>{children}</span>;
+  return <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', BADGE[tone])}>{children}</span>;
 }
 
 export function SimTag({ children = 'mô phỏng' }: { children?: ReactNode }) {
