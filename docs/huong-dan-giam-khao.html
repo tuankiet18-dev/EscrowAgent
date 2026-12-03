@@ -43,17 +43,17 @@
   <h1>DealMate<b>.</b> hướng dẫn sử dụng</h1>
   <a class="url" href="https://dealmate-escrow.vercel.app">dealmate-escrow.vercel.app</a>
 </header>
-<p class="lead">DealMate giữ hộ tiền khi mua bán qua chat: người mua đặt tiền vào DealMate, người bán gửi hàng, người mua kiểm bằng ảnh. Tiền chỉ tới người bán khi hàng đúng như đã hẹn; sai thì trả hàng, giảm giá hoặc nhờ DealMate phân xử. AI chỉ đọc chat và ảnh, quy tắc cố định quyết định chuyển tiền. Ví, vận chuyển và nhân viên là mô phỏng.</p>
+<p class="lead">DealMate giữ hộ tiền khi mua bán qua chat. Tiền chỉ tới người bán khi hàng đúng như đã hẹn; sai thì trả hàng, giảm giá hoặc nhờ DealMate phân xử. AI chỉ đọc chat và ảnh, quy tắc cố định quyết định chuyển tiền. Ví, vận chuyển và nhân viên là mô phỏng.</p>
 
 <h2>1. Tài khoản dùng thử</h2>
 <table>
   <tr><th style="width:16%">Vai</th><th style="width:27%">Email</th><th style="width:17%">Mật khẩu</th><th>Vai trò trong hệ thống</th></tr>
-  <tr><td>Người mua</td><td class="mono">mua@dealmate.demo</td><td class="mono">dealmate2026</td><td>Lập giao dịch, đặt tiền, kiểm hàng, khiếu nại (ví 50.000.000đ mỗi giao dịch)</td></tr>
-  <tr><td>Người bán</td><td class="mono">ban@dealmate.demo</td><td class="mono">dealmate2026</td><td>Đồng ý cam kết, gửi hàng, trả lời khiếu nại, nhận hàng trả</td></tr>
+  <tr><td>Người mua</td><td class="mono">mua@dealmate.demo</td><td class="mono">dealmate2026</td><td>Lập giao dịch, đặt tiền, kiểm hàng (ví 50.000.000đ)</td></tr>
+  <tr><td>Người bán</td><td class="mono">ban@dealmate.demo</td><td class="mono">dealmate2026</td><td>Đồng ý, gửi hàng, xử lý khiếu nại, nhận hàng trả</td></tr>
   <tr><td>Nhân viên</td><td class="mono">nhanvien@dealmate.demo</td><td class="mono">St-SGrKmeoqRRir</td><td>Phân xử, tua đồng hồ (<code>/mo-phong</code>)</td></tr>
   <tr><td>Vận chuyển</td><td class="mono">vanchuyen@dealmate.demo</td><td class="mono">Ca-2lv5eveMSQwU</td><td>Báo trạng thái vận đơn, tạo sự cố (<code>/mo-phong</code>)</td></tr>
 </table>
-<p style="margin-top:.6mm">Mở <b>2 cửa sổ</b>: thường cho người mua, <b>ẩn danh</b> cho người bán. Trang đăng nhập có nút <b>Điền sẵn</b>.</p>
+<p style="margin-top:.6mm">Mỗi tài khoản một phiên riêng: cửa sổ thường cho người mua, <b>ẩn danh</b> cho người bán, <b>trình duyệt hoặc hồ sơ trình duyệt thứ ba</b> cho nhân viên và vận chuyển (đăng nhập trong cửa sổ đang mở sẽ thay tài khoản của cửa sổ đó). Trang đăng nhập có nút <b>Điền sẵn</b>.</p>
 
 <h2>2. Một giao dịch từ đầu đến cuối <span class="muted" style="font-weight:400">(dòng màu xanh: cách thử nhanh bằng dữ liệu mẫu)</span></h2>
 <table>
@@ -68,10 +68,10 @@
 <h2>3. Khi có vấn đề <span class="muted" style="font-weight:400">(mỗi dòng là một giao dịch mới)</span></h2>
 <table>
   <tr><th style="width:19%">Tình huống</th><th style="width:50%">Cách thử</th><th>Kết quả</th></tr>
-  <tr><td><b>Hàng không đúng</b></td><td>Tạo bằng <b>Chat mẫu, ảnh sai</b> (trong mục <b>Chat mẫu và hồ sơ có sẵn</b>); bước 5 báo pin 81%, IMEI 8824 không đạt; <b>Báo hàng không đúng</b>. Người bán chọn:<br>• <b>Nhận lại hàng và hoàn tiền</b>: người mua <b>Tạo vận đơn trả</b>, người bán xác nhận.<br>• <b>Gửi đề nghị</b> giảm giá: người mua <b>Đồng ý, giữ hàng</b> hoặc <b>Từ chối</b>.<br>• <b>Nhờ DealMate xem</b>: nhân viên ở <code>/mo-phong</code> ghi lý do, chọn <b>Hoàn tiền</b>, <b>Chuyển tiền cho người bán</b> hoặc <b>Chia</b>.</td><td>Tiền giữ suốt quá trình.<br>• "ĐÃ HOÀN TIỀN"; hàng trả hỏng thì sang nhân viên.<br>• "ĐÃ CHIA TIỀN" hoặc sang nhân viên.<br>• Tiền đi theo quyết định, có lý do.</td></tr>
+  <tr><td><b>Hàng không đúng</b></td><td>Tạo bằng <b>Chat mẫu, ảnh sai</b> (trong mục <b>Chat mẫu và hồ sơ có sẵn</b>); bước 5 báo pin 81%, IMEI 8824 không đạt; <b>Báo hàng không đúng</b>. Người bán chọn:<br>• <b>Nhận lại hàng và hoàn tiền</b>: người mua <b>Tạo vận đơn trả</b>; hàng tới, người bán bấm <b>Đọc mã từ ảnh đã lưu</b> (ảnh riêng: tải ảnh mã định danh trước), chọn <b>Đúng như lúc gửi</b>, <b>Xác nhận</b>.<br>• <b>Gửi đề nghị</b> giảm giá: người mua <b>Đồng ý, giữ hàng</b> hoặc <b>Từ chối</b>.<br>• <b>Nhờ DealMate xem</b>: nhân viên ở <code>/mo-phong</code> ghi lý do, chọn <b>Hoàn tiền</b>, <b>Chuyển tiền cho người bán</b> hoặc <b>Chia</b>.</td><td>Tiền giữ suốt quá trình.<br>• "ĐÃ HOÀN TIỀN"; hàng trả hỏng thì sang nhân viên.<br>• "ĐÃ CHIA TIỀN" hoặc sang nhân viên.<br>• Tiền đi theo quyết định, có lý do.</td></tr>
   <tr><td><b>Đòi chuyển khoản trước</b></td><td>Chọn hồ sơ <b>Người bán không đồng ý</b>; người bán bấm <b>Từ chối</b>.</td><td>Thẻ cảnh báo liệt kê dấu hiệu (chuyển khoản trước, né giữ hộ, hối thúc) kèm câu trích; "ĐÃ HỦY", không mất tiền.</td></tr>
   <tr><td><b>Sự cố vận chuyển</b></td><td>Vận chuyển ở <code>/mo-phong</code> bấm <b>Chuyển sang chế độ bấm tay</b>; khi hàng gửi: <b>Đã lấy hàng</b>, <b>Sự cố</b>, <b>Thất lạc</b>/<b>Hàng hỏng</b>. Xong bấm lại để tự chạy.</td><td>Sang nhân viên phân xử, tiền vẫn giữ.</td></tr>
-  <tr><td colspan="3" class="note">Các thời hạn: cuối trang giao dịch bấm <b>Bảng vận hành</b>, đăng nhập nhân viên ngay tại đó, bấm <b>Tua nhanh +24 giờ</b> đủ số lần ghi dưới đây.</td></tr>
+  <tr><td colspan="3" class="note">Các thời hạn: mở <code>/mo-phong</code> ở phiên nhân viên, bấm <b>Tua nhanh +24 giờ</b> đủ số lần ghi dưới đây. <b>Tua giờ áp cho mọi giao dịch đang mở</b>: thử lần lượt, xong một tình huống rồi mới tạo giao dịch cho tình huống sau.</td></tr>
   <tr><td><b>Không kiểm hàng</b></td><td>Hàng tới, người mua không làm gì; tua 1 lần.</td><td>Tự "ĐÃ CHUYỂN TIỀN".</td></tr>
   <tr><td><b>Người bán im lặng</b></td><td>Người mua báo hàng không đúng, người bán không trả lời; tua 1 lần.</td><td>Tự chuyển sang trả hàng để hoàn tiền.</td></tr>
   <tr><td><b>Người bán không gửi</b></td><td>Đã đặt tiền, người bán không gửi hàng; tua 3 lần.</td><td>Người mua bấm <b>Hủy và hoàn tiền</b>.</td></tr>
@@ -83,7 +83,7 @@
     <h2>4. Dùng chat và ảnh của bạn</h2>
     <ul>
       <li>Dán chat thật, món hàng bất kỳ; mục ảnh không đọc được thì người mua tự chấm.</li>
-      <li>Ảnh PNG/JPEG, tối đa 4 ảnh mỗi lần; mục chưa rõ bấm <b>Chụp lại</b> (2 lần).</li>
+      <li>Ảnh PNG/JPEG: ảnh chat tối đa 3 (chỉ đọc 3 ảnh đầu), ảnh kiểm hàng tối đa 4; mục chưa rõ bấm <b>Chụp lại</b> (2 lần).</li>
       <li>Giá 10.000đ đến 50.000.000đ; chat tối đa 6.000 ký tự; số điện thoại, số tài khoản được che trước khi gửi AI.</li>
       <li>40 lượt AI mỗi phiên (tạo giao dịch 2, đọc ảnh 1). Hết lượt hoặc AI bận: dùng dữ liệu mẫu. Chưa thấy đổi: tải lại trang.</li>
     </ul>
@@ -93,7 +93,6 @@
       <tr><td><b>Ảnh đúng</b></td><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-dung.png">gioi-thieu-dung.png</a> (IMEI 8842), <a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-dung.png">pin-dung.png</a> (pin 90%)</td></tr>
       <tr><td><b>Ảnh sai</b></td><td><a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/gioi-thieu-sai.png">gioi-thieu-sai.png</a> (IMEI 8824), <a class="mono" href="https://dealmate-escrow.vercel.app/anh-mau/pin-sai.png">pin-sai.png</a> (pin 81%)</td></tr>
     </table>
-    <p class="brand"><b>DealMate.</b> Nhóm 3 bé bé 3 · MoMo Tech Contest 2026</p>
   </div>
   <div>
     <h2>Dữ liệu mẫu</h2>
