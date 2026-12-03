@@ -27,6 +27,26 @@ export const TERM_LABEL: Record<string, string> = {
   bao_hanh: 'Bảo hành', giao_file: 'Giao file', so_lan_chinh_sua: 'Số lần chỉnh sửa', khac: 'Điều khác',
 };
 
+const DEVICE_KEYS = ['pin_toi_thieu_pct', 'imei_4_so_cuoi', 'serial_cuoi', 'chu_ky_sac_toi_da'];
+const NOT_PHOTOGRAPHED = ['giao_file', 'so_lan_chinh_sua', 'khac'];
+const isDevice = (keys: readonly string[]) => keys.some(k => DEVICE_KEYS.includes(k));
+
+/** Nhãn ô ảnh kiểm hàng: thiết bị có pin hoặc mã máy thì chụp màn Cài đặt, hàng khác chụp chính món hàng. */
+export function inspectionPhotoCopy(keys: readonly string[]) {
+  if (isDevice(keys)) return { label: 'Ảnh Cài đặt → Pin, Giới thiệu', hint: '' };
+  const named = keys.filter(k => !NOT_PHOTOGRAPHED.includes(k) && TERM_LABEL[k]).map(k => TERM_LABEL[k]);
+  return {
+    label: 'Ảnh món hàng, thấy rõ các mục cần kiểm',
+    hint: named.length ? `Chụp rõ: ${named.join(', ')}.` : 'Chụp rõ món hàng nhận được.',
+  };
+}
+
+/** Nhãn ô ảnh mã nhận diện khi gửi hàng. */
+export function idPhotoCopy(keys: readonly string[]) {
+  if (isDevice(keys)) return { label: 'Ảnh mã máy (không bắt buộc)', hint: 'Cài đặt → Giới thiệu, hoặc tem serial.' };
+  return { label: 'Ảnh tem hoặc số hiệu sản phẩm (nếu có)', hint: 'Tem, số hiệu hoặc mã sản phẩm trên hàng, nếu có.' };
+}
+
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const EXTRA_LABEL: Record<string, string> = { coc_vnd: 'Tiền cọc', han_ban_giao: 'Hạn bàn giao' };
 
