@@ -2,6 +2,8 @@
 // Giá trị theo escrow-spec.md (quyết định 8, mục 5, 8, 13) và escrow-plan.md Phụ lục A6.
 
 export const APP_NAME = 'DealMate';
+/** Tên miền chính thức: người dùng đối chiếu để không nhầm với trang giữ tiền giả mạo. */
+export const APP_HOST = 'dealmate-escrow.vercel.app';
 export const APP_TAGLINE = 'Giao dịch an tâm, kết nối xứng tầm.';
 export const APP_SUBTITLE = 'Tiền của bạn được giữ hộ, chỉ chuyển cho người bán khi bạn nhận đúng hàng.';
 

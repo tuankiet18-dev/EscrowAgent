@@ -14,8 +14,8 @@ async function main() {
   const staffPassword = process.env.SEED_STAFF_PASSWORD || random();
   const carrierPassword = process.env.SEED_CARRIER_PASSWORD || random();
   const accounts: { email: string; name: string; role: AccountRole; password: string }[] = [
-    { email: 'mua@dealmate.demo', name: 'Người mua mẫu', role: 'user', password: DEMO_PASSWORD },
-    { email: 'ban@dealmate.demo', name: 'Người bán mẫu', role: 'user', password: DEMO_PASSWORD },
+    { email: 'mua@dealmate.demo', name: 'Nguyễn Văn Mua', role: 'user', password: DEMO_PASSWORD },
+    { email: 'ban@dealmate.demo', name: 'Nguyễn Văn Bán', role: 'user', password: DEMO_PASSWORD },
     { email: 'nhanvien@dealmate.demo', name: 'Nhân viên DealMate', role: 'staff', password: staffPassword },
     { email: 'vanchuyen@dealmate.demo', name: 'Đơn vị vận chuyển (mô phỏng)', role: 'carrier', password: carrierPassword },
   ];

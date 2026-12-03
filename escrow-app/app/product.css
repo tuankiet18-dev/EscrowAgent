@@ -466,3 +466,26 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
   .dm-features button svg { width:16px; height:16px; }
   #bat-dau { scroll-margin-top:76px; }
 }
+
+/* Nhận biết link thật: khối nhỏ ở cột bên của trang giao dịch và trên màn chào. */
+.dm-link-check { border:1px solid var(--dm-line); border-radius:12px; padding:14px 16px; background:#fcfcf4; font-size:13px; color:var(--dm-soft); }
+.dm-link-check h3 { display:flex; align-items:center; gap:7px; margin:0 0 8px; color:var(--dm-ink); font-size:14px; font-weight:650; }
+.dm-link-check ul { display:grid; gap:6px; margin:0; padding:0; list-style:none; line-height:1.5; }
+.dm-link-check b { color:var(--dm-ink); font-weight:650; overflow-wrap:anywhere; }
+.dm-link-alert { margin:0 0 10px; padding:10px 12px; border-left:3px solid #c93a3f; border-radius:0 8px 8px 0; background:#fdeeee; color:#6b1d20; line-height:1.5; }
+
+/* Màn chào bên được mời. */
+.dm-welcome { display:grid; gap:16px; max-width:640px; margin:8px auto 0; }
+.dm-welcome h1 { display:flex; align-items:center; gap:10px; margin:0; font-size:clamp(22px,4vw,30px); line-height:1.2; color:var(--dm-ink); }
+.dm-welcome-card { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:16px 18px; border:1px solid var(--dm-line); border-radius:12px; background:#fff; }
+.dm-welcome-card strong { font-size:17px; color:var(--dm-ink); }
+.dm-welcome-card span { font-weight:650; color:var(--dm-ink); white-space:nowrap; }
+.dm-welcome-steps { display:block; list-style:decimal; gap:10px; margin:0; padding-left:22px; line-height:1.55; color:var(--dm-soft); }
+.dm-welcome-free { margin:0; font-weight:600; color:var(--dm-ink); }
+.dm-welcome-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.dm-welcome-steps li + li { margin-top:10px; }
+
+/* Uy tín bên kia: một dòng số đếm, giọng trung tính. */
+.dm-reputation { border:1px solid var(--dm-line); border-radius:12px; padding:14px 16px; background:#fff; font-size:13px; color:var(--dm-soft); }
+.dm-reputation h3 { display:flex; align-items:center; gap:7px; margin:0 0 6px; color:var(--dm-ink); font-size:14px; font-weight:650; }
+.dm-reputation p { margin:0 0 6px; color:var(--dm-ink); font-size:15px; font-weight:600; line-height:1.4; }

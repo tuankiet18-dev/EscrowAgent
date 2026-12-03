@@ -1,5 +1,6 @@
 // Chữ hiển thị. Câu cố định theo escrow-spec.md mục 4.3. Không viết cứng tên sản phẩm ở đây: lấy từ lib/config.ts.
 import type { DealView, ShipStatusName } from '../api-types';
+import { APP_NAME } from '../config';
 
 export const STEP_NAMES = ['Dán chat', 'Hai bên đồng ý', 'Đặt tiền giữ hộ', 'Nhận và kiểm hàng', 'Hoàn tất'] as const;
 
@@ -157,4 +158,22 @@ export function turnLine(v: DealView, you: 'buyer' | 'seller'): string {
   if (need === 'arbiter') return 'DealMate đang xem xét giao dịch này.';
   if (need) return `Đang chờ ${ROLE_NAME[need].toLowerCase()} ${task}.`;
   return 'Đang chờ cập nhật.';
+}
+
+/** Tin mời gửi qua chat: tóm tắt cam kết bằng dữ liệu của giao dịch (code dựng, không dùng AI). Tối đa 3 điều kiện, ưu tiên mục tự kiểm bằng ảnh. */
+export function inviteMessage(
+  v: Pick<DealView, 'dealId' | 'product' | 'price' | 'deadline'> & { terms: Array<{ key: string; value: string; tier: 1 | 2 | 3 }> },
+  link: string,
+): string {
+  const picked = v.terms.filter(t => t.key !== 'khac').sort((a, b) => a.tier - b.tier).slice(0, 3)
+    .map(t => `${TERM_LABEL[t.key] ?? t.key}: ${t.value}`);
+  const deadline = v.deadline ? new Date(v.deadline).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : null;
+  return [
+    `Mình tạo giao dịch giữ tiền trên ${APP_NAME} cho ${v.product}${v.price ? `, giá ${money(v.price)}` : ''}.`,
+    picked.length ? `Điều kiện chính: ${picked.join('; ')}.` : null,
+    deadline ? `Hạn giao: ${deadline}.` : null,
+    `Tiền do người mua đặt trước, ${APP_NAME} giữ đến khi kiểm hàng đúng cam kết.`,
+    `Mở link để xem và đồng ý: ${link}`,
+    `Mã giao dịch: ${v.dealId}. ${APP_NAME} không bao giờ yêu cầu chuyển khoản vào tài khoản cá nhân.`,
+  ].filter(Boolean).join('\n');
 }

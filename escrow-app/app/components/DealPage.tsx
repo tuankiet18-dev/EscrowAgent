@@ -1,12 +1,16 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Copy, LockKeyhole } from 'lucide-react';
-import { ROLE_NAME, eventText, fmtTime, money, stepOf, turnLine } from '../../lib/client/labels';
+import { ArrowLeft, Check, Copy, LockKeyhole, MessageSquareText } from 'lucide-react';
+import type { DealResponse } from '../../lib/api-types';
+import { ROLE_NAME, eventText, fmtTime, inviteMessage, money, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
 import { ProductFooter, ProductNav } from './product-nav';
 import { CountUp, ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
+import { LinkCheck } from './link-check';
+import { ReputationCard } from './reputation-card';
+import { InviteWelcome, dismissInviteWelcome, showInviteWelcome } from './invite-welcome';
 import { StepperBar } from './Chrome';
 import { ShipmentCard } from './Aside';
 import { Screen } from './Screen';
@@ -16,10 +20,11 @@ import type { Ctx } from './useDeal';
 import { useParty } from './useParty';
 
 /** Người tạo giao dịch gửi link riêng cho bên kia. Hiện tới khi bên kia mở link. Mất link thì tạo link mới (link cũ hết hiệu lực). */
-function InvitePanel({ id, other, joined, run, error }: {
-  id: string; other: 'buyer' | 'seller'; joined: boolean; run: Ctx['run']; error: string | null;
+export function InvitePanel({ id, other, joined, run, error, deal }: {
+  id: string; other: 'buyer' | 'seller'; joined: boolean; run: Ctx['run']; error: string | null; deal: DealResponse;
 }) {
   const [copied, setCopied] = useState(false);
+  const [copiedMessage, setCopiedMessage] = useState(false);
   const [stored, setStored] = useState<string | undefined>(() => getIdentity(id)?.invite);
   const name = ROLE_NAME[other].toLowerCase();
   const link = stored ? dealLink(id, stored) : null;
@@ -27,6 +32,11 @@ function InvitePanel({ id, other, joined, run, error }: {
     if (!link) return;
     try { await navigator.clipboard.writeText(link); } catch { /* chọn thủ công */ }
     setCopied(true); setTimeout(() => setCopied(false), 2000);
+  };
+  const copyMessage = async () => {
+    if (!link) return;
+    try { await navigator.clipboard.writeText(inviteMessage(deal, link)); } catch { /* chọn thủ công */ }
+    setCopiedMessage(true); setTimeout(() => setCopiedMessage(false), 2000);
   };
   const renew = async () => {
     const ok = await run(async a => { const r = await a.rotateInvite(id); setStored(r.inviteToken); return a.getDeal(id); });
@@ -40,6 +50,12 @@ function InvitePanel({ id, other, joined, run, error }: {
           <input readOnly aria-label={`Link mời ${name}`} value={link} onFocus={e => e.currentTarget.select()}
             className="min-w-0 flex-1 rounded-md border-0 bg-cream-50 px-3.5 py-2.5 font-mono text-[13px] text-ink-900 ring-1 ring-ink-900/20" />
           <Button variant="primary" onClick={copy}>{copied ? <><Check className="size-4" />Đã sao chép</> : <><Copy className="size-4" />Sao chép link</>}</Button>
+        </div>
+      ) : null}
+      {link ? (
+        <div className="mt-3">
+          <Button variant="ghost" onClick={copyMessage}>{copiedMessage ? <><Check className="size-4" />Đã sao chép tin mời</> : <><MessageSquareText className="size-4" />Sao chép tin mời có tóm tắt</>}</Button>
+          <p className="mt-1.5 text-xs text-ink-900/60">Tin gồm tên hàng, giá, điều kiện chính và link, để {name} đọc là hiểu ngay.</p>
         </div>
       ) : (
         <p className="mt-4 text-sm text-ink-900/70">Trình duyệt này không còn giữ link mời. Tạo link mới để gửi lại.</p>
@@ -63,6 +79,7 @@ function InvitePanel({ id, other, joined, run, error }: {
 export default function DealPage({ id }: { id: string }) {
   const d = useParty(id);
   const { v } = d;
+  const [welcomed, setWelcomed] = useState(false);
 
   if (!d.ready) {
     return <Shell><div role="status" aria-label="Đang mở giao dịch" className="space-y-4 py-6"><div className="dm-skeleton h-10 w-2/3"/><div className="dm-skeleton h-24"/><div className="dm-skeleton h-56"/></div></Shell>;
@@ -88,6 +105,14 @@ export default function DealPage({ id }: { id: string }) {
     );
   }
 
+  if (!welcomed && showInviteWelcome(v)) {
+    return (
+      <Shell busy={d.busy} dealId={v.dealId}>
+        <InviteWelcome deal={v} onContinue={() => { dismissInviteWelcome(v.dealId); setWelcomed(true); }}
+          onDecline={() => d.run((a, did) => a.decline(did, { role: 'seller' }))} />
+      </Shell>
+    );
+  }
   const you = v.viewerRole ?? 'buyer';
   const other = you === 'buyer' ? 'seller' : 'buyer';
   const ctx: Ctx = { api: d.api, v, role: you, setRole: () => {}, busy: d.busy, error: d.error, run: d.run, fail: d.setError, fixed: true };
@@ -99,8 +124,9 @@ export default function DealPage({ id }: { id: string }) {
       </div><DealTerms v={v}/></header>
       <div className="dm-directory"><div aria-busy={d.busy} className="min-w-0 space-y-4">
         <StepperBar current={stepOf(v)} />
+        <ReputationCard who={other} reputation={v.counterparty?.reputation ?? null} />
         <p className="dm-mobile-held">Đang giữ hộ <strong>{money(v.balances.escrow)}</strong></p>
-        {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} /> : null}
+        {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} deal={v} /> : null}
         <div key={v.state} className="dm-action"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
       </div><aside className="min-w-0 space-y-4">
         <section className="dm-cover" aria-label="Khoản giữ hộ"><div className="dm-caption"><LockKeyhole size={20}/> Khoản giữ hộ</div>
@@ -108,6 +134,7 @@ export default function DealPage({ id }: { id: string }) {
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
+        <LinkCheck dealId={v.dealId}/>
       </aside></div>
       <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>
         {v.events.map((e,i)=><li key={i}><div>{eventText(e,v)}</div><small>{e.actor===you?'Bạn':ROLE_NAME[e.actor]} · <time>{fmtTime(e.at)}</time></small></li>).reverse()}

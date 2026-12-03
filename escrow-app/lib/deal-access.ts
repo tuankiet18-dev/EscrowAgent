@@ -4,6 +4,7 @@ import type { LedgerTransaction } from './domain/ledger';
 import { accountFromRequest, claimantId } from './auth';
 import { openDb } from './db';
 import { HttpError, notFound } from './http';
+import { reputationOf } from './reputation';
 
 type Sql = LedgerTransaction;
 export interface PartyAccess { sessionId: string; role: Party; digest: string }
@@ -126,10 +127,16 @@ export function hideOtherWallet<T extends object>(view: T, role: Party): T {
 }
 
 export async function partyView<T extends object>(tx: Sql, id: string, role: Party, view: T) {
-  const {rows} = await tx.query<{role:Party; seen:boolean}>(
-    'SELECT role, first_seen_at IS NOT NULL AS seen FROM deal_access WHERE deal_id=$1', [id]);
+  const {rows} = await tx.query<{role:Party; seen:boolean; account:string|null}>(
+    'SELECT role, first_seen_at IS NOT NULL AS seen, account_id AS account FROM deal_access WHERE deal_id=$1', [id]);
   const parties = {buyer:false, seller:false};
   for (const row of rows) parties[row.role] = row.seen;
+  // Chỉ số đếm của bên kia (không tên, không mã giao dịch khác); null khi bên kia chưa đăng nhập.
+  const otherAccount = rows.find(row => row.role !== role)?.account;
+  const counterparty = { reputation: otherAccount ? await reputationOf(tx, otherAccount) : null };
+  const made = await tx.query<{ creator: Party | null }>(
+    "SELECT payload->>'creatorRole' AS creator FROM events WHERE deal_id=$1 AND type='DEAL_CREATED' LIMIT 1", [id]);
+  const creatorRole = made.rows[0]?.creator ?? undefined;
   const visible = role === 'seller' ? view : withoutPhotoCode(view);
-  return { ...hideOtherWallet(visible, role), viewerRole:role, parties };
+  return { ...hideOtherWallet(visible, role), viewerRole:role, parties, counterparty, ...(creatorRole ? { creatorRole } : {}) };
 }
