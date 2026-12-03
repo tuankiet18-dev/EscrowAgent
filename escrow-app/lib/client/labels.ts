@@ -161,6 +161,9 @@ export function turnLine(v: DealView, you: 'buyer' | 'seller'): string {
 }
 
 /** Tin mời gửi qua chat: tóm tắt cam kết bằng dữ liệu của giao dịch (code dựng, không dùng AI). Tối đa 3 điều kiện, ưu tiên mục tự kiểm bằng ảnh. */
+/** Mã để hai bên đối chiếu trong chat: UUID dài chỉ hiện 8 ký tự đầu; mã ngắn giữ nguyên. */
+export const shortCode = (id: string) => (id.length > 12 ? id.slice(0, 8) : id);
+
 export function inviteMessage(
   v: Pick<DealView, 'dealId' | 'product' | 'price' | 'deadline'> & { terms: Array<{ key: string; value: string; tier: 1 | 2 | 3 }> },
   link: string,
@@ -174,6 +177,6 @@ export function inviteMessage(
     deadline ? `Hạn giao: ${deadline}.` : null,
     `Tiền do người mua đặt trước, ${APP_NAME} giữ đến khi kiểm hàng đúng cam kết.`,
     `Mở link để xem và đồng ý: ${link}`,
-    `Mã giao dịch: ${v.dealId}. ${APP_NAME} không bao giờ yêu cầu chuyển khoản vào tài khoản cá nhân.`,
+    `Mã giao dịch: ${shortCode(v.dealId)}. ${APP_NAME} không bao giờ yêu cầu chuyển khoản vào tài khoản cá nhân.`,
   ].filter(Boolean).join('\n');
 }
