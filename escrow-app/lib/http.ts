@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PRICE_MAX, PRICE_MIN } from './config';
 import { InvalidSettlementAmount } from './domain/machine';
 import { DomainError, type ErrorCode } from './domain/types';
 
@@ -11,7 +12,7 @@ const domainErrors: Record<ErrorCode, [number, string]> = {
   IllegalTransition: [409, 'Hành động chưa phù hợp với trạng thái giao dịch.'],
   StaleTerms: [409, 'Bảng cam kết đã thay đổi. Hãy xem lại trước khi xác nhận.'],
   InsufficientFunds: [422, 'Số dư không đủ để thực hiện giao dịch.'],
-  InvalidAmount: [422, 'Số tiền không hợp lệ.'],
+  InvalidAmount: [422, `Giá phải từ ${PRICE_MIN.toLocaleString('vi-VN')}đ đến ${PRICE_MAX.toLocaleString('vi-VN')}đ. Bấm Sửa thỏa thuận để nhập lại giá.`],
   NotYet: [409, 'Giao dịch chưa đến hạn.'],
   Forbidden: [403, 'Vai hiện tại không được thực hiện hành động này.'],
   MissingNote: [400, 'Hãy bổ sung lý do.'],
@@ -19,8 +20,9 @@ const domainErrors: Record<ErrorCode, [number, string]> = {
 
 export function errorResponse(error: unknown) {
   if (error instanceof DomainError) {
+    const settlement = error instanceof InvalidSettlementAmount;
     const [status, message] = domainErrors[error.code];
-    return Response.json({ error: error.code, message }, { status: error instanceof InvalidSettlementAmount ? 400 : status });
+    return Response.json({ error: error.code, message: settlement ? 'Số tiền không hợp lệ.' : message }, { status: settlement ? 400 : status });
   }
   if (error instanceof HttpError) return Response.json({ error: error.code, message: error.message }, { status: error.status });
   return Response.json({ error: 'InternalError', message: 'Không thể xử lý giao dịch. Vui lòng thử lại.' }, { status: 500 });

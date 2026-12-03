@@ -95,6 +95,13 @@ it('pasting plain text still works as normal typing', async () => {
   expect(read).not.toHaveBeenCalled();
 });
 
+it('tells the user when the chat reached the limit and the rest is dropped', async () => {
+  render(<HeroForm />, { wrapper: AccountProvider });
+  const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
+  fireEvent.change(box, { target: { value: 'a'.repeat(6000) } });
+  expect((await screen.findByText(/phần dư bị bỏ/)).textContent).toContain('6.000');
+});
+
 it('keeps the chosen sample profile when coming back from login', async () => {
   sessionStorage.setItem('dealmate-draft', JSON.stringify({ chat: 'Bán: iPhone 15 Pro 15 triệu', role: 'buyer', sample: 'p1' }));
   render(<HeroForm />, { wrapper: AccountProvider });
