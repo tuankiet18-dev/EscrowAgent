@@ -73,6 +73,24 @@ it('shows a failed "use saved photos" attempt right under the buttons, not at th
   expect(saved.parentElement?.nextElementSibling).toBe(alert);
 });
 
+it('opens the reason box under the item being failed and explains why the other buttons are locked', async () => {
+  const {InspectCard} = await import('../../app/components/Steps45');
+  const {createMockApi} = await import('../../lib/client/api');
+  const view=inspection();
+  render(<InspectCard ctx={{v:{...view,state:'INSPECTION',preset:null,results:[{key:'model',verdict:'unknown'}]},role:'buyer',
+    api:createMockApi(),busy:false,error:null,fixed:true,setRole:()=>{},fail:()=>{},run:async()=>true}}/>);
+  fireEvent.click(screen.getAllByRole('button',{name:'Không đạt'})[0]);
+  const box=screen.getByLabelText(/Lý do "Không đạt"/);
+  const row=box.closest('li');
+  expect(row?.textContent).toContain('Tên máy');
+  const others=screen.getAllByRole('button',{name:'Không đạt'}).filter(b=>!row?.contains(b));
+  expect(others.length).toBeGreaterThan(0);
+  for(const b of others){
+    expect(b).toHaveProperty('disabled',true);
+    expect(b.getAttribute('title')).toContain('Lưu hoặc hủy');
+  }
+});
+
 it('names what to photograph for goods without battery or device code', async () => {
   const {InspectCard} = await import('../../app/components/Steps45');
   const {createMockApi} = await import('../../lib/client/api');

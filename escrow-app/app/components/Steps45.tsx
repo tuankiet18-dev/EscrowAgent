@@ -16,6 +16,8 @@ import { AnimatedMoney } from './MoneyRail';
 import type { Ctx } from './useDeal';
 
 // ---------- Bước 4: gửi hàng ----------
+const LOCKED_HINT = 'Lưu hoặc hủy mục đang ghi lý do trước khi chấm mục khác.';
+
 export function ShipCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const [pack, setPack] = useState<File[]>([]);
@@ -249,8 +251,8 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                               onClick={() => { setRetaking(retaking === t.key ? null : t.key); setRetakePhoto([]); }}>{left <= 0 ? 'Hết lượt chụp lại' : `Chụp lại (còn ${left} lần)`}</Button>;
                           })() : null}
                           {/* Đang ghi lý do cho một mục thì khóa nút của mục khác, để không đổi sang mục sau mà mất lựa chọn đầu. */}
-                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
-                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
+                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} title={failing !== null && failing !== t.key ? LOCKED_HINT : undefined} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
+                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} title={failing !== null && failing !== t.key ? LOCKED_HINT : undefined} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
                         </div>
                       )}
                   </div>
@@ -265,23 +267,23 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                       </div>
                     </div>
                   ) : null}
+                  {failing === t.key ? (
+                    <div className="mt-3 rounded-lg bg-rose-50 p-4 ring-1 ring-rose-100">
+                      <p className="mb-2 text-xs text-ink-900/60">Ghi lý do rồi bấm Lưu, hoặc Hủy để chọn lại. {LOCKED_HINT}</p>
+                      <Field label={`Lý do "Không đạt" cho ${TERM_LABEL[t.key]} (bắt buộc)`} htmlFor="note">
+                        <textarea id="note" autoFocus value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-20')} />
+                      </Field>
+                      {localErr ? <ErrorText>{localErr}</ErrorText> : null}
+                      <div className="mt-3 flex gap-2">
+                        <Button variant="primary" disabled={ctx.busy} onClick={saveFail}>Lưu</Button>
+                        <Button variant="ghost" onClick={() => setFailing(null)}>Hủy</Button>
+                      </div>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
-          {failing ? (
-            <div className="mt-4 rounded-lg bg-rose-50 p-4 ring-1 ring-rose-100">
-              <p className="mb-2 text-xs text-ink-900/60">Lưu hoặc hủy mục này trước khi chấm mục khác.</p>
-              <Field label={`Lý do "Không đạt" cho ${TERM_LABEL[failing]} (bắt buộc)`} htmlFor="note">
-                <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-20')} />
-              </Field>
-              {localErr ? <ErrorText>{localErr}</ErrorText> : null}
-              <div className="mt-3 flex gap-2">
-                <Button variant="primary" disabled={ctx.busy} onClick={saveFail}>Lưu</Button>
-                <Button variant="ghost" onClick={() => setFailing(null)}>Hủy</Button>
-              </div>
-            </div>
-          ) : null}
         </>
       )}
       {gate ? (
