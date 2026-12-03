@@ -101,7 +101,7 @@ describe('P2 qua giao diện: nhánh tranh chấp, trả hàng, hoàn tiền', (
     const buttons = screen.getAllByRole('button', { name: 'Không đạt' }) as HTMLButtonElement[];
     expect(buttons.filter(b => !b.disabled)).toHaveLength(1);
     expect(buttons.filter(b => b.disabled).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Lưu hoặc hủy mục này trước/)).toBeTruthy();
+    expect(screen.getByText(/Lưu hoặc hủy mục đang ghi lý do/)).toBeTruthy();
   });
 
   it('đi hết từ chọn kịch bản đến Người mua đã được hoàn tiền, ví mua về 50 triệu', async () => {
