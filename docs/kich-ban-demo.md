@@ -30,7 +30,7 @@ Mỗi bước ghi rõ ai làm trên thiết bị nào. Dùng đoạn chat mẫu 
 | Bước | Ai, ở đâu | Việc | Nghiệp vụ cần thấy |
 |---|---|---|---|
 | 1 | Người mua (điện thoại) | Dán chat, chọn "Tôi là Người mua", **Phân tích và lập cam kết** | AI chỉ đọc và viết: lập thỏa thuận (tên máy, giá, pin, IMEI), **dưới mỗi điều khoản có câu chat gốc làm căn cứ**. Chỗ AI không chắc có dấu cảnh báo. Chat có dấu hiệu lừa đảo thì hiện thẻ "Cảnh báo trước khi đặt tiền" kèm câu trích |
-| 2 | Người mua | Sao chép link mời, gửi cho người bán | Mỗi bên một link riêng; bên kia mở là vào đúng giao dịch |
+| 2 | Người mua | Sao chép link mời, gửi cho người bán | Mỗi bên một link riêng; bên kia mở link thấy màn chào (ai mời, tóm tắt, "Link này có đúng là DealMate?", uy tín người mời), bấm "Xem cam kết" để vào. Có nút "Sao chép tin mời có tóm tắt" |
 | 3 | Người bán (laptop) | Mở link: xem thỏa thuận, **Đồng ý** | Ai sửa thì hai bên phải đồng ý lại |
 | 4 | Người mua | **Đồng ý**, rồi **Đặt tiền vào giữ hộ** | Cột "Tiền đang ở đâu": dòng giữ hộ sáng, "Người bán chưa nhận được" |
 | 5 | Người bán | Viết mã đối chiếu lên giấy, đặt cạnh gói hàng, **chụp ảnh**, tạo vận đơn | AI chỉ đọc mã và mã máy; người bán không thể bỏ qua ảnh |
