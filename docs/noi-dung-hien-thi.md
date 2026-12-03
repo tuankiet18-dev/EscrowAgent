@@ -66,7 +66,7 @@ Chữ trên nút giữ ngắn, động từ đầu câu.
 | Phụ đề | Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng. | **Tiền của bạn được giữ hộ, chỉ chuyển cho người bán khi bạn nhận đúng hàng.** |
 | Dòng nhỏ trên tiêu đề | Ký quỹ cho mua bán trên chat | **Giữ tiền hộ khi mua bán trên Zalo, Facebook** |
 | Ô dán chat | Dán đoạn chat Zalo hoặc Facebook vào đây | **Dán đoạn chat với người bán vào đây** |
-| Nút chính | Lập hợp đồng ký quỹ | **Tạo giao dịch an toàn** |
+| Nút chính | Lập hợp đồng ký quỹ | **Phân tích và lập cam kết** |
 | Thử nhanh | Chưa có chat? Thử nhanh: Giao đúng hàng · Giao sai hàng · Bên bán từ chối ký quỹ | **Chưa có chat? Xem thử một giao dịch mẫu:** Hàng đúng · Hàng sai · Người bán không đồng ý |
 | Quy trình, tiêu đề | Tiền chỉ đi khi mọi bước đã rõ ràng | **Từ dán chat đến nhận tiền hoặc hoàn tiền, chỉ năm bước** |
 | Nguyên tắc, tiêu đề | AI đọc, code quyết, tiền luôn có chỗ để nằm. | **Mỗi bước đều rõ: tiền đang ở đâu, ai quyết định** |
