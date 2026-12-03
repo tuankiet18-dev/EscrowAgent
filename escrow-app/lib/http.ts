@@ -22,7 +22,7 @@ export function errorResponse(error: unknown) {
   if (error instanceof DomainError) {
     const settlement = error instanceof InvalidSettlementAmount;
     const [status, message] = domainErrors[error.code];
-    return Response.json({ error: error.code, message: settlement ? 'Số tiền không hợp lệ.' : message }, { status: settlement ? 400 : status });
+    return Response.json({ error: error.code, message: settlement ? 'Số tiền chia phải lớn hơn 0 và nhỏ hơn giá giao dịch.' : message }, { status: settlement ? 400 : status });
   }
   if (error instanceof HttpError) return Response.json({ error: error.code, message: error.message }, { status: error.status });
   return Response.json({ error: 'InternalError', message: 'Không thể xử lý giao dịch. Vui lòng thử lại.' }, { status: 500 });
