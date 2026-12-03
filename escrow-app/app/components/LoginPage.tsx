@@ -13,7 +13,7 @@ export const DEMO_ACCOUNTS = [
   { label: 'Người bán mẫu', email: 'ban@dealmate.demo', password: 'dealmate2026' },
 ] as const;
 
-const field = 'mt-1.5 w-full rounded-md border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600';
+const field = 'mt-1.5 w-full rounded-xl border-0 bg-cream-50 px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/20 focus:ring-2 focus:ring-brand-600';
 
 export default function LoginPage() {
   const { api, enabled, updateAccount } = useAccount();
@@ -42,7 +42,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="dm-product">
       <ProductNav/>
       <div className="mx-auto max-w-md px-4 py-10">
         <h1 className="font-display text-[length:clamp(1.7rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight text-ink-900">
@@ -57,7 +57,7 @@ export default function LoginPage() {
           </Card>
         ) : (
           <>
-            <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg bg-white p-5 ring-1 ring-cream-100">
+            <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl bg-white p-5 ring-1 ring-cream-100">
               {mode === 'register' ? (
                 <div>
                   <label htmlFor="acc-name" className="text-sm font-semibold text-ink-900">Tên của bạn</label>
@@ -75,7 +75,7 @@ export default function LoginPage() {
                 {mode === 'register' ? <p className="mt-1 text-xs text-ink-900/60">Ít nhất 8 ký tự.</p> : null}
               </div>
               {error ? <p role="alert" className="text-sm font-medium text-coral-600">{error}</p> : null}
-              <Button type="submit" disabled={busy} className="w-full">{busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</Button>
+              <Button variant="primary" type="submit" disabled={busy} className="w-full">{busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}</Button>
               <p className="text-center text-sm text-ink-900/70">
                 {mode === 'login' ? 'Chưa có tài khoản? ' : 'Đã có tài khoản? '}
                 <button type="button" className="font-semibold text-brand-600 underline underline-offset-4"

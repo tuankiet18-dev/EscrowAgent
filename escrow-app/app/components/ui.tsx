@@ -19,7 +19,7 @@ export function Button({ variant = 'secondary', className, ...p }: ButtonHTMLAtt
       type="button"
       {...p}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition duration-200',
+        'inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200',
         'disabled:cursor-progress disabled:opacity-50', VARIANT[variant], className,
       )}
     />
@@ -30,7 +30,7 @@ export function Card({ title, sub, eyebrow, children, className }: {
   title?: string; sub?: string; icon?: ReactNode; eyebrow?: string; children?: ReactNode; className?: string;
 }) {
   return (
-    <section className={cx('anim-rise rounded-lg bg-white p-5 ring-1 ring-cream-100 sm:p-7', className)}>
+    <section className={cx('anim-rise rounded-3xl bg-white p-5 ring-1 ring-cream-100 sm:p-7', className)}>
       {title ? (
         <header className="mb-5">
           {eyebrow ? <p className="mb-1.5 text-[13px] font-medium text-ink-900/60">{eyebrow}</p> : null}
@@ -92,7 +92,7 @@ export function Field({ label, htmlFor, children, hint }: { label: string; htmlF
   );
 }
 
-export const inputCls = 'w-full rounded-md border-0 bg-white px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/25 placeholder:text-ink-900/40 focus:ring-2 focus:ring-brand-600';
+export const inputCls = 'w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-[15px] text-ink-900 ring-1 ring-ink-900/25 placeholder:text-ink-900/40 focus:ring-2 focus:ring-brand-600';
 
 export function ErrorText({ children }: { children: ReactNode }) {
   return <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-rose-700"><XCircle className="size-4 shrink-0" />{children}</p>;

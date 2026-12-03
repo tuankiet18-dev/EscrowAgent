@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Handshake, LockKeyhole, MessageSquareText, ScanLine } from 'lucide-react';
 import { APP_NAME, APP_TAGLINE } from '../../../lib/config';
 import { useAccount } from '../../../lib/client/useAccount';
@@ -8,6 +9,7 @@ import { HeroForm } from './HeroForm';
 import { HeroJourney } from './HeroJourney';
 import { ProductFooter, ProductNav } from '../product-nav';
 import { ProductMotion } from '../product-motion';
+import '../../styles/landing.css';
 
 const features = [
   {name:'Chốt cam kết', icon:FileText},
@@ -50,8 +52,6 @@ export default function Landing() {
   const [first, second] = APP_TAGLINE.split(', ');
   return <div className="dm-product dm-landing"><ProductNav current="/"/><ProductMotion><main id="product-content" tabIndex={-1}>
     <section className="dm-hero">
-      <div className="dm-hero-photo"><img src="/images/dealmate-giao-nhan.webp" width={1840} height={782}
-        fetchPriority="high" alt="Hai người trao tay một kiện hàng đã niêm phong." /></div>
       <div className="dm-wrap dm-hero-inner"><div className="dm-copy"><h1>{first}, <em>{second}</em></h1>
         <p>Từ lời hẹn trong đoạn chat đến món hàng trên tay. Chốt cam kết, giữ tiền và kiểm hàng cùng {APP_NAME}.</p>
         <div className="dm-links"><button type="button" ref={createButton} className="dm-button dm-bright" aria-expanded={composing}
@@ -60,6 +60,11 @@ export default function Landing() {
             else setComposing(true);
           }}>Tạo giao dịch <ArrowRight aria-hidden /></button>
           <a href="#quy-trinh">Cách hoạt động <ChevronDown size={16}/></a></div>
+        </div>
+        <div className="dm-hero-artwork">
+          <Image src="/images/dealmate-connected-trade.png" width={1536} height={1024}
+            sizes="(max-width: 760px) 100vw, 58vw" preload
+            alt="Máy ảnh, máy tính và các thiết bị cùng minh họa chat, cam kết và giao nhận." />
         </div>
       </div>
     </section>
@@ -88,8 +93,16 @@ export default function Landing() {
       </div>
     </section>
 
-    <section className="dm-wrap dm-steps" aria-labelledby="dm-steps-title"><h2 id="dm-steps-title" data-appear>Một giao dịch diễn ra thế nào?</h2>
-      <ol className="dm-steps-list">{steps.map(({icon:Icon,title,text},i)=><li key={title} data-appear style={{'--i':i} as React.CSSProperties}><i><Icon size={22}/></i><small>Bước {i+1}</small><strong>{title}</strong><p>{text}</p></li>)}</ol></section>
+    <section className="dm-steps" aria-labelledby="dm-steps-title"><div className="dm-wrap dm-steps-layout">
+      <div className="dm-steps-visual" data-appear>
+        <h2 id="dm-steps-title">Một giao dịch diễn ra thế nào?</h2>
+        <Image src="/images/dealmate-giao-nhan.webp" width={1840} height={782}
+          sizes="(max-width: 760px) 100vw, 43vw" alt="Hai người trao tay một kiện hàng đã niêm phong." />
+      </div>
+      <ol className="dm-steps-list">{steps.map(({icon:Icon,title,text},i)=><li key={title} data-appear style={{'--i':i} as React.CSSProperties}>
+        <i><Icon size={22} aria-hidden /></i><div><strong>{title}</strong><p>{text}</p></div>
+      </li>)}</ol>
+    </div></section>
 
     <section className="dm-questions" id="hoi-dap"><div className="dm-wrap dm-two dm-faq"><h2 data-appear>Bạn muốn biết gì?</h2><div data-appear>{questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div></div></section>
   </main></ProductMotion><ProductFooter/></div>;

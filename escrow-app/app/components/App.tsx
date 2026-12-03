@@ -22,7 +22,7 @@ export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
   const roles = availableRoles(v);
 
   return (
-    <div className="min-h-screen">
+    <div className="dm-product">
       {d.busy ? <div role="progressbar" aria-label="Đang xử lý" className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-brand-600" /> : null}
       <header className="border-b border-cream-100 bg-cream-50 text-ink-900">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
@@ -52,7 +52,7 @@ export default function App({ judge: forcedJudge }: { judge?: boolean } = {}) {
               <Button variant="ghost" className="px-3 py-1.5" disabled={d.busy} onClick={d.reset}><RotateCcw className="size-4" />Đặt lại</Button>
             </div>
           ) : (
-            <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-md border border-ink-900 px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-ink-900 hover:text-white"><Plus className="size-4" />Giao dịch mới</Link>
+            <Link href="/#bat-dau" className="inline-flex items-center gap-1.5 rounded-md border border-ink-900 px-3 py-2 text-sm font-semibold text-ink-900 hover:bg-brand-600 hover:text-white"><Plus className="size-4" />Giao dịch mới</Link>
           )}
         </div>
       </header>

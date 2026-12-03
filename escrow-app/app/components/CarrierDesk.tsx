@@ -48,7 +48,7 @@ export function CarrierDesk({ api }: { api: Api }) {
       <p className="mt-1 text-sm text-ink-900/65">Mỗi nút là một trạng thái đơn vị vận chuyển gửi về DealMate. Sự cố nằm trong mục "Sự cố".</p>
       <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 ring-1 ring-cream-100">
         <button type="button" onClick={toggleManual}
-          className={`rounded-md px-3.5 py-2 text-sm font-semibold ${manual ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300' : 'bg-ink-900 text-white'}`}>
+          className={`rounded-md px-3.5 py-2 text-sm font-semibold ${manual ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300' : 'bg-brand-600 text-white'}`}>
           {manual ? 'Đang ở chế độ bấm tay: bấm để cho chạy tự động lại' : 'Chuyển sang chế độ bấm tay'}
         </button>
         <span className="text-sm text-ink-900/65">{manual ? 'Máy chủ không tự gửi mốc nữa. Bạn gửi từng mốc hoặc sự cố bên dưới.' : 'Máy chủ đang tự gửi các mốc vận chuyển sau vài giây. Bật chế độ bấm tay để dựng sự cố.'}</span>
@@ -70,7 +70,7 @@ export function CarrierDesk({ api }: { api: Api }) {
               <div className="mt-3 flex flex-wrap gap-2">
                 {next ? (
                   <button type="button" disabled={busy === r.waybill} onClick={() => send(r.waybill!, next.status)}
-                    className="rounded-md bg-ink-900 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60">{next.label}</button>
+                    className="rounded-md bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60">{next.label}</button>
                 ) : null}
                 <details className="text-sm">
                   <summary className="cursor-pointer rounded-md px-3 py-2 font-medium text-ink-900/70 hover:bg-cream-50">Sự cố</summary>

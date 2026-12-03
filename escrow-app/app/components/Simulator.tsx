@@ -78,7 +78,7 @@ export default function Simulator() {
   const advance = async (h: number) => { setBusy(true); setError(null); try { await sim(() => api.advance(h, sessions)); await refresh(); } catch (e) { setError(message(e)); } finally { setBusy(false); } };
 
   return (
-    <div className="min-h-screen">
+    <div className="dm-product">
       <ProductNav />
       <div className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-[11px] font-semibold text-ink-900/55">Bản dùng thử</p>
