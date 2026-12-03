@@ -124,6 +124,7 @@ export default function DealPage({ id }: { id: string }) {
       </div><DealTerms v={v}/></header>
       <div className="dm-directory"><div aria-busy={d.busy} className="min-w-0 space-y-4">
         <StepperBar current={stepOf(v)} />
+        <ReputationCard who={other} reputation={v.counterparty?.reputation ?? null} />
         <p className="dm-mobile-held">Đang giữ hộ <strong>{money(v.balances.escrow)}</strong></p>
         {!v.parties?.[other] && v.state === 'DRAFT' ? <InvitePanel id={v.dealId} other={other} joined={false} run={d.run} error={d.error} deal={v} /> : null}
         <div key={v.state} className="dm-action"><Screen ctx={ctx} onNew={() => { window.location.href = '/#bat-dau'; }} /></div>
@@ -133,7 +134,6 @@ export default function DealPage({ id }: { id: string }) {
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
-        <ReputationCard who={other} reputation={v.counterparty?.reputation ?? null} />
         <LinkCheck dealId={v.dealId}/>
       </aside></div>
       <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>
