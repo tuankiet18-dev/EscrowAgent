@@ -36,6 +36,11 @@ export interface ReadValue extends ItemIds {
   mo_ta: string | null;
   do_tin_cay: number;
 }
+/** Dấu hiệu rủi ro lừa đảo AI tìm thấy trong chat (chỉ để cảnh báo, không đổi trạng thái hay tiền). */
+export const RISK_KINDS = ['chuyen_truoc', 'ne_ky_quy', 'hoi_thuc', 'doi_kenh', 'gia_bat_thuong'] as const;
+export type RiskKind = typeof RISK_KINDS[number];
+export interface RiskSignal { loai: RiskKind; trich_dan: string }
+
 export interface ExtractResult {
   san_pham: string;
   gia_vnd: number | null;
@@ -45,6 +50,9 @@ export interface ExtractResult {
   thong_tin_con_thieu: string[];
   tu_choi_ky_quy: boolean;
   can_xem_ky: ReviewKey[];
+  /** Câu trích nguyên văn từ chat làm căn cứ cho từng điều khoản và giá (đã kiểm có thật trong chat). */
+  trich_dan?: Partial<Record<TermKey | 'gia_vnd', string>>;
+  dau_hieu?: RiskSignal[];
 }
 
 export type Effect =

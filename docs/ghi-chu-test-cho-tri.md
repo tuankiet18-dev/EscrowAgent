@@ -62,6 +62,18 @@ Mọi ca chạy qua máy chủ thật, hai tài khoản mẫu `mua@` và `ban@`,
 - **Lỗi từng gặp trên bản của Trí (PR #44), đã sửa trong PR #45:** trang `/giao-dich/moi` thiếu màu, giao dịch lặp khi một tài khoản giữ cả hai vai, trang Giao dịch và Ví hiện "0đ" khi chưa đăng nhập, AI bỏ dấu giá trị trích.
 - **Còn tồn tại, nhờ Trí xem:** chat viết tắt, không dấu (ví dụ "ip 13 128gb mau xanh") thì AI gộp cả câu vào tên máy; trang Giao dịch và Ví của tài khoản nhân viên, vận chuyển trống (đúng thiết kế, có thể thêm dòng chỉ sang `/mo-phong`).
 
+## 4c. AI cốt lõi (03/12, nhánh `kiet-ai-core`): Kiệt sửa phần AI, Trí thêm dán ảnh chat
+
+**Kiệt đã đổi các file AI của Trí; Trí cần biết trước khi gộp tính năng dán ảnh:**
+- `lib/ai/extract.ts`: prompt và đầu ra có thêm `trich_dan` (câu chép nguyên văn từ chat, cho từng điều khoản và cho giá) và `dau_hieu_rui_ro` (năm loại: `chuyen_truoc`, `ne_ky_quy`, `hoi_thuc`, `doi_kenh`, `gia_bat_thuong`). Code lọc: **chỉ giữ câu trích có thật trong chat đã che PII**, bỏ nhãn "Bán:" "Mua:" ở đầu, mỗi loại rủi ro một lần. Phần phụ này sai định dạng thì bỏ riêng phần đó, **không làm hỏng cả lần trích xuất** (trước khi sửa, một mục sai định dạng làm trả "AI đang bận"). Prompt cũng dặn: giữ dấu tiếng Việt; luôn có tiêu chí `model` chỉ chứa tên máy; `pin_toi_thieu_pct` là mức bên mua yêu cầu; chu kỳ sạc ghi vào `chu_ky_sac_toi_da`; "16/512" nghĩa là dung lượng 512GB.
+- `lib/domain/types.ts` (`ExtractResult` có `trich_dan?`, `dau_hieu?`), `lib/domain/risk.ts` (mới: nhãn tiếng Việt cho dấu hiệu), `lib/api-types.ts` (`terms[].quote`, `priceQuote`, `riskSignals`, đều tùy chọn), `lib/view.ts`, `lib/presets/*` (hồ sơ mẫu có sẵn trích dẫn và cảnh báo).
+- Giao diện: thẻ `RiskSignals` và dòng `Quote` trong `Steps123.tsx`, `deal-terms.tsx`, `landing/HeroForm.tsx`.
+
+**Khi thêm dán ảnh chat:**
+- Ảnh chat gửi thẳng cho model thì **không che được** số điện thoại, số tài khoản, CCCD, email như AGENTS.md yêu cầu (hiện che bằng code trên chữ rồi mới gửi). Chọn một trong hai: (a) ghi vào phần giới hạn trung thực như đã ghi cho ảnh kiểm hàng, hoặc (b) cho AI đọc chữ trong ảnh trước, che bằng `maskPii`, rồi mới trích điều khoản (tốn thêm một lượt AI).
+- Câu trích phải kiểm trên **chữ đã đọc từ ảnh**, không phải trên ảnh; dùng lại `quoteIn()` bằng cách đưa chữ đọc được vào cùng đường trích xuất.
+- Hạn mức AI: mỗi lần tạo giao dịch tốn 2 lượt; đọc ảnh chat thêm 1 lượt thì nên tính vào 40 lượt mỗi phiên.
+
 ## 5. Cách tái lập các ca trên
 
 Kịch bản test là script Python gọi API, nằm ngoài repo. Để tái lập: đăng nhập từng tài khoản (cookie `acct`), tạo giao dịch bằng `POST /api/deals`, dùng token trong `accessLinks` làm `Bearer`, đẩy trạng thái vận đơn bằng `POST /api/carrier/webhook {waybill,status}`, tua đồng hồ bằng `POST /api/session/advance {hours (tối đa 24 mỗi lần), sessionId}` (`sessionId` là cookie `sid` của người tạo giao dịch). Bật chế độ bấm tay bằng `POST /api/carrier/mode {manual:true}` rồi nhớ tắt lại.

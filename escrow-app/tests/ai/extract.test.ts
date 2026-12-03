@@ -152,3 +152,105 @@ it('asks the model to keep Vietnamese diacritics in extracted values as written 
   const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
   expect(system).toMatch(/giữ nguyên dấu tiếng Việt/i);
 });
+
+it('keeps only quotes that really appear in the chat and only known risk signals', async () => {
+  const chat = 'Bán: iPhone 15 Pro pin 92%, IMEI đuôi 8842. Giá 15 triệu. Chuyển khoản trước giúp mình nha, 5 phút nữa bán người khác.';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [
+      { key: 'pin_toi_thieu_pct', value: '92', trich_dan: 'pin 92%' },
+      { key: 'imei_4_so_cuoi', value: '8842', trich_dan: 'IMEI đuôi 8842 bảo hành 12 tháng' },
+    ],
+    trich_dan_gia: 'Giá 15 triệu',
+    dau_hieu_rui_ro: [
+      { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước giúp mình nha' },
+      { loai: 'hoi_thuc', trich_dan: '5 phút nữa bán người khác' },
+      { loai: 'gia_bat_thuong', trich_dan: 'giá chỉ 1 triệu' },
+      { loai: 'khong_co_that', trich_dan: 'pin 92%' },
+    ],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.trich_dan).toEqual({ pin_toi_thieu_pct: 'pin 92%', gia_vnd: 'Giá 15 triệu' });
+  expect(result.dau_hieu).toEqual([
+    { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước giúp mình nha' },
+    { loai: 'hoi_thuc', trich_dan: '5 phút nữa bán người khác' },
+  ]);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('trich_dan');
+  expect(system).toContain('dau_hieu_rui_ro');
+});
+
+it('drops the speaker label at the start of a quote so the card reads naturally', async () => {
+  const chat = 'Bán: cọc trước 2 triệu để mình giữ máy\nMua: ok';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted, tieu_chi: [],
+    dau_hieu_rui_ro: [{ loai: 'chuyen_truoc', trich_dan: 'Bán: cọc trước 2 triệu để mình giữ máy' }],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.dau_hieu).toEqual([{ loai: 'chuyen_truoc', trich_dan: 'cọc trước 2 triệu để mình giữ máy' }]);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('còn mỗi 1 máy');
+});
+
+it('asks for a separate model criterion that holds only the device name', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán iPhone 14 Pro Max 256GB tím, 20 triệu', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('Luôn có tiêu chí "model"');
+  expect(system).toContain('"key": "model", "value": "iPhone 14 Pro Max"');
+});
+
+it('tells the model how to read battery, charge cycles and storage in laptop and phone chats', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán macbook air M2 16/512, pin chu kỳ sạc 120, 18tr', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('chu_ky_sac_toi_da');
+  expect(system).toContain('không ghi chu kỳ sạc vào pin_toi_thieu_pct');
+  expect(system).toContain('mức tối thiểu bên mua yêu cầu');
+  expect(system).toContain('16/512');
+});
+
+it('never fails the whole extraction because of a malformed quote or risk item', async () => {
+  const chat = 'Bán: iPhone 15 Pro pin 92%. Giá 15 triệu. Chuyển khoản trước nha.';
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [{ key: 'pin_toi_thieu_pct', value: '92', trich_dan: 123 }, { key: 'model', value: 'iPhone 15 Pro', trich_dan: null }],
+    trich_dan_gia: ['Giá 15 triệu'],
+    dau_hieu_rui_ro: [
+      { loai: 'chuyen_truoc', trich_dan: null },
+      'chuyen_truoc',
+      { loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước nha', chi_tiet: 'thừa trường' },
+    ],
+  }));
+  const result = await extractTerms(chat, chatDate);
+  expect(result.gia_vnd).toBe(5_000_000);
+  expect(result.dau_hieu).toEqual([{ loai: 'chuyen_truoc', trich_dan: 'Chuyển khoản trước nha' }]);
+  expect(result.trich_dan?.pin_toi_thieu_pct).toBeUndefined();
+});
+
+it('accepts a numeric value and skips a criterion the model left empty instead of failing', async () => {
+  fetchMock.mockImplementation(async () => completion({
+    ...extracted,
+    tieu_chi: [
+      { key: 'pin_toi_thieu_pct', value: 90 },
+      { key: 'mau', value: null },
+      { key: 'dung_luong', value: '256GB' },
+    ],
+  }));
+  const result = await extractTerms('Bán iPhone pin từ 90%, 256GB', chatDate);
+  expect(result.tieu_chi).toEqual(expect.arrayContaining([
+    { key: 'pin_toi_thieu_pct', value: '90', tier: 1 },
+    { key: 'dung_luong', value: '256GB', tier: 1 },
+  ]));
+  expect(result.tieu_chi.some(t => t.key === 'mau')).toBe(false);
+});
+
+it('tells the model to keep the chat wording and to file scratch and frame condition under tinh_trang_khung', async () => {
+  fetchMock.mockImplementation(async () => completion(extracted));
+  await extractTerms('Bán Samsung S23 Ultra, trầy góc dưới, 8 triệu', chatDate);
+  const system = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages[0].content as string;
+  expect(system).toContain('tinh_trang_khung');
+  expect(system).toContain('trầy xước');
+  expect(system).toContain('giữ đúng từ ngữ trong chat');
+  expect(system).toContain('không ghi chuyện dùng ký quỹ');
+});

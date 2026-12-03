@@ -157,6 +157,18 @@ Bắt đầu từ trạng thái `DISPUTED` (D2).
 | K9 | Mở từng trang | Mỗi trang có tiêu đề tab riêng |
 | K10 | Bấm "Tua nhanh +24 giờ" ở `/mo-phong?deal=...` | Chỉ giao dịch đó được tua |
 
+### L. AI cốt lõi: trích dẫn căn cứ và cảnh báo lừa đảo (03/12)
+
+| # | Cách thử | Kết quả đúng |
+|---|---|---|
+| L1 | Dán chat 1 (iPhone 15 Pro, pin 90%, IMEI 8842) rồi **Tạo giao dịch an toàn** | Thẻ "Cam kết vừa tạo" và trang thỏa thuận có dòng nghiêng "Trích từ chat: “pin từ 90%”" dưới từng điều khoản và dưới giá |
+| L2 | Sửa giá trị của một điều khoản rồi lưu | Câu trích của điều khoản đó biến mất (không để căn cứ cũ cho giá trị mới) |
+| L3 | Dán chat lừa đảo: bán iPhone giá thấp, đòi cọc trước qua số tài khoản, hối thúc "10 phút nữa", rủ sang Telegram | Thẻ "Cảnh báo trước khi đặt tiền" liệt kê từng dấu hiệu kèm câu trích nguyên văn; số tài khoản trong câu trích hiện `[STK]` |
+| L4 | Mở bước "Đặt tiền vào giữ hộ" của giao dịch L3 | Thẻ cảnh báo vẫn hiện; việc đặt tiền vẫn do người mua quyết định |
+| L5 | Chat bình thường, không có dấu hiệu | Không có thẻ cảnh báo |
+| L6 | Hồ sơ mẫu "Người bán không đồng ý" | Thẻ cảnh báo hiện ba dấu hiệu (chuyển khoản trước, né giữ hộ, hối thúc) |
+| L7 | Tắt AI hoặc hết lượt | Giao dịch mẫu vẫn có trích dẫn và cảnh báo (dữ liệu lưu sẵn) |
+
 ## Cách ghi kết quả
 
 Với mỗi mục, ghi **Đạt** hoặc **Lỗi** kèm ảnh chụp màn hình và địa chỉ giao dịch. Gửi mình các mục lỗi theo mã (ví dụ D5, E9); mình sửa và chạy lại. Các mục cần dựng tình huống (F, một số mục E, G) dùng chế độ bấm tay ở trên.

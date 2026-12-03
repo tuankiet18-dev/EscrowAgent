@@ -17,6 +17,10 @@ export function p1Extract(now: number): ExtractResult {
       { key: 'mau', value: 'Titan tự nhiên', tier: 2 },
       { key: 'tinh_trang_khung', value: 'Khung không trầy', tier: 2 },
     ],
+    // Câu trích có thật trong p1Chat, như AI trích ở giao dịch từ chat.
+    trich_dan: { model: 'iPhone 15 Pro', dung_luong: '256GB', pin_toi_thieu_pct: 'pin từ 90%', imei_4_so_cuoi: 'IMEI đuôi 8842',
+      mau: 'titan tự nhiên', tinh_trang_khung: 'khung không trầy', gia_vnd: 'Giá 15 triệu' },
+    dau_hieu: [],
   };
 }
 export function cachedRead(values: Partial<ReadValue>): ReadValue {

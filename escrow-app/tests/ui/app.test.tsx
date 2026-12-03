@@ -39,6 +39,19 @@ describe('giao diện chạy trên MockBackend', () => {
     await waitFor(() => expect(screen.getByText('Giao dịch đã hủy')).toBeTruthy());
   });
 
+  it('cam kết cho thấy câu chat làm căn cứ; chat có dấu hiệu lừa đảo thì cảnh báo trước khi đặt tiền', async () => {
+    render(<App judge />);
+    fireEvent.click(await screen.findByText('Hàng đúng'));
+    await screen.findByText('Thỏa thuận mua bán');
+    expect(screen.getByText('“pin trên 90”')).toBeTruthy();
+    expect(screen.getAllByText(/Trích từ chat/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText('Đặt lại'));
+    fireEvent.click(await screen.findByText('Người bán không đồng ý'));
+    await screen.findByText('Cảnh báo trước khi đặt tiền');
+    expect(screen.getByText('Hối thúc, ép quyết nhanh')).toBeTruthy();
+    expect(screen.getByText('“5 phút nữa bán cho người khác”')).toBeTruthy();
+  });
+
   it('chuyển vai không gọi API và không mất trạng thái', async () => {
     render(<App judge />);
     fireEvent.click(await screen.findByText('Hàng đúng'));

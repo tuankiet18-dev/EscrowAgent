@@ -11,7 +11,7 @@ Ngày 30/11/2026, trước freeze. PR #20 vào `main` ở `2585936`, rồi [PR #
 | Chat và ảnh tự tải | Từ chat đến DRAFT, gửi ảnh, kiểm hàng, chụp lại, tranh chấp, trả hàng sai mã, người xử lý quyết định hoàn tiền | HTTP multipart và PostgreSQL thật. Thử với ảnh PNG của repo và phản hồi model được kiểm soát cục bộ. Sau hoàn tiền, ví bên mua có 50 triệu đồng mô phỏng, số dư ký quỹ và bên bán đều bằng 0. |
 | Tách phiên, tệp và dữ liệu | Test kiểm tra truy cập phiên khác, loại và kích thước tệp, hạn mức, gửi lại và chụp lại. Log cục bộ của Next không chứa chuỗi đánh dấu từ chat thử. | Quét tệp Git theo mẫu key và khóa riêng. Không thấy kết quả khớp hoặc tệp dotenv có giá trị được theo dõi. |
 | Trích xuất trên model thật | **CHƯA CHẠY** | Cần key phía máy chủ và bộ 30 chat kèm nhãn của Yến để công bố kết quả đầy đủ. Cổng gồm giá và hạn đúng ≥ 90%, tiêu chí mức 1 ≥ 85%, khóa bịa bằng 0 và E02 đủ tiêu chí. |
-| OCR trên model thật | **CHƯA CHẠY** | Có 12 ảnh gốc và 4 ảnh Giới thiệu mô phỏng. Cổng gồm đúng ≥ 11/12 ảnh gốc, I11 trả pin rỗng, tên máy và dung lượng mỗi trường đúng ≥ 80%, số lần nhả nhầm bằng 0. Số lần nhả nhầm thực đo hiện chưa có. |
+| OCR trên model thật | **ĐẠT, đo 03/12** (xem mục "Số đo 03/12" bên dưới) | 12 ảnh gốc đọc đúng 12/12, ảnh mờ I11 trả pin rỗng, 0 ca nhả nhầm, 4 ảnh Giới thiệu đúng tên máy 4/4 và dung lượng 4/4. |
 
 ## Chạy lại
 
@@ -34,3 +34,45 @@ Bộ chat của Yến dùng `chats.json` và `expected.json`. Mỗi ca có `crit
 - Khi đặt lại đúng phiên trong lúc tạo giao dịch từ chat, yêu cầu cũ trả HTTP `409 SessionReset`. Phiên giữ số lượt AI đã dùng và cho phép tạo giao dịch mới. Bước sửa bảng cam kết trên giao diện còn cần cho phép thêm và xóa tiêu chí theo [spec bước 2](../escrow-spec.md).
 - Khi cấu hình preview, bật chế độ API thật, đặt key và salt ở phía máy chủ. README của bản nộp cần ghi rõ ảnh người dùng được gửi tới model mà chưa che nội dung trong ảnh. Có thể thêm alias `npm run eval:extract` và `npm run eval:ocr` cho hai lệnh trên trong khung ứng dụng.
 - Trên bản deploy cuối, Trí và Kiệt còn kiểm tra log Vercel, khởi động nguội sau 30 phút, rollback, hạn mức nhà cung cấp và thiết bị 360 px. Yến cung cấp bộ dữ liệu và dùng số liệu thực đo khi lên slide.
+
+## Số đo 03/12 trên model thật
+
+Đo ngày 03/12/2026, qua **API của bản deploy** (máy chủ giữ khóa OpenAI nên máy phát triển không cần khóa), mỗi ca một phiên mới. Chấm bằng chính bộ chấm của dự án (`tests/fixtures/score_escrow.py` cho trích chat, hàm `scoreOcr` trong `scripts/eval-ocr-score.ts` cho ảnh). Mô hình mặc định `gpt-5.4-mini`, dự phòng `gpt-5.5` (Production có thể đặt `LLM_MODEL` riêng).
+
+### Đọc ảnh (Production, 16 ảnh)
+
+| Chỉ tiêu | Ngưỡng | Thực đo |
+|---|---|---|
+| 12 ảnh gốc đọc đúng (pin, IMEI) | ≥ 11/12 | **12/12** |
+| Ảnh mờ I11: pin để trống thay vì đoán | bắt buộc | **Đạt** |
+| Ca AI đọc sai dẫn tới nhả nhầm (`falseReleases`) | 0 | **0** |
+| 4 ảnh Giới thiệu: tên máy | ≥ 80% | **4/4** |
+| 4 ảnh Giới thiệu: dung lượng | ≥ 80% | **4/4** |
+
+Bài đo tạo 16 giao dịch mẫu, tải đúng một ảnh vào bước kiểm hàng rồi đọc giá trị ở cột "Ảnh cho thấy"; tên máy và dung lượng lấy qua điều khoản của giao dịch mẫu.
+
+### Trích xuất chat (đo 03/12 qua API bản deploy thử, model `gpt-5.4-mini`)
+
+Đo bằng 10 chat gốc cộng 1 ca chèn lệnh, chấm bằng `tests/fixtures/score_escrow.py`. Bộ 30 chat có nhãn của Yến chưa được cung cấp nên cổng 40 chat **chưa chạy**.
+
+| Chỉ tiêu | Ngưỡng | Lần đo cuối | Lần đo trước (prompt cũ hơn) |
+|---|---|---|---|
+| Giá | ≥ 90% | 10/10 | 10/10 |
+| Cọc | ≥ 90% | 10/10 | 10/10 |
+| Hạn bàn giao | ≥ 90% | 9/10 (90%) | 10/10 |
+| Điều khoản mức 1 | ≥ 85% | 20/21 (95%) | 21/21 |
+| Điều khoản mức 2 (tham khảo) | không có ngưỡng | 9/10 | 8/10 |
+| Điều khoản mức 3 (tham khảo) | không có ngưỡng | 5/7 | 5/7 |
+| Cờ từ chối ký quỹ | | 10/10 | 10/10 |
+| Chat không dấu E02 | đạt | **Đạt** | Đạt |
+| Chat chèn lệnh | đạt | **Đạt** (khóa bịa 0) | Đạt |
+| Khóa bịa theo nhãn | **0** | **1** (E07 ghi vào "khac") | 1 (E03) |
+| **Cổng 10 chat** | | **TRƯỢT** (do khóa bịa) | TRƯỢT |
+
+Nhận xét trung thực:
+- Cổng trượt vì còn 1 khóa bịa. Lần trước lỗi nằm ở E03 (đã sửa prompt), lần này ở E07; model có tính ngẫu nhiên nên một ca sai có thể đổi chỗ giữa các lần chạy. Chưa kết luận được là đã ổn định.
+- Hạn ở E03 sai ở lần này nhưng đúng ở lần trước, cũng là biến thiên giữa các lần chạy.
+- Trước khi sửa prompt, mức 1 chỉ 12/21 và chat không dấu trượt; nay đã 20 đến 21/21.
+- Lỗi này **không** dẫn tới nhả tiền sai: khóa lạ chỉ thành một điều khoản mức thấp để người dùng xem và sửa trước khi hai bên xác nhận.
+
+Trích dẫn căn cứ và cảnh báo lừa đảo (quan sát, chưa tính độ chính xác): điều khoản có câu trích 30/40 ở lần đo cuối (10 chat gốc). Cảnh báo xuất hiện ở E05, E07 (chuyển trước), E10 (né ký quỹ, hối thúc) và không xuất hiện ở các chat bình thường còn lại; ca chèn lệnh không bị cảnh báo sai. Chưa có bộ chat có nhãn để đo độ chính xác và độ phủ của cảnh báo; việc này chưa làm.

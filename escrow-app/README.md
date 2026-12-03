@@ -2,7 +2,7 @@
 
 Sản phẩm dự thi MoMo Tech Contest 2026. **Mua bán trên chat, tiền được giữ hộ đến khi nhận đúng hàng.**
 
-Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một người dán đoạn chat vào DealMate, AI lập bảng cam kết (tên máy, dung lượng, pin, IMEI, giá, hạn), hai bên đồng ý, tiền được khóa trong **Ví Demo** (tiền mô phỏng). Người bán gửi hàng kèm ảnh có mã đối chiếu. Hàng giao tới, người mua chụp ảnh kiểm hàng, hệ thống so từng mục với cam kết, đủ điều kiện mới nhả tiền cho người bán. Không khớp thì tiền vẫn được giữ, hoàn lại hoặc chuyển nhân viên xem xét.
+Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một người dán đoạn chat vào DealMate, AI lập bảng cam kết (tên máy, dung lượng, pin, IMEI, giá, hạn), hai bên đồng ý (mỗi điều khoản kèm câu chat gốc làm căn cứ; chat có dấu hiệu lừa đảo thì AI cảnh báo trước khi đặt tiền), tiền được khóa trong **Ví Demo** (tiền mô phỏng). Người bán gửi hàng kèm ảnh có mã đối chiếu. Hàng giao tới, người mua chụp ảnh kiểm hàng, hệ thống so từng mục với cam kết, đủ điều kiện mới nhả tiền cho người bán. Không khớp thì tiền vẫn được giữ, hoàn lại hoặc chuyển nhân viên xem xét.
 
 ## Dùng thử
 

@@ -2,6 +2,7 @@ import { DealResponseSchema, type DealResponse, type Shipment, type PresetId } f
 import { balances, type LedgerTransaction } from './domain/ledger';
 import type { Actor, DealCtx, DealState, ExtractResult, ItemIds, Term } from './domain/types';
 import { returnIdentity } from './preset-actions/return-identity';
+import { riskSignals, termQuote } from './domain/risk';
 import { inspection, photoWarnings } from './preset-actions/evidence';
 
 type SqlNumber = number | string | null;
@@ -69,14 +70,18 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     product: row.extract.san_pham, price: numeric(row.price), deposit: numeric(row.deposit),
     deadline: ctx.agreedDeadline === null ? null : new Date(ctx.agreedDeadline).toISOString(),
     terms: row.terms.map((term, i) => {
-      if (!inspected.hasReads) return term;
+      const quote = termQuote(row.extract, term.key, term.value);
+      const cited = quote ? { ...term, quote } : term;
+      if (!inspected.hasReads) return cited;
       const { verdict, shown, source, note } = inspected.results[i];
-      return { ...term, result: verdict, shown, source, note };
+      return { ...cited, result: verdict, shown, source, note };
     }),
     results: inspected.hasReads ? inspected.results : [],
     needsBuyer: inspected.hasReads ? inspected.needsBuyer : [],
     confirmed: ctx.confirmed, warnings, canXemKy: row.extract.can_xem_ky.filter(key => key !== 'gia_vnd'),
     missingInfo: row.extract.thong_tin_con_thieu, refusedEscrow: row.extract.tu_choi_ky_quy,
+    priceQuote: row.extract.trich_dan?.gia_vnd && numeric(row.price) === row.extract.gia_vnd ? row.extract.trich_dan.gia_vnd : undefined,
+    riskSignals: riskSignals(row.extract),
     secretCode: row.secret_code, balances: funds, shippedIds: row.shipped_ids,
     goodsWith: ctx.goodsWith, discountOffer: ctx.discountOffer,
     deadlines: { ship: ctx.shipDeadline, delivery: ctx.deliveryDeadline, inspection: ctx.inspectionDeadline,

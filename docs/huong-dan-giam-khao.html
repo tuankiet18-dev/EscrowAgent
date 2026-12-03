@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   :root { --ink:#0c2437; --soft:#4c6170; --paper:#f7f8f4; --line:#cdd9d3; --navy:#0d2942; --mint:#abf2d2; --teal:#116450; --tint:#e5eee7; }
   html, body { width: 210mm; height: 297mm; }
-  body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); font-size: 7.8pt; line-height: 1.27; padding: 0 9mm 3mm; }
+  body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--paper); font-size: 7.7pt; line-height: 1.27; padding: 0 9mm 3mm; }
   a { color: inherit; text-decoration: none; }
   header { margin: 0 -9mm; padding: 4.5mm 9mm 3.2mm; background: var(--navy); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
   h1 { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 16pt; font-weight: 700; letter-spacing: -.02em; }
@@ -58,7 +58,7 @@
 <h2>2. Một giao dịch từ đầu đến cuối <span class="muted" style="font-weight:400">(dòng màu xanh: cách thử nhanh bằng dữ liệu mẫu)</span></h2>
 <table>
   <tr><th style="width:15%">Bước</th><th style="width:47%">Người dùng làm gì</th><th>DealMate làm gì</th></tr>
-  <tr><td><b>1. Lập cam kết</b><br>Người mua</td><td>Bấm <b>Tạo giao dịch</b>, chọn vai, dán đoạn chat Zalo hoặc Facebook, bấm <b>Tạo giao dịch an toàn</b>.<br><span class="try">Thử nhanh: bấm <b>Chat mẫu, ảnh đúng</b> rồi tạo luôn, không sửa chữ trong ô chat.</span></td><td>AI đọc chat, lập cam kết (món hàng, giá, pin, IMEI, màu, hạn giao); mục chưa chắc được đánh dấu; chat đòi chuyển khoản trước thì cảnh báo.</td></tr>
+  <tr><td><b>1. Lập cam kết</b><br>Người mua</td><td>Bấm <b>Tạo giao dịch</b>, chọn vai, dán đoạn chat Zalo hoặc Facebook, bấm <b>Tạo giao dịch an toàn</b>.<br><span class="try">Thử nhanh: bấm <b>Chat mẫu, ảnh đúng</b> rồi tạo luôn, không sửa chữ trong ô chat.</span></td><td>AI đọc chat, lập cam kết (món hàng, giá, pin, IMEI, màu, hạn giao), <b>mỗi điều khoản kèm câu chat gốc làm căn cứ</b>; mục chưa chắc có dấu ⚠. Chat có dấu hiệu lừa đảo thì hiện thẻ <b>Cảnh báo trước khi đặt tiền</b>.</td></tr>
   <tr><td><b>2. Hai bên đồng ý</b><br>Cả hai</td><td>Bấm <b>Mở giao dịch</b>, <b>Sao chép link</b> gửi bên kia; bên kia mở link, đăng nhập. Mỗi bên đọc cam kết, có thể <b>Sửa thỏa thuận</b>, rồi <b>Đồng ý</b>.</td><td>Ai sửa thì bên kia phải đồng ý lại với bản mới.</td></tr>
   <tr><td><b>3. Đặt tiền</b><br>Người mua</td><td>Bấm <b>Đặt 15.000.000đ vào giữ hộ</b>.</td><td>Tiền khóa ở DealMate. Mỗi bên chỉ thấy ví mình và khoản giữ hộ.</td></tr>
   <tr><td><b>4. Gửi hàng</b><br>Người bán</td><td>Viết <b>mã đối chiếu 4 số</b> trên màn hình lên giấy, chụp cạnh gói hàng, bấm <b>Gửi hàng và tạo vận đơn</b>. <span class="try">Thử nhanh: không chọn ảnh.</span></td><td>Đọc mã trên ảnh (thiếu chỉ cảnh báo), tạo vận đơn; vận chuyển mô phỏng giao xong sau khoảng 12 giây.</td></tr>
@@ -69,7 +69,7 @@
 <table>
   <tr><th style="width:19%">Tình huống</th><th style="width:50%">Cách thử</th><th>Kết quả</th></tr>
   <tr><td><b>Hàng không đúng</b></td><td>Tạo bằng <b>Chat mẫu, ảnh sai</b>; bước 5 báo pin 81%, IMEI 8824 không đạt; <b>Báo hàng không đúng</b>. Người bán chọn:<br>• <b>Nhận lại hàng và hoàn tiền</b>: người mua <b>Tạo vận đơn trả</b>, người bán xác nhận.<br>• <b>Gửi đề nghị</b> giảm giá: người mua <b>Đồng ý, giữ hàng</b> hoặc <b>Từ chối</b>.<br>• <b>Nhờ DealMate xem</b>: nhân viên ở <code>/mo-phong</code> ghi lý do, chọn <b>Hoàn tiền</b>, <b>Chuyển tiền cho người bán</b> hoặc <b>Chia</b>.</td><td>Tiền giữ suốt quá trình.<br>• "ĐÃ HOÀN TIỀN"; hàng trả hỏng thì sang nhân viên.<br>• "ĐÃ CHIA TIỀN" hoặc sang nhân viên.<br>• Tiền đi theo quyết định, có lý do.</td></tr>
-  <tr><td><b>Đòi chuyển khoản trước</b></td><td>Chọn hồ sơ <b>Người bán không đồng ý</b>; người bán bấm <b>Từ chối</b>.</td><td>Cảnh báo rủi ro; "ĐÃ HỦY", không mất tiền.</td></tr>
+  <tr><td><b>Đòi chuyển khoản trước</b></td><td>Chọn hồ sơ <b>Người bán không đồng ý</b>; người bán bấm <b>Từ chối</b>.</td><td>Thẻ cảnh báo liệt kê dấu hiệu (chuyển khoản trước, né giữ hộ, hối thúc) kèm câu trích; "ĐÃ HỦY", không mất tiền.</td></tr>
   <tr><td><b>Sự cố vận chuyển</b></td><td>Vận chuyển ở <code>/mo-phong</code> bấm <b>Chuyển sang chế độ bấm tay</b>; khi hàng gửi: <b>Đã lấy hàng</b>, <b>Sự cố</b>, <b>Thất lạc</b>/<b>Hàng hỏng</b>. Xong bấm lại để tự chạy.</td><td>Sang nhân viên phân xử, tiền vẫn giữ.</td></tr>
   <tr><td colspan="3" class="note">Các thời hạn: cuối trang giao dịch bấm <b>Bảng vận hành</b>, đăng nhập nhân viên ngay tại đó, bấm <b>Tua nhanh +24 giờ</b> đủ số lần ghi dưới đây.</td></tr>
   <tr><td><b>Không kiểm hàng</b></td><td>Hàng tới, người mua không làm gì; tua 1 lần.</td><td>Tự "ĐÃ CHUYỂN TIỀN".</td></tr>

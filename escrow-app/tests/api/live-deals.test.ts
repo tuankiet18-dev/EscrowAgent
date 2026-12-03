@@ -65,6 +65,16 @@ it('still creates a preset deal without any model call when the chat is empty', 
   expect(res.status).toBe(201);
   expect(provider).not.toHaveBeenCalled();
 });
+it('shows each term with its quote from the chat and the scam signals the AI found', async () => {
+  enable();
+  const quoted = {...extraction, tieu_chi:[{key:'model',value:'iPhone 15 Pro',trich_dan:'iPhone 15 Pro'}], trich_dan_gia:'15tr',
+    dau_hieu_rui_ro:[{loai:'chuyen_truoc',trich_dan:'Phone iPhone 15 Pro'}]};
+  vi.stubGlobal('fetch',vi.fn(async () => reply(quoted)));
+  const view=await (await create(post({chat,chatDate:'2026-11-30',role:'buyer'}))).json();
+  expect(view.terms[0]).toMatchObject({key:'model',quote:'iPhone 15 Pro'});
+  expect(view.priceQuote).toBe('15tr');
+  expect(view.riskSignals).toEqual([{kind:'chuyen_truoc',label:'Đòi chuyển khoản hoặc đặt cọc trước',quote:'Phone iPhone 15 Pro'}]);
+});
 it('leaves no deal or ledger entry when the live model fails', async () => {
   enable();
   vi.stubGlobal('fetch',vi.fn(async () => new Response(null,{status:503})));

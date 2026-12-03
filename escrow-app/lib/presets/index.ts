@@ -21,6 +21,12 @@ function refusalExtract(): ExtractResult {
     san_pham:'iPhone 13', gia_vnd:6_000_000, coc_vnd:null, han_ban_giao:null, tu_choi_ky_quy:true,
     tieu_chi:[{key:'model',value:'iPhone 13',tier:1}, {key:'dung_luong',value:'128GB',tier:1}],
     thong_tin_con_thieu:[], can_xem_ky:[],
+    trich_dan:{ model:'iphone 13', dung_luong:'128GB', gia_vnd:'6tr' },
+    dau_hieu:[
+      { loai:'chuyen_truoc', trich_dan:'chuyển khoản thẳng luôn cho nhanh' },
+      { loai:'ne_ky_quy', trich_dan:'không dùng thì thôi' },
+      { loai:'hoi_thuc', trich_dan:'5 phút nữa bán cho người khác' },
+    ],
   };
 }
 

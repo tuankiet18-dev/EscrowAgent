@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { DealResponse, PresetId } from '../../../lib/api-types';
 import { CHAT_MAX_CHARS } from '../../../lib/config';
 import { ApiException, getApi } from '../../../lib/client/api';
+import { RiskSignals } from '../Steps123';
 import { useJudge } from '../../../lib/client/judge';
 import { useAccount } from '../../../lib/client/useAccount';
 import { money, TERM_LABEL } from '../../../lib/client/labels';
@@ -101,8 +102,9 @@ export function HeroForm() {
     return <section className="dm-draft" aria-labelledby="dm-draft-heading">
       <h2 tabIndex={-1} data-draft-heading ref={heading} id="dm-draft-heading">Cam kết vừa tạo</h2>
       <strong>{view.product}</strong>
-      <dl><div><dt>Giá giao dịch</dt><dd>{view.price === null ? 'Chưa chốt' : money(view.price)}</dd></div>
-        {view.terms.map(term=><div key={term.key}><dt>{TERM_LABEL[term.key]}</dt><dd>{term.value}</dd></div>)}
+      <RiskSignals v={view} />
+      <dl><div><dt>Giá giao dịch</dt><dd>{view.price === null ? 'Chưa chốt' : money(view.price)}{view.priceQuote && <small className="block text-xs italic text-ink-900/55">“{view.priceQuote}”</small>}</dd></div>
+        {view.terms.map(term=><div key={term.key}><dt>{TERM_LABEL[term.key]}</dt><dd>{term.value}{term.quote && <small className="block text-xs italic text-ink-900/55">“{term.quote}”</small>}</dd></div>)}
       </dl>
       <div className="dm-draft-actions"><Link className="dm-button dm-dark" href={href}>Mở giao dịch <ArrowRight/></Link>
         <button type="button" onClick={() => {startAnother.current = true; setChat(''); setSample(null); setDraft(null);}}>Tạo giao dịch khác</button></div>
