@@ -15,7 +15,7 @@ Ví, đơn vị vận chuyển và nhân viên là **mô phỏng**; không phả
 
 Ứng dụng nằm ở [`escrow-app/`](escrow-app/). Cách chạy, công nghệ, biến môi trường, tài sản có sẵn, thư viện mã nguồn mở và công cụ AI đã dùng: xem [escrow-app/README.md](escrow-app/README.md).
 
-Tóm tắt: Next.js 16, React 19, TypeScript, Tailwind CSS 4, Postgres (Neon), zod, OpenAI API, Vitest (358 test). Triển khai trên Vercel.
+Tóm tắt: Next.js 16, React 19, TypeScript, Tailwind CSS 4, Postgres (Neon), zod, OpenAI API, Vitest (371 test). Triển khai trên Vercel.
 
 ```bash
 cd escrow-app

@@ -50,7 +50,7 @@ npm run dev                     # mở http://localhost:3000
 
 ```bash
 npm ci
-cp .env.example .env.local      # điền DATABASE_URL, OPENAI_API_KEY, IP_SALT, STAFF_KEY, CARRIER_AUTO_MS=4000; KHÔNG commit file này
+cp .env.example .env.local      # điền DATABASE_URL, OPENAI_API_KEY, IP_SALT, STAFF_KEY, CARRIER_AUTO_MS=4000, REQUIRE_LOGIN=1, NEXT_PUBLIC_REQUIRE_LOGIN=1; KHÔNG commit file này
 npm run db:migrate              # tạo bảng
 npm run seed:accounts -- --apply  # tạo bốn tài khoản dùng thử
 npm run dev                     # mở http://localhost:3000
@@ -77,7 +77,7 @@ Giao diện có hai chế độ, chọn bằng `NEXT_PUBLIC_API_MODE`:
 
 ### Biến môi trường
 
-Xem `.env.example`. Biến nào cũng chỉ nằm ở phía máy chủ, trừ hai biến `NEXT_PUBLIC_` không chứa bí mật.
+Xem `.env.example`. Biến nào cũng chỉ nằm ở phía máy chủ, trừ các biến `NEXT_PUBLIC_` (không chứa bí mật).
 
 | Biến | Việc |
 |---|---|
@@ -90,6 +90,8 @@ Xem `.env.example`. Biến nào cũng chỉ nằm ở phía máy chủ, trừ ha
 | `LLM_DISABLED` | `1` thì tắt AI; các kịch bản mẫu vẫn chạy trọn |
 | `NEXT_PUBLIC_API_MODE` | `mock` hoặc `real` |
 | `NEXT_PUBLIC_PARTIES` | `0` để quay về chế độ một người xem cả hai bên (chỉ khi thử) |
+| `REQUIRE_LOGIN`, `NEXT_PUBLIC_REQUIRE_LOGIN` | `1` thì bắt buộc đăng nhập để tạo và thao tác giao dịch (bản online đặt cả hai bằng `1`). Để trống thì dùng link riêng từng bên, không cần tài khoản |
+| `NEXT_PUBLIC_DEMO_SHORTCUTS` | `0` để tắt hẳn lối tắt dùng thử (Chat mẫu, hồ sơ mẫu, Điền sẵn). Mặc định bật |
 
 Mỗi phiên có giới hạn 40 lượt gọi AI, mỗi địa chỉ IP 120 lượt mỗi giờ.
 
@@ -136,7 +138,7 @@ Cấu trúc chính:
 | `lib/` | Nghiệp vụ: máy trạng thái, sổ cái, `act()`, AI, xác thực, lược đồ cơ sở dữ liệu (`schema.sql`, `migrations/`), hồ sơ mẫu |
 | `public/` | Ảnh giao diện và ảnh mẫu để thử |
 | `scripts/` | Tạo bảng, tạo tài khoản dùng thử, kiểm thử nhanh qua HTTP, đo độ chính xác AI |
-| `tests/` | Kiểm thử đơn vị, API, giao diện (358 test) |
+| `tests/` | Kiểm thử đơn vị, API, giao diện (371 test) |
 | `package.json`, `package-lock.json` | Thư viện và lệnh |
 | `.env.example` | Tên biến môi trường, không có giá trị bí mật |
 | `tsconfig.json`, `vitest.config.mts`, `postcss.config.mjs`, `vercel.json`, `neon.ts` | Cấu hình |
