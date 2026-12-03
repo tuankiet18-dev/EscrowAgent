@@ -335,6 +335,17 @@ html:has(.dm-receipt[open]) { overflow:hidden; }
 .dm-chat-tools button:hover,.dm-ai-sample:hover { text-decoration:underline; text-underline-offset:.22em; }
 .dm-chat-hint { align-items:start; margin-top:8px; color:var(--dm-soft); font-size:12px; }
 .dm-chat-hint span:last-child { margin-left:auto; font-variant-numeric:tabular-nums; }
+/* Ảnh chụp chat chờ trích xuất */
+.dm-shots { margin-top:12px; padding:12px; border:1px dashed var(--dm-line); border-radius:14px; background:#f4f7f3; }
+.dm-shots ul { display:flex; gap:10px; list-style:none; margin:0; padding:0; }
+.dm-shots li { position:relative; width:76px; height:104px; flex:none; border:1px solid var(--dm-line); border-radius:10px; overflow:hidden; background:#fff; }
+.dm-shots img { display:block; width:100%; height:100%; object-fit:cover; object-position:top; }
+.dm-shots li>span { display:grid; place-items:center; height:100%; color:var(--dm-soft); }
+.dm-shots li button { position:absolute; top:4px; right:4px; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#0c2437cc; color:#fff; }
+.dm-shots li button:hover { background:#0c2437; }
+.dm-shots>div { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; }
+.dm-shots small { color:var(--dm-soft); font-size:12px; }
+.dm-shots .dm-button { min-height:42px; padding:0 16px; border-radius:999px; gap:8px; }
 .dm-ai-sample { margin-top:7px; }
 .dm-form-status,.dm-form-error { margin-top:10px; color:var(--dm-soft); font-size:13px; line-height:1.55; }
 .dm-form-error { padding:9px 12px; border-radius:9px; background:#fff1ed; color:#8a3328; }
