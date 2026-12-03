@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import type {DealResponse} from '../../lib/api-types';
 import {firstTermNumber} from '../../lib/domain/terms';
-import {TERM_LABEL} from '../../lib/client/labels';
+import {TERM_LABEL, shownLabel} from '../../lib/client/labels';
 
 function percentage(value?: string | null) {
   const match = value?.trim().match(/^(\d+(?:[.,]\d+)?)\s*%?$/);
@@ -37,7 +37,7 @@ export function InspectionReadings({v}: {v: DealResponse}) {
           ? (threshold-observed).toLocaleString('vi-VN') : null;
         return <tr key={[row.key,row.verdict,row.shown].join(':')} className={failed ? 'dm-difference' : undefined}>
           <th scope="row">{TERM_LABEL[row.key]}</th><td>{battery && expected && /^\d+$/.test(expected) ? expected+'%' : expected ?? '—'}</td>
-          <td>{observed !== null ? observed+'%' : row.shown || 'Đánh giá thủ công'}
+          <td>{observed !== null ? observed+'%' : shownLabel(row.key, row.shown) || 'Đánh giá thủ công'}
             <small className={failed ? 'dm-mismatch' : 'dm-match'}>{failed ? 'Lệch cam kết' : 'Khớp'}</small>
             {gap && <small>Thấp hơn {gap} điểm phần trăm{percentage(expected) !== threshold && ' so với ngưỡng đối chiếu '+threshold+'%'}</small>}{row.note && <small>{row.note}</small>}
           </td></tr>;

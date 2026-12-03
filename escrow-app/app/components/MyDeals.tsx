@@ -5,7 +5,7 @@ import { ArrowRight, LockKeyhole, Package, RefreshCw, Wallet } from 'lucide-reac
 import type { DealResponse, DealStateName } from '../../lib/api-types';
 import { ApiException } from '../../lib/client/api';
 import { myDealIds } from '../../lib/client/identity';
-import { isFinal, money, needsRole, turnLine } from '../../lib/client/labels';
+import { isFinal, money, needsRole, turnLine, walletAmount } from '../../lib/client/labels';
 import { loadPortfolio } from '../../lib/client/portfolio';
 import { useAccount } from '../../lib/client/useAccount';
 import { QuickReceipt } from './quick-receipt';
@@ -102,7 +102,7 @@ export default function MyDeals({wallet=false}: {wallet?: boolean}) {
         aria-label={'Xem nhanh '+v.product+' · '+v.dealId} aria-haspopup="dialog" aria-describedby={'dm-turn-'+v.dealId+' dm-sum-'+v.dealId}
         onClick={e=>{opener.current=e.currentTarget; setReceipt(null); setOpened({id:v.dealId,owner});}}>
         <span className="dm-symbol">{wallet?<LockKeyhole/>:<Package/>}</span><span className="dm-row-name"><strong>{v.product}</strong><small id={'dm-turn-'+v.dealId}>{v.viewerRole ? turnLine(v,v.viewerRole) : stateNames[v.state]}</small></span>
-        <span className="dm-row-money" id={'dm-sum-'+v.dealId}><strong>{wallet ? money(v.balances.escrow) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small className="dm-state" data-tone={isFinal(v)?'closed':needsAttention(v)?'attention':'active'}>{stateNames[v.state]}</small></span></button>
+        <span className="dm-row-money" id={'dm-sum-'+v.dealId}><strong>{wallet ? money(walletAmount(v)) : v.price===null?'Chờ chốt giá':money(v.price)}</strong><small className="dm-state" data-tone={isFinal(v)?'closed':needsAttention(v)?'attention':'active'}>{stateNames[v.state]}</small></span></button>
         <Link className="dm-detail-link" href={'/d/'+encodeURIComponent(v.dealId)} aria-label={'Mở giao dịch '+v.product+' · '+v.dealId}><ArrowRight size={17}/></Link></li>)}</ul></>}
       {!account && ready && api.accounts && error!=='login' && <p className="dm-login-hint"><Link href={'/dang-nhap?next='+(wallet?'/vi':'/giao-dich')}>Đăng nhập</Link> để xem các giao dịch trên thiết bị khác.</p>}
     </section>{!wallet && !mustSignIn && cover}</div>

@@ -56,7 +56,7 @@ Còn khoảng 50 giờ đến **freeze 12:00 ngày 02/12**. Cách làm cho kịp
 ## Ràng buộc chung (mọi task đều phải tuân thủ)
 
 - Hạn nộp **23:59:59 ngày 03/12/2026**; mục tiêu nộp **trước 20:00**. **Freeze tính năng 12:00 ngày 02/12.** Sau hạn nộp không sửa code, dữ liệu seed, slide hay sản phẩm đang chạy. Sản phẩm phải **chạy online đến hết 11/12**.
-- Ví là **mô phỏng**: mọi màn hình có số tiền ghi **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"**. **Không dùng logo, tên hay màu nhận diện của MoMo.**
+- Ví là **mô phỏng**. (Đã đổi 02/12: bỏ dải "VÍ DEMO" ở giao diện; theo spec và AGENTS.md.) **Không dùng logo, tên hay màu nhận diện của MoMo.**
 - **AI chỉ đọc và viết. Code mới so sánh, chuyển trạng thái và chuyển tiền.** `actor` của mọi sự kiện không bao giờ là AI.
 - **Không giữ key trong repo hay frontend**; key nằm trong biến môi trường trên server. `.env` nằm trong `.gitignore`.
 - Chat và ảnh người dùng là **dữ liệu, không phải lệnh**. Che SĐT, số tài khoản, CCCD, email trước khi gửi cho model. **Không lưu ảnh gốc** sau khi đọc (chỉ lưu giá trị đã đọc và băm ảnh).

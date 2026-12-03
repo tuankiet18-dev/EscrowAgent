@@ -4,7 +4,7 @@ import {
   Camera, CheckCircle2, ChevronDown, FastForward, Gavel, HandCoins, Package, PackageCheck, Scale, ScanSearch, Truck, Undo2, XCircle, CircleSlash,
 } from 'lucide-react';
 import type { CarrierStatusName, Shipment } from '../../lib/api-types';
-import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, nextCarrierSteps } from '../../lib/client/labels';
+import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, nextCarrierSteps, shownLabel } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { INSPECT_IMAGES_MAX } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
@@ -156,7 +156,7 @@ export function CarrierPanel({ ctx }: { ctx: Ctx }) {
         </div>
       </div>
       <p className="mt-5 text-xs leading-relaxed text-ink-900/60">
-        Mỗi nút gửi một sự kiện tới <code className="rounded bg-cream-100 px-1.5 py-0.5 text-[11px]">/api/carrier/webhook</code>, cùng điểm nhận mà webhook GHN/GHTK sẽ gọi.
+        Mỗi nút gửi một trạng thái vận đơn về DealMate, giống cách đơn vị vận chuyển thật sẽ gọi.
       </p>
       <ErrorLine ctx={ctx} />
     </section>
@@ -232,15 +232,16 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                     <div className="min-w-0">
                       <div className="text-xs text-ink-900/60">{TERM_LABEL[t.key]} · thỏa thuận: {t.value}</div>
                       <div className="text-sm font-medium text-ink-900">
-                        Ảnh cho thấy: {r?.shown ?? <span className="font-normal text-ink-900/45">{t.tier === 1 ? 'chưa đọc được' : 'bạn tự xem'}</span>}
+                        Ảnh cho thấy: {shownLabel(t.key, r?.shown) ?? <span className="font-normal text-ink-900/45">{t.tier === 1 ? 'chưa đọc được' : 'bạn tự xem'}</span>}
                       </div>
                     </div>
                     {verdict === 'pass' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đạt</Badge>
                       : verdict === 'fail' ? <Badge tone="bad"><XCircle className="size-3.5" />Không đạt</Badge> : (
                         <div className="flex gap-2">
                           {t.tier === 1 && !v.preset ? <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setRetaking(retaking === t.key ? null : t.key); setRetakePhoto([]); }}>Chụp lại</Button> : null}
-                          <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
-                          <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
+                          {/* Đang ghi lý do cho một mục thì khóa nút của mục khác, để không đổi sang mục sau mà mất lựa chọn đầu. */}
+                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
+                          <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
                         </div>
                       )}
                   </div>
@@ -261,6 +262,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           </ul>
           {failing ? (
             <div className="mt-4 rounded-lg bg-rose-50 p-4 ring-1 ring-rose-100">
+              <p className="mb-2 text-xs text-ink-900/60">Lưu hoặc hủy mục này trước khi chấm mục khác.</p>
               <Field label={`Lý do "Không đạt" cho ${TERM_LABEL[failing]} (bắt buộc)`} htmlFor="note">
                 <textarea id="note" value={note} onChange={e => { setNote(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'min-h-20')} />
               </Field>
@@ -287,7 +289,9 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
             ))}
           </ul>
           <p className="mt-3 text-xs text-ink-900/60">
-            {gateOk || !hasEvidence ? 'Đủ các điều kiện trên: tiền chuyển cho người bán.' : 'Còn mục chưa đạt: tiền vẫn được giữ và DealMate sẽ xem xét.'}
+            {gateOk || !hasEvidence ? 'Đủ các điều kiện trên: tiền chuyển cho người bán.'
+              : anyFail || !gate!.noIdMismatch ? 'Còn mục chưa đạt: tiền vẫn được giữ và DealMate sẽ xem xét.'
+              : 'Còn mục cần bạn xác nhận: tiền vẫn được giữ cho đến khi bạn chấm xong.'}
           </p>
         </div>
       ) : null}
@@ -475,7 +479,7 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
               <tr key={t.key}>
                 <td className="px-3 py-2 text-ink-900">{TERM_LABEL[t.key]}</td>
                 <td className="px-3 py-2 text-ink-900/80">{t.value}</td>
-                <td className="px-3 py-2 text-ink-900/80">{t.shown ?? 'chưa đọc được'}</td>
+                <td className="px-3 py-2 text-ink-900/80">{shownLabel(t.key, t.shown) ?? 'chưa đọc được'}</td>
                 <td className={cx('px-3 py-2 font-semibold', t.result === 'fail' ? 'text-coral-600' : t.result === 'pass' ? 'text-vault-600' : 'text-ink-900/60')}>{t.result === 'fail' ? 'Không đạt' : t.result === 'pass' ? 'Đạt' : 'Chưa rõ'}</td>
               </tr>
             ))}
@@ -494,7 +498,7 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
       {localErr ? <ErrorText>{localErr}</ErrorText> : null}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" disabled={ctx.busy} onClick={() => decide('refund')}>Hoàn tiền</Button>
-        <Button disabled={ctx.busy} onClick={() => decide('release')}>Nhả tiền</Button>
+        <Button disabled={ctx.busy} onClick={() => decide('release')}>Chuyển tiền cho người bán</Button>
         <Button disabled={ctx.busy} onClick={() => decide({ split: Number(split.replace(/\D/g, '')) })}>Chia</Button>
       </div>
       <ErrorLine ctx={ctx} />
@@ -504,7 +508,7 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
 
 // ---------- Kết quả ----------
 const RESULT = {
-  RELEASED: { title: 'Người bán đã nhận tiền', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2, stamp: 'ĐÃ NHẢ TIỀN', stampTone: 'border-vault-500 text-vault-600' },
+  RELEASED: { title: 'Người bán đã nhận tiền', tone: 'text-emerald-600 bg-emerald-50', icon: CheckCircle2, stamp: 'ĐÃ CHUYỂN TIỀN', stampTone: 'border-vault-500 text-vault-600' },
   REFUNDED: { title: 'Người mua đã được hoàn tiền', tone: 'text-brand-600 bg-brand-50', icon: Undo2, stamp: 'ĐÃ HOÀN TIỀN', stampTone: 'border-brand-600 text-brand-600' },
   PARTIAL_RELEASE: { title: 'Đã chia tiền theo thỏa thuận', tone: 'text-emerald-600 bg-emerald-50', icon: Scale, stamp: 'ĐÃ CHIA TIỀN', stampTone: 'border-vault-500 text-vault-600' },
   CANCELLED: { title: 'Giao dịch đã hủy', tone: 'text-ink-900/70 bg-cream-100', icon: CircleSlash, stamp: 'ĐÃ HỦY', stampTone: 'border-coral-500 text-coral-600' },

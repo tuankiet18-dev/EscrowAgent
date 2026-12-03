@@ -107,6 +107,14 @@ it('holds the offered discount until the buyer accepts and splits the ledger', a
     .toMatchObject({state:'PARTIAL_RELEASE',balances: balancesLike({buyer:37_000_000,escrow:0,seller:13_000_000})});
 });
 
+it('records what the buyer and the staff decided so the timeline can say it', async () => {
+  const d = await funded('DISPUTED');
+  await d.call(respond,{role:'seller',kind:'contest'});
+  const arbiter = await (await d.call(decide,{role:'arbiter',reason:'Seller was right',outcome:'release'})).json();
+  const view = wireView.parse(arbiter);
+  expect(view.events.find(e => e.type === 'ARBITER_DECIDE')).toMatchObject({ detail: 'release', note: 'Seller was right' });
+});
+
 it('escalates a missing delivery only when the buyer reports it after the deadline', async () => {
   const d = await funded('IN_TRANSIT');
   expect((await d.call(reportMissing,{role:'buyer'})).status).toBe(409);

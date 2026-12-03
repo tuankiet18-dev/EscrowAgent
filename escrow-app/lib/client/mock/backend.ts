@@ -273,7 +273,7 @@ export class MockBackend {
       if (!unboxOk) d.warnings.push('Chưa thấy mã xác thực trong ảnh mở hộp.');
       const flags = this.inspection(d).flags;
       d.ctx.inspect = flags;
-      if (flags.idMismatch) d.warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc mở tranh chấp.');
+      if (flags.idMismatch) d.warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc báo hàng không đúng.');
     });
   }
   answer(id: string, b: Body<'answer'>): DealResponse {
@@ -367,7 +367,9 @@ export class MockBackend {
     for (const e of r.effects) this.money(d, e);
     d.state = r.next;
     d.ctx = r.ctx;
-    this.log(d, ev.actor, ev.type, ev.type === 'CARRIER' ? ev.status : ev.type === 'ARBITER_DECIDE' ? ev.reason : undefined, ev.type === 'CARRIER');
+    const detail = ev.type === 'INSPECT_RESULT' ? (ev.failedKeys.length && !ev.buyerAccepts ? 'dispute' : 'accept')
+      : ev.type === 'ARBITER_DECIDE' ? (typeof ev.outcome === 'object' ? 'split' : ev.outcome) : undefined;
+    this.log(d, ev.actor, ev.type, ev.type === 'CARRIER' ? ev.status : ev.type === 'ARBITER_DECIDE' ? ev.reason : undefined, ev.type === 'CARRIER', detail);
   }
   private settle(d: MockDeal) {
     for (let i = 0; i < 12; i++) {
@@ -380,8 +382,8 @@ export class MockBackend {
     else if (e.op === 'RELEASE') { d.bal.escrow -= e.amount; d.bal.seller += e.amount; }
     else { d.bal.escrow -= e.amount; d.bal.buyer += e.amount; }
   }
-  private log(d: MockDeal, actor: DealView['events'][number]['actor'], type: string, note?: string, simulated = false) {
-    d.events.push({ at: this.s.clock, actor, type, ...(note ? { note } : {}), ...(simulated ? { source: 'simulated' as const } : {}) });
+  private log(d: MockDeal, actor: DealView['events'][number]['actor'], type: string, note?: string, simulated = false, detail?: string) {
+    d.events.push({ at: this.s.clock, actor, type, ...(note ? { note } : {}), ...(detail ? { detail } : {}), ...(simulated ? { source: 'simulated' as const } : {}) });
   }
   private newShipment(d: MockDeal, leg: 'out' | 'return'): Shipment {
     // Mã duy nhất cho từng vận đơn: chuyến trả thay thế phải có mã khác chuyến đã đóng, để mốc không ghi nhầm.

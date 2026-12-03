@@ -17,14 +17,14 @@
 | Người dùng chính | Người mua điện thoại, máy tính bảng, laptop đã qua sử dụng qua nhóm chat, chợ trên mạng xã hội. |
 | Giải pháp | Dán chat, AI lập bảng cam kết, hai bên xác nhận, tiền bị khóa trong ví trung gian, chỉ chuyển cho bên bán khi hàng đã giao và ảnh chụp lúc nhận hàng khớp cam kết. |
 | Điểm khác biệt | **AI chỉ đọc**, còn **so sánh và chuyển tiền do hệ thống (code) làm**. AI không chắc thì giữ tiền, không bao giờ tự nhả. Bảo vệ **cả hai phía**: chống bên bán giao sai lẫn chống bên mua tráo hàng. |
-| Trong bản nộp | Web chạy online, giám khảo không cần đăng nhập, **một người đóng các vai** (công tắc Bên mua / Bên bán, thêm Vận chuyển mô phỏng và Người xử lý khi cần). Tiền là **Ví Demo** (mô phỏng). Có 3 kịch bản mẫu bấm là chạy. |
+| Trong bản nộp | Web chạy online, giám khảo đăng nhập bằng tài khoản dùng thử và **đóng từng vai ở từng cửa sổ** (mua, bán, thêm nhân viên và vận chuyển mô phỏng khi cần). Tiền là **ví mô phỏng**. Có hồ sơ và chat mẫu bấm là chạy, hoặc dùng chat và ảnh của chính giám khảo. |
 | Không làm | Tiền thật, nối ví hay ngân hàng thật, **nối hãng vận chuyển thật** (demo có bảng mô phỏng), đăng nhập, hai máy thật, xác minh danh tính, trọng tài thật, app di động, tiếng Anh. |
 
 ## 2. Ai làm gì
 
 | **Vai** | **Làm được** | **Không làm được** |
 |---|---|---|
-| Bên mua | Dán chat tạo giao dịch, sửa và xác nhận bảng cam kết, khóa tiền, bấm "Tôi đã nhận hàng" (khi hàng đã được lấy), báo "Chưa nhận được hàng", chụp ảnh kiểm hàng và ảnh mở hộp, chấm tiêu chí, nhận hàng hoặc mở tranh chấp, đồng ý hoặc từ chối giảm giá, hủy khi quá hạn giao, tạo vận đơn trả | Trả lời tranh chấp thay bên bán, xác nhận hàng trả về, cập nhật trạng thái vận đơn |
+| Bên mua | Dán chat tạo giao dịch, sửa và xác nhận bảng cam kết, khóa tiền, bấm "Tôi đã nhận hàng" (khi hàng đã được lấy), báo "Chưa nhận được hàng", chụp ảnh kiểm hàng và ảnh mở hộp, chấm tiêu chí, nhận hàng hoặc báo hàng không đúng, đồng ý hoặc từ chối giảm giá, hủy khi quá hạn giao, tạo vận đơn trả | Trả lời tranh chấp thay bên bán, xác nhận hàng trả về, cập nhật trạng thái vận đơn |
 | Bên bán | Sửa, xác nhận hoặc từ chối bảng cam kết, chụp ảnh gói hàng và mã định danh khi gửi (tạo vận đơn), trả lời tranh chấp (hoàn tiền / đề nghị giảm giá / phản đối), xác nhận nhận lại hàng trả | Khóa tiền, kiểm hàng, cập nhật trạng thái vận đơn |
 | Vận chuyển (mô phỏng) | Chỉ xuất hiện khi có vận đơn đang chạy. Báo: đã lấy hàng, đang giao, giao thành công, sự cố (giao không thành công, thất lạc, hư hỏng, hoàn về người gửi) | Mọi việc khác. **Ngoài đời đây không phải một người dùng**: là tín hiệu tự động của hãng vận chuyển (mục 4) |
 | Người xử lý (mô phỏng) | Chỉ xuất hiện khi hai bên không thống nhất hoặc có sự cố. Đọc hồ sơ, chọn hoàn tiền, nhả tiền, hoặc chia; **bắt buộc ghi lý do** | Mọi việc khác |
@@ -59,7 +59,7 @@ Màn hình luôn có thanh 5 bước ở trên: **1 Dán chat · 2 Hai bên xác
 
 - **Khóa toàn bộ giá**, không phải tiền cọc. Màn hình ghi: "Toàn bộ giá trị hàng được giữ hộ đến khi đủ điều kiện chuyển tiền. Bạn không cần chuyển cọc riêng. Khoản đã chuyển ngoài hệ thống không được bảo vệ."
 - Phí: 0đ (bản demo). Bấm hai lần vẫn chỉ khóa một lần.
-- Từ đây, cột phải luôn hiện ba ô số dư: **Bên mua / Đang giữ hộ / Bên bán**, và dòng thời gian các sự kiện.
+- Từ đây, cột phải luôn hiện **ví của chính bạn** và **Đang giữ hộ**, cùng dòng thời gian các sự kiện. Ví của bên kia không hiện (nhân viên thấy đủ).
 
 ### Bước 4. Giao hàng và kiểm hàng
 
@@ -146,7 +146,7 @@ Sản phẩm được tối ưu cho **điện thoại, máy tính bảng, laptop
 - **Chưa xác định** khi AI không đọc được, hoặc độ tin cậy dưới 80%. Hệ thống **không bao giờ tự nhả tiền** khi còn dòng chưa xác định.
 - Với dòng chưa xác định ở mức 1, bên mua có hai lựa chọn: **chụp lại** (tối đa 2 lần) hoặc **tự chọn** Đạt / Không đạt. Hồ sơ ghi rõ "bên mua tự xác nhận".
 - Bên mua tự chọn **Không đạt** thì **bắt buộc ghi lý do** (và ảnh nếu có).
-- Dòng mức 1 mà hệ thống đã chấm **Đạt** thì bên mua **không sửa được**. Muốn khiếu nại lý do khác thì ghi chú và vẫn mở tranh chấp được.
+- Dòng mức 1 mà hệ thống đã chấm **Đạt** thì bên mua **không sửa được**. Muốn khiếu nại lý do khác thì ghi chú và vẫn báo hàng không đúng được.
 - Nút "Xác nhận kết quả" chỉ bấm được khi mọi dòng đã có Đạt hoặc Không đạt.
 
 > Câu hiện trên màn hình: "AI chỉ đọc giá trị trong ảnh. Việc so với cam kết do hệ thống tính. Kết quả không chắc sẽ giữ tiền, không tự nhả."
@@ -192,7 +192,7 @@ Quy tắc để **chống bên mua nhận hàng xong báo sai rồi trả về m
 ### Người xử lý
 
 - Xem hồ sơ: bảng tiêu chí, dòng lệch, giá trị đọc được, mã định danh ở cả ba lần (gửi, kiểm, trả), các cảnh báo, ghi chú hai bên, dòng thời gian gồm cả các mốc vận đơn. AI viết **bản tóm tắt trung lập** tối đa 120 từ, **không đề xuất ai thắng**.
-- Ba nút: **Hoàn tiền** (hàng đang ở bên mua thì phải qua bước trả hàng; hàng đã ở bên bán hoặc đang ở vận chuyển thì hoàn ngay), **Nhả tiền**, **Chia** (bên mua giữ hàng). **Bắt buộc ghi lý do**, lý do hiện cho cả hai bên.
+- Ba nút: **Hoàn tiền** (hàng đang ở bên mua thì phải qua bước trả hàng; hàng đã ở bên bán hoặc đang ở vận chuyển thì hoàn ngay), **Chuyển tiền cho người bán**, **Chia** (bên mua giữ hàng). **Bắt buộc ghi lý do**, lý do hiện cho cả hai bên.
 - Trong bản demo, người xử lý là một vai mô phỏng: giám khảo tự bấm. Ngoài đời đây là nhân viên của đơn vị trung gian, có thời hạn phản hồi (slide).
 
 ## 8. Thời hạn: ai im lặng thì người đó chịu thiệt, nhưng chỉ khi có bằng chứng
@@ -227,7 +227,7 @@ Mỗi bước chờ đều có lối ra, để không ai giữ tiền mãi đư�
 | Bên mua đồng ý giảm 2 triệu | 37.000.000 | 0 | 13.000.000 |
 
 - Ví bên mua bắt đầu với **50.000.000đ** (đủ cho laptop). Mỗi giao dịch từ 10.000đ đến 50.000.000đ. Phí 0đ.
-- Tổng ba ô luôn bằng 50 triệu; không ô nào âm. Sự kiện vận chuyển, tranh chấp, đề nghị giảm giá không tự làm tiền di chuyển. Mọi màn hình có số tiền đều có dòng **"VÍ DEMO – tiền mô phỏng, không phải tiền thật"**.
+- Tổng ba tài khoản sổ cái (người mua, giữ hộ, người bán) luôn bằng 50 triệu; không tài khoản nào âm. Sự kiện vận chuyển, tranh chấp, đề nghị giảm giá không tự làm tiền di chuyển. Giao diện thường không gắn chữ "demo"; tính chất mô phỏng ghi ở `/mo-phong` và hướng dẫn giám khảo.
 
 ## 10. Chống gian lận cả hai phía
 

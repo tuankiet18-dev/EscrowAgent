@@ -68,7 +68,7 @@ Bo góc 12px thẻ, 10px nút và ô nhập. Bóng gần như không dùng, thay
 
 ## 3. Trang chủ `/`
 
-Thanh điều hướng dính trên: logo DealMate | Quy trình | Tính năng | Hỏi đáp | Giao dịch của tôi | nút viền "Bắt đầu". Ngay dưới: dải amber mảnh "Ví Demo: tiền mô phỏng, không phải tiền thật".
+Thanh điều hướng dính trên: logo DealMate | Trang chủ | Giao dịch | Ví giữ hộ, rồi tên tài khoản, chuông thông báo, Thoát. Không còn dải amber "Ví Demo" (bỏ 02/12).
 
 ### 3.1 Hero (nền `navy-950`)
 
@@ -118,11 +118,11 @@ Thanh điều hướng dính trên: logo DealMate | Quy trình | Tính năng | H
 
 Nền `mist-50`, thanh trên `navy-900`. Không 3D, không ảnh lớn.
 
-- **Thanh trên:** logo (về `/`), huy hiệu vai, "Giao dịch của tôi". Chế độ giám khảo `?judge=1` thêm công tắc vai, giờ mô phỏng, "Tua nhanh +24 giờ", "Đặt lại", tab vận chuyển. (Cho tới khi Trí xong token theo giao dịch, vẫn hiện như hiện nay để demo chạy được.)
+- **Thanh trên:** logo (về `/`), huy hiệu vai, "Giao dịch của tôi". Lối tắt dùng thử (bật sẵn) thêm công tắc vai, giờ mô phỏng, "Tua nhanh +24 giờ", "Đặt lại", tab vận chuyển. (Cho tới khi Trí xong token theo giao dịch, vẫn hiện như hiện nay để demo chạy được.)
 - **Thanh 5 bước:** bước đang chạy `blue-600`, bước xong `held-500` có dấu tích; di động hiện "Bước 3/5: Khóa tiền".
 - **Thẻ nội dung:** nền trắng, viền `line`, tiêu đề lớn, đường kẻ nét đứt giữa các phần, một hành động chính (nút `blue-600` đặc) và tối đa một hành động phụ (viền).
 - **Ví Demo (đường ray tiền):** nền `navy-900`, ba trạm Bên mua · Đang giữ hộ · Bên bán; trạm giữa viền xanh lá khi có tiền; chấm vàng chạy đúng chiều khi số dư đổi; nhãn amber "VÍ DEMO · mô phỏng". Không hào quang.
-- **Kết quả:** dạng biên lai, đường xé nét đứt, bảng ba số dư, con dấu nghiêng (ĐÃ NHẢ TIỀN, ĐÃ HOÀN TIỀN, ĐÃ HỦY).
+- **Kết quả:** dạng biên lai, đường xé nét đứt, ví của người xem và khoản giữ hộ, con dấu nghiêng (ĐÃ CHUYỂN TIỀN, ĐÃ HOÀN TIỀN, ĐÃ HỦY).
 - **Màn mời bên bán** (khi có token của Trí): ô link chỉ đọc, "Sao chép link", trạng thái "Chờ bên bán mở link".
 
 ## 6. Khả năng tiếp cận và hiệu năng

@@ -2,6 +2,13 @@
 
 **Cập nhật 11:06 ngày 01/12/2026.** Freeze tính năng: **12:00 ngày 02/12** (còn khoảng 25 giờ). Hạn nộp: **20:00 ngày 03/12**. Chung kết: 11/12 (nếu vào Top 5).
 
+## 0. Cập nhật tối 02/12/2026 (các bảng bên dưới là tình hình sáng 01/12)
+
+- Bản nộp chạy ở **https://dealmate-escrow.vercel.app**, bốn tài khoản dùng thử công khai, một link duy nhất cho giám khảo.
+- Đã gộp vào `main`: giao diện sản phẩm mới của Trí, ví riêng từng bên, danh sách giao dịch nhanh hơn, trang tạo giao dịch riêng, chuông thông báo, nút chat mẫu (AI đọc chat thật, ảnh mẫu), bỏ dải "VÍ DEMO" và ô mã vận hành, sửa tua giờ, sửa các lỗi trong `docs/bao-cao-kiem-thu-02-12.md`.
+- Hướng dẫn giám khảo: `docs/huong-dan-giam-khao.pdf` (một trang A4, đã xong); nguồn `docs/huong-dan-giam-khao.html`.
+- **Còn lại trước 20:00 ngày 03/12:** dọn giao dịch thử của `mua@` và `ban@`, gói zip nộp bài (không `.env*`, `node_modules`, `.next`, `.docx`), ảnh chụp dự phòng, slide và video (Yến).
+
 ## 1. Tình hình một câu
 
 Phần lõi nghiệp vụ và máy chủ đã chạy đúng ba kịch bản. Giao diện hai người dùng đã làm xong và đã ghép với máy chủ mới của Trí ở mức kiểm thử tự động. **Còn thiếu ba việc nền tảng (đẩy mã, áp migration, đặt khóa trên Vercel) và một rủi ro lớn (AI thật chưa chạy thử trên bản deploy)**; sau đó là kiểm cuối và gói nộp.
@@ -17,7 +24,7 @@ Phần lõi nghiệp vụ và máy chủ đã chạy đúng ba kịch bản. Gia
 | Máy chủ hai người dùng: token theo giao dịch, vai suy từ token, ví theo giao dịch, quyền nhân viên | Xong, 226 test của Trí | PR #24 (draft) |
 | Giao diện mới "DealMate làm chứng trong cuộc trò chuyện" (xám lạnh, khung chat, bỏ hai bàn tay) | Xong, chạy thử trên máy | nhánh của Kiệt, chưa đẩy |
 | Ghép giao diện với máy chủ của Trí: bảng `deal_access` và migration, Bearer, bỏ `role`, `join`, đổi link mời, mã nhân viên, chụp lại ảnh, hồ sơ nhân viên, lời nhắc | Xong, **240 test xanh**, có test chạy P1 trọn vẹn bằng hai danh tính trên máy chủ thật | nhánh của Kiệt, chưa đẩy |
-| Lối tắt demo chỉ có ở chế độ giám khảo (`?judge=1`); kịch bản demo viết lại theo bốn bên | Xong | `docs/kich-ban-demo.md` |
+| Lối tắt demo (từ 02/12 bật sẵn, `?judge=0` để ẩn); kịch bản demo viết lại theo bốn bên | Xong | `docs/kich-ban-demo.md` |
 
 ## 3. Còn lại, theo thứ tự
 
@@ -41,7 +48,7 @@ Phần lõi nghiệp vụ và máy chủ đã chạy đúng ba kịch bản. Gia
 | 9 | Rà bảo mật: không có khóa trong git, không biến `NEXT_PUBLIC_` chứa bí mật, header an toàn, log không chứa chat hay ảnh | Kiệt, Trí |
 | 10 | README hoàn chỉnh: cách chạy, công nghệ, danh sách thư viện và **công cụ AI đã dùng** (Claude Code, Codex), mô hình OpenAI chạy trong sản phẩm, nguồn dữ liệu mô phỏng, **ghi chú ảnh được gửi tới mô hình mà chưa che nội dung trong ảnh** | Kiệt |
 | 11 | Gói nộp: file zip mã nguồn (không `.env`, `node_modules`, `.next`, `.docx`), bản chụp màn hình dự phòng | Kiệt |
-| 12 | **Phần của Yến:** hướng dẫn một trang A4 (link công khai, link `?judge=1`, mã vận hành gửi riêng), slide tối đa 10 trang, video tối đa 3 phút (quay hai thiết bị cạnh nhau), ba đoạn chat mẫu, tra trùng nhãn hiệu DealMate, 25 ca kiểm thử chất lượng AI | Yến |
+| 12 | **Phần của Yến:** hướng dẫn một trang A4 (một link công khai, bốn tài khoản dùng thử; Kiệt đã làm bản `docs/huong-dan-giam-khao.pdf`), slide tối đa 10 trang, video tối đa 3 phút (quay hai thiết bị cạnh nhau), ba đoạn chat mẫu, tra trùng nhãn hiệu DealMate, 25 ca kiểm thử chất lượng AI | Yến |
 | 13 | Nộp trước 20:00 qua nền tảng techday.momo.vn, chụp màn hình xác nhận | Kiệt (trưởng nhóm) |
 
 ### C. Làm nếu còn thời gian, không chặn việc nộp

@@ -1,6 +1,6 @@
 # Giới hạn nền tảng đã đo (Vercel Hobby + Neon)
 
-Đo ngày 30/11/2026 trên `https://escrowagent-escrow-app.vercel.app` bằng hai route tạm `GET /api/slow?ms=N` và `POST /api/size` (đã xóa sau khi đo). Tiêu chí đạt của plan (Task 0, bước 6): route chờ 30 giây trả 200 **và** tệp 3 MB được nhận.
+Đo ngày 30/11/2026 trên `https://escrowagent-escrow-app.vercel.app` (tên miền cũ; từ 02/12 sản phẩm chạy ở `https://dealmate-escrow.vercel.app`, cùng dự án và cùng vùng `sin1`) bằng hai route tạm `GET /api/slow?ms=N` và `POST /api/size` (đã xóa sau khi đo). Tiêu chí đạt của plan (Task 0, bước 6): route chờ 30 giây trả 200 **và** tệp 3 MB được nhận.
 
 | Phép đo | Kết quả | Kết luận |
 |---|---|---|

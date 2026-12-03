@@ -9,8 +9,8 @@ Người mua và người bán đã chốt giá qua Zalo hoặc Messenger. Một
 - **Link:** https://dealmate-escrow.vercel.app/
 - **Hướng dẫn một trang cho giám khảo:** [docs/huong-dan-giam-khao.md](../docs/huong-dan-giam-khao.md) (có đoạn chat mẫu, ảnh mẫu, tài khoản dùng thử).
 - **Kịch bản demo chi tiết, ai làm gì ở hệ thống nào:** [docs/kich-ban-demo.md](../docs/kich-ban-demo.md).
-- **Không cần tài khoản** để mua bán: người mua tạo giao dịch rồi gửi link mời cho người bán. Có tài khoản (đăng ký hoặc dùng tài khoản dùng thử) thì mở lại giao dịch được ở thiết bị khác.
-- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở `/?judge=1#bat-dau` rồi chọn một trong ba kịch bản mẫu.
+- **Cần đăng nhập** để tạo và vào giao dịch (tài khoản dùng thử bên dưới, hoặc tự đăng ký). Người mua tạo giao dịch rồi gửi link mời cho người bán; mỗi vai gắn với một tài khoản nên mở lại được ở thiết bị khác.
+- Cách nhanh nhất để xem toàn bộ luồng không cần AI: mở link, bấm **Tạo giao dịch**, chọn một trong ba hồ sơ mẫu hoặc **Chat mẫu** (lối tắt dùng thử bật sẵn; `/?judge=0` ẩn, `NEXT_PUBLIC_DEMO_SHORTCUTS=0` tắt hẳn).
 
 Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-dich`), cam kết và kiểm hàng (`/d/[id]`) và ví (`/vi`). Ví cộng khoản đang giữ của các giao dịch mở được từ tài khoản hoặc link trên thiết bị. Nếu tải thiếu dữ liệu, ví yêu cầu tải lại. Từ đầu trang chủ, chọn **Tạo giao dịch** để nhập chat rồi mở cam kết vừa tạo. Khi kiểm hàng, chọn **Chỉ xem điểm lệch** để đối chiếu các mục sai. Chạm vào một dòng ở danh sách hoặc ví để xem phiếu giữ hộ và lần cập nhật gần nhất.
 
@@ -20,13 +20,13 @@ Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-
 |---|---|---|
 | Người mua mẫu | `mua@dealmate.demo` | `dealmate2026` |
 | Người bán mẫu | `ban@dealmate.demo` | `dealmate2026` |
-| Nhân viên DealMate, đơn vị vận chuyển (mô phỏng) | gửi riêng trong hướng dẫn cho giám khảo | |
+| Nhân viên DealMate, đơn vị vận chuyển (mô phỏng) | `nhanvien@dealmate.demo`, `vanchuyen@dealmate.demo` | mật khẩu ghi trong hướng dẫn cho giám khảo |
 
 ## Điều cần biết (giới hạn trung thực)
 
-- **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Dải "VÍ DEMO – tiền mô phỏng, không phải tiền thật" hiện trong giao diện vận hành. Trên giao diện mua bán, **Ví giữ hộ** hiển thị số tiền đang giữ theo sổ cái.
+- **Tiền là mô phỏng.** Ví Demo không nối ví, ngân hàng hay MoMo thật. Mỗi giao dịch cấp cho người mua 50.000.000đ mô phỏng. Giữ tiền hộ ngoài đời cần giấy phép trung gian thanh toán; hướng đi thật là tích hợp vào một ví đã có giấy phép. Giao diện thường không gắn chữ "demo"; tính chất mô phỏng ghi ở `/mo-phong`, trang đăng nhập và hướng dẫn giám khảo. Trên giao diện mua bán, **Ví giữ hộ** hiển thị số tiền đang giữ theo sổ cái.
 - **Vận chuyển là mô phỏng và được nén thời gian.** Ngoài đời giao hàng mất vài ngày và đơn vị vận chuyển tự gửi trạng thái qua webhook. Trong bản dự thi, máy chủ tự gửi các mốc (đã lấy, đang giao, giao thành công) cách nhau vài giây (`CARRIER_AUTO_MS`), qua đúng đường xử lý của `POST /api/carrier/webhook` mà webhook GHN, GHTK sẽ gọi ở bản thật. Sự cố (mất, hỏng, giao không thành) do tài khoản vận chuyển bấm tay. Bảng vận hành ghi rõ "mô phỏng". **Chưa tích hợp GHN, GHTK thật.** Mã vận đơn mô phỏng ngắn; bản thật cần chữ ký webhook.
-- **Nhân viên DealMate là người thật ngoài đời**, ở đây do một tài khoản đóng vai: xem hồ sơ khiếu nại (bản tóm tắt trung lập do AI viết, bảng kết quả kiểm hàng, lịch sử vận đơn) và quyết định hoàn tiền, nhả tiền hay chia tiền, bắt buộc ghi lý do.
+- **Nhân viên DealMate là người thật ngoài đời**, ở đây do một tài khoản đóng vai: xem hồ sơ khiếu nại (bản tóm tắt trung lập do AI viết, bảng kết quả kiểm hàng, lịch sử vận đơn) và quyết định hoàn tiền, chuyển tiền cho người bán hay chia tiền, bắt buộc ghi lý do.
 - **AI chỉ đọc và viết.** AI trích tiêu chí từ chat, đọc giá trị trong ảnh, tóm tắt hồ sơ khiếu nại. Việc so sánh với cam kết, chuyển trạng thái và chuyển tiền do code làm, ghi sổ cái chống ghi trùng. Lược đồ đầu ra của AI không có trường "đạt hay không". AI không chắc thì tiền được giữ, không tự nhả.
 - **Ảnh có thể bị làm giả.** AI kiểm tính nhất quán, không phát hiện ảnh giả. Mã đối chiếu viết tay mỗi giao dịch và mã máy (IMEI, serial) chỉ làm việc giả khó hơn. Độ tin cậy thấp thì giữ tiền. Hàng không có mã định danh được bảo vệ yếu hơn.
 - **Ảnh được gửi tới mô hình OpenAI nguyên nội dung ảnh.** Chữ trong ảnh (ví dụ IMEI, tên hiển thị trên màn hình) chưa được che. Số điện thoại, số tài khoản, CCCD và email trong **đoạn chat** thì được che trước khi gửi. Hệ thống không lưu ảnh gốc, chỉ lưu giá trị đọc được và mã băm.
@@ -71,7 +71,7 @@ Xem `.env.example`. Biến nào cũng chỉ nằm ở phía máy chủ, trừ ha
 | `OPENAI_API_KEY` | Khóa OpenAI cho AI đọc chat, đọc ảnh, tóm tắt |
 | `LLM_MODEL`, `LLM_FALLBACK_MODEL` | Mô hình chính và dự phòng. Bản dự thi đặt `gpt-4.1-mini` và `gpt-4o-mini` để tiết kiệm; mặc định trong mã là `gpt-5.4-mini` và `gpt-5.5` |
 | `IP_SALT` | Muối để băm địa chỉ IP khi giới hạn lượt gọi AI. **Thiếu biến này thì AI báo "chưa sẵn sàng"** |
-| `STAFF_KEY` | Mã vận hành dự phòng cho `/mo-phong` (nhân viên đã có tài khoản thì không cần) |
+| `STAFF_KEY` | Mã vận hành cho script và test gọi API qua header `x-staff-key` (nhân viên dùng tài khoản; trang `/mo-phong` không còn ô nhập mã). Không công bố |
 | `CARRIER_AUTO_MS` | Số mili giây giữa hai mốc vận chuyển mô phỏng. Bản dự thi đặt 4000. Để trống hoặc 0 là tắt, chỉ bấm tay |
 | `LLM_DISABLED` | `1` thì tắt AI; các kịch bản mẫu vẫn chạy trọn |
 | `NEXT_PUBLIC_API_MODE` | `mock` hoặc `real` |

@@ -15,7 +15,7 @@ const features = [
 ];
 const questions = [
   ['Khi nào người bán nhận được tiền?', 'Khi việc kiểm hàng hoàn tất và các điều kiện thanh toán được đáp ứng, khoản giữ hộ được chuyển cho người bán.'],
-  ['Nếu hàng khác với cam kết thì sao?', 'Người mua có thể mở tranh chấp từ kết quả kiểm hàng. Khi hai bên đồng ý trả hàng, tiền vẫn được giữ trong quá trình gửi trả và đối chiếu.'],
+  ['Nếu hàng khác với cam kết thì sao?', 'Người mua bấm "Báo hàng không đúng" ngay sau khi kiểm hàng. Khi hai bên đồng ý trả hàng, tiền vẫn được giữ trong quá trình gửi trả và đối chiếu.'],
   ['AI hỗ trợ phần nào?', 'AI trích điều kiện từ chat, đọc thông tin trên ảnh và tóm tắt tranh chấp. Việc đối chiếu bằng chứng và xử lý khoản giữ hộ tuân theo quy tắc của giao dịch.'],
 ];
 export default function Landing() {

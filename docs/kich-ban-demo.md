@@ -18,7 +18,7 @@ Người mua và người bán **không** thấy nút nào để tua giờ, giao
 ## 2. Cách vào
 
 - **Đường dẫn công khai** (người dùng thường): `https://…` Trang chủ không có giao dịch mẫu, chỉ có khung dán chat.
-- **Đường dẫn dự phòng khi AI lỗi:** `https://…/?judge=1` bật thêm ba giao dịch mẫu có sẵn và ảnh mẫu, không cần AI.
+- **Đường dẫn dự phòng khi AI lỗi:** trên cùng link công khai, nút **Hàng đúng / Hàng sai / Người bán không đồng ý** tạo giao dịch mẫu có sẵn và ảnh mẫu, không cần AI (lối tắt dùng thử bật sẵn).
 - **Tài khoản:** không bắt buộc để mua bán. Có bốn tài khoản dựng sẵn (người mua, người bán, nhân viên, vận chuyển); hai tài khoản đầu công khai trên trang đăng nhập, hai tài khoản sau gửi riêng. Xem `docs/huong-dan-giam-khao.md`.
 - **Hai thiết bị thật:** người mua một thiết bị (điện thoại), người bán thiết bị còn lại (laptop). Người bán vào bằng link mời mà người mua gửi qua Zalo (hoặc quét mã nếu gặp trực tiếp). Mỗi người chỉ thấy phần của mình.
 - **Chỉ có một thiết bị:** vẫn làm được bằng hai tab cùng trình duyệt, nhưng đây là phương án dự phòng, không phải cách trình bày chính.
@@ -37,7 +37,7 @@ Mỗi bước ghi rõ ai làm trên thiết bị nào. Dùng đoạn chat mẫu 
 | 6 | Đơn vị vận chuyển (mô phỏng, máy chủ tự chạy sau vài giây; sự cố bấm tay ở màn mô phỏng) | Đã lấy hàng, đang giao, giao thành công | Giao thành công mới bắt đầu 24 giờ kiểm hàng. Hàng đang trên đường thì không có đồng hồ nào chạy |
 | 7 | Người mua | Chụp ảnh kiểm hàng (và ảnh mở hộp) | Hệ thống so từng mục với thỏa thuận. Mục AI không đọc được thì **Chụp lại** hoặc tự quyết kèm lý do |
 | 8 | Người mua | Chấp nhận, chuyển tiền cho người bán | Cổng chuyển tiền: hàng đã giao, chưa khiếu nại, mọi mục đạt, mã máy khớp |
-| 9 | Kết quả | Con dấu "ĐÃ NHẢ TIỀN" | Sổ cái ghi từng bước; "Diễn biến giao dịch" cho cả hai bên cùng thấy |
+| 9 | Kết quả | Con dấu "ĐÃ CHUYỂN TIỀN" | Sổ cái ghi từng bước; "Diễn biến giao dịch" cho cả hai bên cùng thấy |
 
 Nếu người mua im lặng sau 24 giờ và cổng đủ điều kiện thì tiền **tự** chuyển cho người bán (tua giờ ở màn mô phỏng để thấy).
 
@@ -69,7 +69,7 @@ Nhánh khiếu nại: người bán chọn "nhờ DealMate xem" thì mở màn *
 
 ## 7. Hướng dẫn một trang cho giám khảo (Yến soạn, dựa trên mục này)
 
-- Link công khai; tài khoản nhân viên và vận chuyển gửi riêng (link `?judge=1` chỉ là dự phòng khi AI lỗi).
+- Một link công khai; bốn tài khoản dùng thử ghi trong hướng dẫn giám khảo (các nút mẫu là dự phòng khi AI lỗi).
 - Sơ đồ một dòng: người mua → DealMate (giữ tiền) → người bán, kèm "đơn vị vận chuyển và nhân viên DealMate nằm ở màn mô phỏng".
 - Cách đóng hai vai: hai thiết bị (ưu tiên) hoặc hai tab.
 - Ba đoạn chat mẫu chép sẵn (hàng đúng, hàng sai, người bán đòi chuyển khoản trước).

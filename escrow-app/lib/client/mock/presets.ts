@@ -54,7 +54,7 @@ export const MOCK_PRESETS: Record<PresetId, MockPreset> = {
     terms: iphoneTerms, missingInfo: ['Chưa nói tình trạng màn hình'], warnings: [],
     package: read({ ma_xac_thuc: '4821' }),
     idShip: read({ imei_4_cuoi: ['8842'] }),
-    inspect: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, pin_pct: 92, imei_4_cuoi: ['8842'], mo_ta: 'Khung titan, không thấy vết trầy' }),
+    inspect: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, pin_pct: 92, imei_4_cuoi: ['8842'], mo_ta: 'Màu titan tự nhiên, khung không thấy vết trầy' }),
     unbox: read({ ma_xac_thuc: '4821' }),
     idReturn: read({ imei_4_cuoi: ['8842'] }),
   },
@@ -64,7 +64,7 @@ export const MOCK_PRESETS: Record<PresetId, MockPreset> = {
     terms: iphoneTerms, missingInfo: ['Chưa nói tình trạng màn hình'], warnings: [],
     package: read({ ma_xac_thuc: '4821' }),
     idShip: read({ imei_4_cuoi: ['8824'] }), // người bán gửi nhầm máy
-    inspect: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, pin_pct: 81, imei_4_cuoi: ['8824'], mo_ta: 'Khung có vài vết trầy nhẹ' }),
+    inspect: read({ model: 'iPhone 15 Pro', dung_luong_gb: 256, pin_pct: 81, imei_4_cuoi: ['8824'], mo_ta: 'Màu titan tự nhiên, khung có vài vết trầy nhẹ' }),
     unbox: read({ ma_xac_thuc: '4821' }),
     idReturn: read({ imei_4_cuoi: ['8824'] }),
   },
