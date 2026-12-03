@@ -41,9 +41,23 @@ it('reads one screenshot into masked chat text with one AI call and keeps no cop
   expect(sessions.rows.map(r => r.ai_calls)).toContain(1);
 });
 
+it('reads up to three screenshots in one AI call and counts one AI turn per screenshot', async () => {
+  enable();
+  const joined = ['Bên kia: phần 1', 'Tôi: phần 2'].join('\n');
+  const provider = vi.fn(async () => reply({ chat: joined }));
+  vi.stubGlobal('fetch', provider);
+  const before = await db.query<{ n: number }>('SELECT COALESCE(SUM(ai_calls),0)::int AS n FROM sessions');
+  const res = await POST(upload([['image', jpeg, 'image/jpeg'], ['image', jpeg, 'image/jpeg']]));
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ chat: joined });
+  expect(provider).toHaveBeenCalledTimes(1);
+  const after = await db.query<{ n: number }>('SELECT COALESCE(SUM(ai_calls),0)::int AS n FROM sessions');
+  expect(after.rows[0].n - before.rows[0].n).toBe(2);
+});
+
 it.each([
   { name: 'missing image', form: () => upload([]), status: 400 },
-  { name: 'two images', form: () => upload([['image', jpeg, 'image/jpeg'], ['image', jpeg, 'image/jpeg']]), status: 400 },
+  { name: 'four images', form: () => upload([['image', jpeg, 'image/jpeg'], ['image', jpeg, 'image/jpeg'], ['image', jpeg, 'image/jpeg'], ['image', jpeg, 'image/jpeg']]), status: 400 },
   { name: 'extra field', form: () => upload([['image', jpeg, 'image/jpeg'], ['note', 'x']]), status: 400 },
   { name: 'not an image', form: () => upload([['image', new Uint8Array([1, 2, 3]), 'image/png']]), status: 415 },
   { name: 'wrong type', form: () => upload([['image', jpeg, 'image/gif']]), status: 415 },

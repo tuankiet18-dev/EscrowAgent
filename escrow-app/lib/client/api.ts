@@ -50,7 +50,8 @@ export interface Api {
   advance(hours: number, sessionIds?: string[]): Promise<void>;
   createDeal(b: Body<'createDeal'>): Promise<DealResponse>;
   /** AI chép một ảnh chụp đoạn chat thành văn bản (đã che thông tin cá nhân) để người dùng xem lại. Không tạo giao dịch. */
-  readChatImage(image: File): Promise<string>;
+  /** Gửi chung 1 đến CHAT_IMAGES_MAX ảnh chụp của cùng một đoạn chat, nhận lại một văn bản. */
+  readChatImages(images: File[]): Promise<string>;
   getDeal(id: string): Promise<DealResponse>;
   editTerms(id: string, b: Body<'terms'>): Promise<DealResponse>;
   confirm(id: string, b: Body<'confirm'>): Promise<DealResponse>;
@@ -134,7 +135,7 @@ export function createMockApi(mock = new MockBackend()): Api & { backend: MockBa
     advance: h => later(() => { mock.advance(h); }),
     createDeal: b => later(() => mock.createDeal(b)),
     // Mock không gọi AI: báo rõ thay vì trả một đoạn chat bịa.
-    readChatImage: () => Promise.reject(new ApiException(503, 'AiUnavailable', 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh chụp chat. Hãy dán chữ của đoạn chat.')),
+    readChatImages: () => Promise.reject(new ApiException(503, 'AiUnavailable', 'AI chưa được nối ở chế độ mô phỏng, nên chưa đọc được ảnh chụp chat. Hãy dán chữ của đoạn chat.')),
     getDeal: id => as(mock, id, () => mock.getDeal(id)),
     editTerms: (id, b) => as(mock, id, () => mock.editTerms(id, b)),
     confirm: (id, b) => as(mock, id, () => mock.confirm(id, b)),
@@ -262,8 +263,8 @@ export function createRealApi(): Api {
       for (const sessionId of targets) await request('POST', '/api/session/advance', { sessionId, hours }, undefined, key);
     },
     createDeal: b => deal('POST', '/api/deals', b),
-    readChatImage: async image => {
-      const data = await request('POST', '/api/chat-image', buildForm(null, { image })) as { chat?: unknown };
+    readChatImages: async images => {
+      const data = await request('POST', '/api/chat-image', buildForm(null, { image: images })) as { chat?: unknown };
       if (typeof data?.chat !== 'string') throw new ApiException(502, 'ContractMismatch', 'Máy chủ không trả đoạn chat đọc từ ảnh.');
       return data.chat;
     },
