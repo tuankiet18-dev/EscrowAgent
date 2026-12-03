@@ -12,7 +12,9 @@ it('tells the user the allowed price range and where to fix it', async () => {
   expect(body.message).toContain('Sửa thỏa thuận');
 });
 
-it('keeps the short message for a settlement amount', async () => {
-  const body = await errorResponse(new InvalidSettlementAmount()).json();
-  expect(body.message).toBe('Số tiền không hợp lệ.');
+it('explains the allowed range for a settlement amount', async () => {
+  const res = errorResponse(new InvalidSettlementAmount());
+  const body = await res.json();
+  expect(res.status).toBe(400);
+  expect(body.message).toBe('Số tiền chia phải lớn hơn 0 và nhỏ hơn giá giao dịch.');
 });

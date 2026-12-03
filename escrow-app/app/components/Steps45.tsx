@@ -8,6 +8,7 @@ import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, n
 import { ErrorLine, WaitFor } from './Common';
 import { INSPECT_IMAGES_MAX, MAX_RETAKES } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
+import { MONEY_FORMAT_HINT, parseVnd } from '../../lib/client/parse-vnd';
 import { InspectionReadings } from './inspection-readings';
 import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
 import { PhotoPicker, useWorking } from './PhotoPicker';
@@ -320,6 +321,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
 export function DisputeCard({ ctx }: { ctx: Ctx }) {
   const { v, role } = ctx;
   const [amount, setAmount] = useState('');
+  const [amountErr, setAmountErr] = useState<string | null>(null);
   if (role !== 'seller') return <WaitFor ctx={ctx} who="seller" text={`Bạn đã báo hàng không đúng. Người bán có 24 giờ để phản hồi (còn ${fmtLeft(v.deadlines.dispute, v.clockNow)}). Tiền vẫn được giữ.`} />;
   const failed = v.terms.filter(t => t.result === 'fail');
   return (
@@ -333,9 +335,14 @@ export function DisputeCard({ ctx }: { ctx: Ctx }) {
       <div className="rounded-lg bg-cream-50 p-4 ring-1 ring-cream-100">
         <Field label="Hoặc đề nghị giảm giá (người mua giữ hàng, cần người mua đồng ý)" htmlFor="disc">
           <div className="flex gap-2">
-            <input id="disc" inputMode="numeric" placeholder="2.000.000" value={amount} onChange={e => setAmount(e.target.value)} className={cx(inputCls, 'max-w-48')} />
-            <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'discount', amount: Number(amount.replace(/\D/g, '')) }))}>Gửi đề nghị</Button>
+            <input id="disc" inputMode="numeric" placeholder="2.000.000" value={amount} onChange={e => { setAmount(e.target.value); setAmountErr(null); }} className={cx(inputCls, 'max-w-48')} />
+            <Button disabled={ctx.busy} onClick={() => {
+              const value = parseVnd(amount);
+              if (value === null) { setAmountErr(MONEY_FORMAT_HINT); return; }
+              void ctx.run((a, id) => a.respond(id, { role: 'seller', kind: 'discount', amount: value }));
+            }}>Gửi đề nghị</Button>
           </div>
+          {amountErr ? <ErrorText>{amountErr}</ErrorText> : null}
         </Field>
       </div>
       <ErrorLine ctx={ctx} />
@@ -497,13 +504,17 @@ export function ArbiterCard({ ctx }: { ctx: Ctx }) {
       </Field>
       <div className="mt-3">
         <input aria-label="Số tiền trả lại người mua khi chia" inputMode="numeric" placeholder="Số tiền trả lại người mua khi chia" value={split}
-          onChange={e => setSplit(e.target.value)} className={cx(inputCls, 'max-w-72')} />
+          onChange={e => { setSplit(e.target.value); setLocalErr(null); }} className={cx(inputCls, 'max-w-72')} />
       </div>
       {localErr ? <ErrorText>{localErr}</ErrorText> : null}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" disabled={ctx.busy} onClick={() => decide('refund')}>Hoàn tiền</Button>
         <Button disabled={ctx.busy} onClick={() => decide('release')}>Chuyển tiền cho người bán</Button>
-        <Button disabled={ctx.busy} onClick={() => decide({ split: Number(split.replace(/\D/g, '')) })}>Chia</Button>
+        <Button disabled={ctx.busy} onClick={() => {
+          const amount = parseVnd(split);
+          if (amount === null) { setLocalErr(MONEY_FORMAT_HINT); return; }
+          void decide({ split: amount });
+        }}>Chia</Button>
       </div>
       <ErrorLine ctx={ctx} />
     </Card>

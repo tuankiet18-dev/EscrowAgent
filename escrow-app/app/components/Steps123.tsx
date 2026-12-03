@@ -4,6 +4,7 @@ import { Banknote, Check, CheckCircle2, Clock, Eye, FileCheck2, Lightbulb, Packa
 import { APP_NAME, APP_SUBTITLE } from '../../lib/config';
 import type { DealResponse, PresetId } from '../../lib/api-types';
 import { TERM_LABEL, TEXT, TIER_BADGE, TIER_NOTE, missingInfoText, money } from '../../lib/client/labels';
+import { MONEY_FORMAT_HINT, parseVnd } from '../../lib/client/parse-vnd';
 import { ErrorLine, WaitFor } from './Common';
 import { Badge, Button, Card, ErrorText, Notice, Row, cx, inputCls } from './ui';
 import type { Ctx } from './useDeal';
@@ -105,16 +106,22 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
   const mine = role === 'buyer' || role === 'seller' ? v.confirmed[role] : false;
   const showInputs = editing && canEdit && !mine;
 
-  const save = () => ctx.run(async (api, id) => {
-    const next = await api.editTerms(id, {
-      role: role as 'buyer' | 'seller', termsVersion: v.termsVersion,
-      terms: v.terms.map(t => ({ key: t.key, value: edits[t.key] ?? t.value })),
-      price: price ? Number(price.replace(/\D/g, '')) : null, deadline: v.deadline,
+  const [priceErr, setPriceErr] = useState<string | null>(null);
+  const save = () => {
+    const parsed = price.trim() ? parseVnd(price) : null;
+    if (price.trim() && parsed === null) { setPriceErr(MONEY_FORMAT_HINT); return Promise.resolve(); }
+    setPriceErr(null);
+    return ctx.run(async (api, id) => {
+      const next = await api.editTerms(id, {
+        role: role as 'buyer' | 'seller', termsVersion: v.termsVersion,
+        terms: v.terms.map(t => ({ key: t.key, value: edits[t.key] ?? t.value })),
+        price: parsed, deadline: v.deadline,
+      });
+      setEdits({});
+      setEditing(false);
+      return next;
     });
-    setEdits({});
-    setEditing(false);
-    return next;
-  });
+  };
 
   return (
     <Card title="Thỏa thuận mua bán" icon={<FileCheck2 className="size-5" />}
@@ -129,8 +136,9 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
         <div className="text-right">
           <div className="text-xs text-ink-900/60">Giá</div>
           {showInputs
-            ? <input aria-label="Giá" inputMode="numeric" value={price} onChange={e => setPrice(e.target.value)} className={cx(inputCls, 'w-40 text-right')} />
+            ? <input aria-label="Giá" inputMode="numeric" value={price} onChange={e => { setPrice(e.target.value); setPriceErr(null); }} className={cx(inputCls, 'w-40 text-right')} />
             : <div className="text-lg font-bold text-brand-700">{v.price ? money(v.price) : '–'}</div>}
+          {showInputs && priceErr ? <ErrorText>{priceErr}</ErrorText> : null}
           {!showInputs ? <Quote text={v.priceQuote} /> : null}
         </div>
       </div>
