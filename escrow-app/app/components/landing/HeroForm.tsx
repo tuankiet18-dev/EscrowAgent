@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ClipboardPaste, ImagePlus, Sparkles } from 'lucide-react';
+import { ArrowRight, ClipboardPaste, ImagePlus } from 'lucide-react';
 import Link from 'next/link';
 import type { DealResponse, PresetId } from '../../../lib/api-types';
 import { APP_NAME, CHAT_IMAGES_MAX, CHAT_MAX_CHARS } from '../../../lib/config';
@@ -97,7 +97,7 @@ export function HeroForm() {
         setSample(null);
         setChat(prev => (prev.trim() ? prev.replace(/\s+$/u, '') + '\n' + text : text).slice(0, CHAT_MAX_CHARS));
       }
-      setPasteMessage('Đã chép chat từ ảnh. Kiểm tra lại và sửa nếu AI đọc sai trước khi lập cam kết.');
+      setPasteMessage('Đã chép chữ từ ảnh. Hãy đọc lại và sửa nếu cần trước khi tiếp tục.');
     } catch (e) {
       if (e instanceof ApiException && e.status === 401) { toLogin(); return; }
       if (read) setPasteMessage(null);
@@ -204,41 +204,38 @@ export function HeroForm() {
       </div>
       <div className="dm-chat-tools">
         <label htmlFor="creation-chat">Đoạn chat mua bán</label>
-        <button type="button" disabled={busy} onClick={() => void pasteChat()}><ClipboardPaste size={17} aria-hidden /> Dán từ bộ nhớ tạm</button>
+        <div>
+          <button type="button" disabled={busy} onClick={() => void pasteChat()}><ClipboardPaste size={17} aria-hidden /> Dán</button>
+          <button type="button" disabled={busy} onClick={() => imageInput.current?.click()}>
+            <ImagePlus size={17} aria-hidden /> {pending === 'image' ? 'Đang đọc ảnh…' : 'Tải ảnh chat'}
+          </button>
+          <input ref={imageInput} type="file" accept="image/png,image/jpeg" multiple hidden aria-label="Chọn ảnh chụp đoạn chat"
+            onChange={e => void readImages(Array.from(e.target.files ?? []))} />
+        </div>
       </div>
       <textarea ref={chatInput} id="creation-chat" className="dm-input" value={chat} rows={4} maxLength={CHAT_MAX_CHARS} disabled={busy}
         onChange={e => fillChat(e.target.value)} aria-describedby="creation-chat-hint"
         onPaste={e => { const files = pastedImages(e.clipboardData); if (files.length) { e.preventDefault(); void readImages(files); } }}
-        placeholder="Dán đoạn chat hoặc ảnh chụp màn hình cuộc trò chuyện có món hàng, giá đã chốt và điều hai bên đã hẹn…" />
+        placeholder="Dán đoạn chat có món hàng, giá đã chốt và điều hai bên đã hẹn…" />
       <div className="dm-chat-hint" id="creation-chat-hint">
-        <span>{judge && sample ? 'Đoạn chat này mở hồ sơ có sẵn.' : 'AI sẽ trích cam kết và câu chat làm căn cứ.'}</span>
+        <span>{judge && sample ? 'Đoạn chat này mở hồ sơ có sẵn.' : 'Dán chữ hoặc ảnh chụp chat. Ảnh chỉ dùng để chép chữ, không được lưu.'}</span>
         <span>{chat.length.toLocaleString('vi-VN')}/{CHAT_MAX_CHARS.toLocaleString('vi-VN')}</span>
       </div>
-      <div className="dm-chat-image">
-        <button type="button" disabled={busy} onClick={() => imageInput.current?.click()}>
-          <ImagePlus size={17} aria-hidden /> {pending === 'image' ? 'AI đang chép chat từ ảnh…' : 'Đọc từ ảnh chụp chat'}
-        </button>
-        <span>Tối đa {CHAT_IMAGES_MAX} ảnh. Ảnh không được lưu lại.</span>
-        <input ref={imageInput} type="file" accept="image/png,image/jpeg" multiple hidden aria-label="Chọn ảnh chụp đoạn chat"
-          onChange={e => void readImages(Array.from(e.target.files ?? []))} />
-      </div>
       {pasteMessage && <p className="dm-form-status" role="status">{pasteMessage}</p>}
-      {judge && <button className="dm-ai-sample" type="button" disabled={busy} onClick={() => { fillChat(AI_EXAMPLE_CHAT); chatInput.current?.focus(); }}>
-        <Sparkles size={16} aria-hidden /> Điền chat mẫu cho AI
-      </button>}
       <button type="submit" disabled={busy} className="dm-button dm-dark">
         {pending === 'ai' ? 'Đang đọc chat…' : pending === 'preset' ? 'Đang mở hồ sơ…' : pending === 'image' ? 'Đang đọc ảnh…' : needLogin ? 'Đăng nhập để tạo giao dịch' : judge && sample ? 'Mở hồ sơ mẫu' : 'Phân tích và lập cam kết'}<ArrowRight aria-hidden />
       </button>
       {pending && pending !== 'image' && <p role="status" className="dm-form-status">{pending === 'ai' ? 'AI đang tìm giá, điều khoản và dấu hiệu rủi ro trong chat.' : 'Đang tải cam kết từ hồ sơ đã chọn.'}</p>}
       {judge ? (
         <details className="dm-quick">
-          <summary>Xem các hồ sơ có sẵn</summary>
-          <div><b>Điền chat để mở hồ sơ mẫu</b>
+          <summary>Chat mẫu và hồ sơ có sẵn</summary>
+          <div><b>Điền chat mẫu vào ô</b>
+            <button type="button" disabled={busy} onClick={() => { fillChat(AI_EXAMPLE_CHAT); chatInput.current?.focus(); }}>Điền chat mẫu cho AI</button>
             {SAMPLES.map(p => (
               <button key={p.id} type="button" disabled={busy} onClick={() => { fillChat(SAMPLE_CHAT, p.id); chatInput.current?.focus(); }}>{p.label}</button>
             ))}
           </div>
-          <div><b>Mở thẳng hồ sơ</b>
+          <div><b>Mở thẳng một hồ sơ</b>
             {PRESETS.map(p => (
               <button key={p.id} type="button" disabled={busy} onClick={() => void go({ chat: '', preset: p.id })}>{p.label}</button>
             ))}

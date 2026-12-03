@@ -26,7 +26,7 @@ it('pasting a chat screenshot fills the chat box with the transcript for the use
   fireEvent.paste(box, { clipboardData: { files: [shot()], items: [], types: ['Files'], getData: () => '' } });
   await waitFor(() => expect(box.value).toBe('Bên kia: Máy 15 triệu\nTôi: Ok chốt'));
   expect(read).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('status').textContent).toContain('Kiểm tra lại');
+  expect(screen.getByRole('status').textContent).toContain('đọc lại và sửa');
   expect(create).not.toHaveBeenCalled();
 });
 

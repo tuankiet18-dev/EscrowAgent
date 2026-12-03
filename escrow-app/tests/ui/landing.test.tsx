@@ -88,6 +88,7 @@ describe('trang chủ cho người dùng', () => {
     render(<Landing />, { wrapper: AccountProvider });
     openComposer();
     const form = within(screen.getByRole('form', {name:'Tạo giao dịch từ đoạn chat'}));
+    fireEvent.click(await form.findByText('Chat mẫu và hồ sơ có sẵn'));
     fireEvent.click(await form.findByRole('button', {name:'Điền chat mẫu cho AI'}));
     const chat = (form.getByRole('textbox') as HTMLTextAreaElement).value;
     expect(chat).toContain('chuyển cọc trước 200 nghìn');
@@ -108,7 +109,7 @@ describe('trang chủ cho người dùng', () => {
       const input = form.getByRole('textbox') as HTMLTextAreaElement;
       fireEvent.change(input, {target:{value:'Pin 80% · 256 GB'}});
       input.setSelectionRange(4, 7);
-      const paste = form.getByRole('button', {name:'Dán từ bộ nhớ tạm'});
+      const paste = form.getByRole('button', {name:'Dán'});
       fireEvent.click(paste);
       await waitFor(() => expect(input.value).toBe('Pin 90% · 256 GB'));
       fireEvent.click(paste);
@@ -142,7 +143,7 @@ describe('trang chủ cho người dùng', () => {
   it('bản dùng thử bật sẵn lối tắt ở mọi tab (một link duy nhất); ?judge=0 hoặc biến môi trường tắt được', async () => {
     render(<Landing />, { wrapper: AccountProvider });
     openComposer();
-    fireEvent.click(await screen.findByText('Xem các hồ sơ có sẵn'));
+    fireEvent.click(await screen.findByText('Chat mẫu và hồ sơ có sẵn'));
     expect((await screen.findAllByRole('button', { name: 'Hàng đúng' })).length).toBeGreaterThan(0);
     cleanup();
     window.history.replaceState(null, '', '/?judge=0');
@@ -165,7 +166,7 @@ describe('trang chủ cho người dùng', () => {
     render(<Landing />, { wrapper: AccountProvider });
     openComposer();
     fireEvent.click(screen.getAllByRole('radio', { name: 'Người bán' })[0]);
-    fireEvent.click(await screen.findByText('Xem các hồ sơ có sẵn'));
+    fireEvent.click(await screen.findByText('Chat mẫu và hồ sơ có sẵn'));
     fireEvent.click((await screen.findAllByRole('button', { name: 'Hàng đúng' }))[0]);
     const draft = await screen.findByRole('region', {name:'Cam kết vừa tạo'});
     expect(draft.textContent).toContain('iPhone 15 Pro');
