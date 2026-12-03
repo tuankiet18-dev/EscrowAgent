@@ -43,9 +43,19 @@ it('keeps the real photo retake action usable while the difference filter is act
   render(<InspectCard ctx={{v:{...view,state:'INSPECTION',preset:null,results:[{key:'model',verdict:'unknown'}]},role:'buyer',
     api:createMockApi(),busy:false,error:null,fixed:true,setRole:()=>{},fail:()=>{},run:async()=>true}}/>);
   fireEvent.click(screen.getByRole('button',{name:/Chỉ xem điểm lệch/}));
-  fireEvent.click(screen.getAllByRole('button',{name:'Chụp lại'})[0]);
+  fireEvent.click(screen.getAllByRole('button',{name:/^Chụp lại \(còn 2 lần\)$/})[0]);
   expect(screen.getByRole('button',{name:'Gửi ảnh chụp lại'})).toHaveProperty('disabled',true);
   expect(document.querySelector('input[type=file]')).toBeTruthy();
+});
+
+it('locks the retake button for a criterion whose retakes are used up', async () => {
+  const {InspectCard} = await import('../../app/components/Steps45');
+  const {createMockApi} = await import('../../lib/client/api');
+  const view=inspection();
+  render(<InspectCard ctx={{v:{...view,state:'INSPECTION',preset:null,results:[{key:'model',verdict:'unknown'}],retakesLeft:{model:0}},role:'buyer',
+    api:createMockApi(),busy:false,error:null,fixed:true,setRole:()=>{},fail:()=>{},run:async()=>true}}/>);
+  const locked=screen.getAllByRole('button',{name:'Hết lượt chụp lại'});
+  expect(locked[0]).toHaveProperty('disabled',true);
 });
 
 it.each(['>=90%', '90,5%'])('uses the same effective threshold as the comparison for %s', value=>{

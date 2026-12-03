@@ -6,7 +6,7 @@ import {
 import type { CarrierStatusName, Shipment } from '../../lib/api-types';
 import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, nextCarrierSteps, shownLabel } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
-import { INSPECT_IMAGES_MAX } from '../../lib/config';
+import { INSPECT_IMAGES_MAX, MAX_RETAKES } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
 import { InspectionReadings } from './inspection-readings';
 import { Badge, Button, Card, ErrorText, Field, Notice, Row, SimTag, cx, inputCls } from './ui';
@@ -238,7 +238,11 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
                     {verdict === 'pass' ? <Badge tone="ok"><CheckCircle2 className="size-3.5" />Đạt</Badge>
                       : verdict === 'fail' ? <Badge tone="bad"><XCircle className="size-3.5" />Không đạt</Badge> : (
                         <div className="flex gap-2">
-                          {t.tier === 1 && !v.preset ? <Button className="px-3 py-1.5" disabled={ctx.busy} onClick={() => { setRetaking(retaking === t.key ? null : t.key); setRetakePhoto([]); }}>Chụp lại</Button> : null}
+                          {t.tier === 1 && !v.preset ? (() => {
+                            const left = v.retakesLeft?.[t.key] ?? MAX_RETAKES;
+                            return <Button className="px-3 py-1.5" disabled={ctx.busy || left <= 0} title={left <= 0 ? 'Đã hết lượt chụp lại, hãy tự chấm Đạt hoặc Không đạt' : undefined}
+                              onClick={() => { setRetaking(retaking === t.key ? null : t.key); setRetakePhoto([]); }}>{left <= 0 ? 'Hết lượt chụp lại' : `Chụp lại (còn ${left} lần)`}</Button>;
+                          })() : null}
                           {/* Đang ghi lý do cho một mục thì khóa nút của mục khác, để không đổi sang mục sau mà mất lựa chọn đầu. */}
                           <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => ctx.run((a, id) => a.answer(id, { role: 'buyer', key: t.key, verdict: 'pass' }))}>Đạt</Button>
                           <Button className="px-3 py-1.5" disabled={ctx.busy || (failing !== null && failing !== t.key)} onClick={() => { setFailing(t.key); setNote(''); setLocalErr(null); }}>Không đạt</Button>
