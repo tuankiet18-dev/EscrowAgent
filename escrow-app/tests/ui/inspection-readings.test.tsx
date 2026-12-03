@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
-import {afterEach, expect, it} from 'vitest';
+import {afterEach, expect, it, vi} from 'vitest';
 import {InspectionReadings} from '../../app/components/inspection-readings';
 import {MockBackend} from '../../lib/client/mock/backend';
 import type {DealResponse} from '../../lib/api-types';
@@ -56,6 +56,32 @@ it('locks the retake button for a criterion whose retakes are used up', async ()
     api:createMockApi(),busy:false,error:null,fixed:true,setRole:()=>{},fail:()=>{},run:async()=>true}}/>);
   const locked=screen.getAllByRole('button',{name:'Hết lượt chụp lại'});
   expect(locked[0]).toHaveProperty('disabled',true);
+});
+
+it('shows a failed "use saved photos" attempt right under the buttons, not at the bottom of the card', async () => {
+  const {InspectCard} = await import('../../app/components/Steps45');
+  const {createMockApi} = await import('../../lib/client/api');
+  const view=inspection();
+  const run=vi.fn(async()=>false);
+  render(<InspectCard ctx={{v:{...view,state:'INSPECTION',preset:'p2',results:[],gate:{delivered:true,noDispute:true,noOpenIssue:true,noIdMismatch:true}},role:'buyer',
+    api:createMockApi(),busy:false,error:'Hành động chưa phù hợp với trạng thái giao dịch.',fixed:true,setRole:()=>{},fail:()=>{},run}}/>);
+  const saved=screen.getByRole('button',{name:'Dùng ảnh đã lưu'});
+  fireEvent.click(saved);
+  expect(run).toHaveBeenCalledTimes(1);
+  const alert=screen.getByRole('alert');
+  expect(alert.textContent).toContain('chưa phù hợp');
+  expect(saved.parentElement?.nextElementSibling).toBe(alert);
+});
+
+it('names what to photograph for goods without battery or device code', async () => {
+  const {InspectCard} = await import('../../app/components/Steps45');
+  const {createMockApi} = await import('../../lib/client/api');
+  const view=inspection();
+  const terms=view.terms.filter(t=>t.key==='model'||t.key==='mau');
+  render(<InspectCard ctx={{v:{...view,terms,state:'INSPECTION',preset:null,results:[]},role:'buyer',
+    api:createMockApi(),busy:false,error:null,fixed:true,setRole:()=>{},fail:()=>{},run:async()=>true}}/>);
+  expect(screen.getByText('Ảnh món hàng, thấy rõ các mục cần kiểm')).toBeTruthy();
+  expect(screen.queryByText(/Cài đặt → Pin/)).toBeNull();
 });
 
 it.each(['>=90%', '90,5%'])('uses the same effective threshold as the comparison for %s', value=>{

@@ -4,7 +4,7 @@ import {
   Camera, CheckCircle2, ChevronDown, FastForward, Gavel, HandCoins, Package, PackageCheck, Scale, ScanSearch, Truck, Undo2, XCircle, CircleSlash,
 } from 'lucide-react';
 import type { CarrierStatusName, Shipment } from '../../lib/api-types';
-import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, money, nextCarrierSteps, shownLabel } from '../../lib/client/labels';
+import { SHIP_TEXT, TERM_LABEL, TEXT, activeShipment, fmtLeft, fmtTime, idPhotoCopy, inspectionPhotoCopy, money, nextCarrierSteps, shownLabel } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { INSPECT_IMAGES_MAX, MAX_RETAKES } from '../../lib/config';
 import { checkSizes } from '../../lib/client/image';
@@ -34,6 +34,9 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
       </Card>
     );
   }
+  const termKeys = v.terms.map(t => t.key);
+  const idCopy = idPhotoCopy(termKeys);
+  const isDevice = idCopy.label.startsWith('Ảnh mã máy');
   const send = async () => {
     setLocalErr(null);
     if (!pack.length && !idPhoto.length) {
@@ -47,14 +50,14 @@ export function ShipCard({ ctx }: { ctx: Ctx }) {
   };
   return (
     <Card title="Gửi hàng" icon={<Package className="size-5" />}
-      sub="Viết mã đối chiếu lên giấy, đặt cạnh gói hàng rồi chụp. Nếu là điện thoại, chụp thêm màn Cài đặt → Giới thiệu.">
+      sub={`Viết mã đối chiếu lên giấy, đặt cạnh gói hàng rồi chụp. ${isDevice ? 'Nếu là điện thoại, chụp thêm màn Cài đặt → Giới thiệu.' : 'Nếu hàng có tem hoặc số hiệu, chụp thêm.'}`}>
       <div className="mb-4 rounded-lg bg-gradient-to-br from-brand-50 to-white p-5 text-center ring-1 ring-brand-100">
         <div className="text-xs font-medium text-ink-900/60">Mã đối chiếu của giao dịch</div>
         <div className="mt-1 font-mono text-4xl font-bold tracking-[0.3em] text-brand-700" aria-label="Mã đối chiếu">{v.secretCode}</div>
       </div>
       <div className="mb-4 grid gap-5 sm:grid-cols-2">
         <PhotoPicker label="Ảnh gói hàng có mã đối chiếu" files={pack} onChange={setPack} disabled={ctx.busy} onWorking={onWorking} />
-        <PhotoPicker label="Ảnh mã máy (không bắt buộc)" hint="Cài đặt → Giới thiệu, hoặc tem serial." files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
+        <PhotoPicker label={idCopy.label} hint={idCopy.hint} files={idPhoto} onChange={setIdPhoto} disabled={ctx.busy} onWorking={onWorking} />
       </div>
       {v.preset ? <p className="mb-4 text-xs text-ink-900/60">Nếu không tải ảnh mới, giao dịch sẽ dùng ảnh đã lưu.</p> : null}
       <Button variant="primary" disabled={ctx.busy || packing} onClick={send}>
@@ -177,6 +180,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
   const [packing, onWorking] = useWorking();
   if (role !== 'buyer') return <WaitFor ctx={ctx} who="buyer" text={`Hàng đã giao. Người mua đang kiểm, còn ${fmtLeft(v.deadlines.inspection, v.clockNow)}.`} />;
 
+  const photoCopy = inspectionPhotoCopy(v.terms.map(t => t.key));
   const results = v.results ?? [];
   const byKey = new Map(results.map(r => [r.key, r]));
   const gate = v.gate;
@@ -203,7 +207,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
       {!hasEvidence ? (
         <>
           <div className="mb-4 grid gap-5 sm:grid-cols-2">
-            <PhotoPicker label="Ảnh Cài đặt → Pin, Giới thiệu" hint={`Tối đa ${INSPECT_IMAGES_MAX} ảnh.`} files={photos} onChange={setPhotos}
+            <PhotoPicker label={photoCopy.label} hint={`${photoCopy.hint} Tối đa ${INSPECT_IMAGES_MAX} ảnh.`.trim()} files={photos} onChange={setPhotos}
               multiple max={INSPECT_IMAGES_MAX} disabled={ctx.busy} onWorking={onWorking} />
             <PhotoPicker label={v.secretCode ? `Ảnh mở hộp có mã ${v.secretCode}` : 'Ảnh mở hộp, thấy tờ giấy mã của người bán'} hint="Món hàng cạnh tờ giấy có mã của người bán trong gói hàng." files={unbox} onChange={setUnbox} disabled={ctx.busy} onWorking={onWorking} />
           </div>
@@ -216,7 +220,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
             }}>Gửi ảnh kiểm hàng</Button>
             {v.preset ? <Button disabled={ctx.busy} onClick={() => ctx.run((a, id) => a.evidence(id, { role: 'buyer', usePreset: true }))}>{ctx.fixed ? 'Dùng ảnh đã lưu' : 'Dùng ảnh mẫu'}</Button> : null}
           </div>
-          {localErr ? <ErrorText>{localErr}</ErrorText> : null}
+          {localErr ? <ErrorText>{localErr}</ErrorText> : <ErrorLine ctx={ctx} />}
         </>
       ) : (
         <>
@@ -286,7 +290,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           <ul className="mt-2 space-y-1.5 text-sm">
             {[
               [true, 'Hàng đã giao'], [true, 'Chưa có khiếu nại'],
-              [gate.noOpenIssue, 'Mọi mục đều đạt'], [gate.noIdMismatch, 'Mã máy khớp với lúc gửi'],
+              [gate.noOpenIssue, 'Mọi mục đều đạt'], [gate.noIdMismatch, 'Mã nhận diện khớp với lúc gửi'],
             ].map(([ok, text]) => (
               <li key={String(text)} className={cx('flex items-center gap-2', ok ? 'text-emerald-700' : 'text-rose-700')}>
                 {ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}{String(text)}
@@ -312,7 +316,7 @@ export function InspectCard({ ctx }: { ctx: Ctx }) {
           )}
         </div>
       ) : null}
-      <ErrorLine ctx={ctx} />
+      {hasEvidence ? <ErrorLine ctx={ctx} /> : null}
     </Card>
   );
 }
