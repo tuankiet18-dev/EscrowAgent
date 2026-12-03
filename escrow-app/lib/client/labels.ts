@@ -27,6 +27,17 @@ export const TERM_LABEL: Record<string, string> = {
   bao_hanh: 'Bảo hành', giao_file: 'Giao file', so_lan_chinh_sua: 'Số lần chỉnh sửa', khac: 'Điều khác',
 };
 
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const EXTRA_LABEL: Record<string, string> = { coc_vnd: 'Tiền cọc', han_ban_giao: 'Hạn bàn giao' };
+
+/** "Thông tin còn thiếu" do AI gợi ý: đổi mã khóa sang tên dễ đọc, bỏ "khác", chỉ nêu 4 mục đầu. */
+export function missingInfoText(items: string[], max = 4): { shown: string[]; more: number } {
+  const all = items.filter(k => k !== 'khac')
+    .map(k => TERM_LABEL[k] ?? EXTRA_LABEL[k] ?? cap(k.replace(/\.$/, '').replace(/^chưa (nói|nhắc|có)( tới| đến| về)?\s*/i, '').trim()))
+    .filter((x, i, a) => x && a.indexOf(x) === i);
+  return { shown: all.slice(0, max), more: Math.max(0, all.length - max) };
+}
+
 export const TEXT = {
   depositNote: 'Bạn đặt đủ giá hàng. Tiền nằm ở DealMate, người bán chưa nhận được. Đừng chuyển thêm tiền riêng cho người bán: khoản đó không được bảo vệ.',
   aiNote: 'Chụp ảnh theo hướng dẫn. DealMate đọc ảnh rồi so với thỏa thuận. Chưa chắc thì tiền vẫn được giữ.',

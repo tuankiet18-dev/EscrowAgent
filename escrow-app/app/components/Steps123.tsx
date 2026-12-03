@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { Banknote, Check, CheckCircle2, Clock, Eye, FileCheck2, PackageX, ScanSearch, ShieldAlert, ShieldCheck, Sparkles, UserCheck, Wallet } from 'lucide-react';
+import { Banknote, Check, CheckCircle2, Clock, Eye, FileCheck2, Lightbulb, PackageX, ScanSearch, ShieldAlert, ShieldCheck, Sparkles, UserCheck, Wallet } from 'lucide-react';
 import { APP_NAME, APP_SUBTITLE } from '../../lib/config';
 import type { DealResponse, PresetId } from '../../lib/api-types';
-import { TERM_LABEL, TEXT, TIER_BADGE, TIER_NOTE, money } from '../../lib/client/labels';
+import { TERM_LABEL, TEXT, TIER_BADGE, TIER_NOTE, missingInfoText, money } from '../../lib/client/labels';
 import { ErrorLine, WaitFor } from './Common';
 import { Badge, Button, Card, ErrorText, Notice, Row, cx, inputCls } from './ui';
 import type { Ctx } from './useDeal';
@@ -165,9 +165,7 @@ export function TermsCard({ ctx }: { ctx: Ctx }) {
           </section>
         );
       })}
-      {v.missingInfo.length ? (
-        <p className="mt-3 text-sm text-ink-900/60"><b className="font-semibold text-ink-900/80">Thông tin còn thiếu (gợi ý, không bắt buộc): </b>{v.missingInfo.map(k => ({ coc_vnd: 'tiền cọc', han_ban_giao: 'hạn bàn giao' } as Record<string, string>)[k] ?? k).join('; ')}.</p>
-      ) : null}
+      <MissingInfo items={v.missingInfo} />
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-ink-900/60">Đã đồng ý</span>
         <Badge tone={v.confirmed.buyer ? 'ok' : 'mute'}>{v.confirmed.buyer ? <Check className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}Người mua{v.confirmed.buyer ? ' đã đồng ý' : ' chưa đồng ý'}</Badge>
@@ -212,5 +210,17 @@ export function FundCard({ ctx }: { ctx: Ctx }) {
       </div>
       <ErrorLine ctx={ctx} />
     </Card>
+  );
+}
+
+/** Gợi ý điều chat chưa nhắc tới, dạng thẻ nhỏ dễ đọc. */
+function MissingInfo({ items }: { items: string[] }) {
+  const m = missingInfoText(items);
+  if (!m.shown.length) return null;
+  return (
+    <div className="dm-missing">
+      <p><Lightbulb className="size-4" aria-hidden /> Chat chưa nhắc tới, có thể hỏi thêm:</p>
+      <ul>{m.shown.map(x => <li key={x}>{x}</li>)}{m.more ? <li className="dm-missing-more">và {m.more} mục khác</li> : null}</ul>
+    </div>
   );
 }
