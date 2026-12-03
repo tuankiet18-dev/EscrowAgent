@@ -258,7 +258,9 @@ export function HeroForm() {
         onPaste={e => { const files = pastedImages(e.clipboardData); if (files.length) { e.preventDefault(); void addImages(files); } }}
         placeholder="Dán đoạn chat có món hàng, giá đã chốt và điều hai bên đã hẹn…" />
       <div className="dm-chat-hint" id="creation-chat-hint">
-        <span>{judge && sample ? 'Đoạn chat này mở hồ sơ có sẵn.' : 'Dán chữ hoặc ảnh chụp chat. Ảnh chỉ dùng để chép chữ, không được lưu.'}</span>
+        <span>{judge && sample ? 'Đoạn chat này mở hồ sơ có sẵn.'
+          : chat.length >= CHAT_MAX_CHARS ? `Đã đủ ${CHAT_MAX_CHARS.toLocaleString('vi-VN')} ký tự, phần dư bị bỏ. Hãy giữ lại phần nói về hàng và giá.`
+          : 'Dán chữ hoặc ảnh chụp chat. Ảnh chỉ dùng để chép chữ, không được lưu.'}</span>
         <span>{chat.length.toLocaleString('vi-VN')}/{CHAT_MAX_CHARS.toLocaleString('vi-VN')}</span>
       </div>
       {shots.length > 0 && (
