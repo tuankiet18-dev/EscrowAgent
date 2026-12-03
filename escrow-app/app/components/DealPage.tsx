@@ -8,6 +8,7 @@ import { dealLink, getIdentity } from '../../lib/client/identity';
 import { ProductFooter, ProductNav } from './product-nav';
 import { CountUp, ProductMotion } from './product-motion';
 import { DealTerms } from './deal-terms';
+import { LinkCheck } from './link-check';
 import { StepperBar } from './Chrome';
 import { ShipmentCard } from './Aside';
 import { Screen } from './Screen';
@@ -121,6 +122,7 @@ export default function DealPage({ id }: { id: string }) {
           <div className="dm-moneyline" aria-hidden="true"><i data-held={v.balances.escrow>0}/></div>
           <dl><div><dt>Ví của bạn</dt><dd>{money(v.balances[you] ?? 0)}</dd></div></dl></section>
         {[...v.shipments].reverse().map(s=><ShipmentCard key={s.waybill} s={s} showSource={false}/>)}
+        <LinkCheck dealId={v.dealId}/>
       </aside></div>
       <section className="dm-history" data-appear><h2>Nhật ký giao dịch</h2><ol>
         {v.events.map((e,i)=><li key={i}><div>{eventText(e,v)}</div><small>{e.actor===you?'Bạn':ROLE_NAME[e.actor]} · <time>{fmtTime(e.at)}</time></small></li>).reverse()}
