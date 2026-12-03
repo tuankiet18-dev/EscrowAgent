@@ -7,7 +7,7 @@ Yêu cầu của ban tổ chức: tối đa 3 phút, MP4, **quay sản phẩm đ
 - Quay trên **https://dealmate-escrow.vercel.app**, bản production. Không quay bản chạy máy cá nhân.
 - **Hai thiết bị cạnh nhau trong một khung hình:** điện thoại (người mua, Nguyễn Văn Mua) bên trái, laptop (người bán, Nguyễn Văn Bán) bên phải. Nếu chỉ có một màn hình thì quay hai cửa sổ trình duyệt cạnh nhau, một cửa sổ ẩn danh.
 - Đăng nhập sẵn hai tài khoản (`mua@dealmate.demo`, `ban@dealmate.demo`; mật khẩu trong hướng dẫn một trang). Đăng nhập trước, đừng quay lúc gõ mật khẩu.
-- Mở sẵn **ảnh chụp một đoạn chat** (Zalo hoặc Messenger) trong thư viện ảnh điện thoại, hàng iPhone 15 Pro 256GB, giá 15 triệu, đã che số điện thoại thật. Có đoạn chat mẫu ở `docs/huong-dan-giam-khao.md` để dán nếu AI đọc ảnh lỗi.
+- Lưu sẵn **ảnh chụp đoạn chat** `docs/anh-mau/chat-mau.png` (cũng có ở `dealmate-escrow.vercel.app/anh-mau/chat-mau.png`) vào thư viện ảnh điện thoại: iPhone 15 Pro 256GB, giá 15 triệu, khớp hai ảnh kiểm hàng đúng. Có thể dùng ảnh chat thật nhưng phải che số điện thoại. Đoạn chat dạng chữ ở khung "Dữ liệu mẫu" trong hướng dẫn một trang để dán nếu AI đọc ảnh lỗi; đoạn "Chat lừa đảo" ngay dưới dùng cho cảnh cảnh báo 0:40.
 - Chuẩn bị hai ảnh mẫu trong `docs/anh-mau`: `gioi-thieu-dung.png` và `pin-dung.png` (IMEI 8842, pin 90%) để đưa vào bước kiểm hàng.
 - Tắt thông báo, bật chế độ không làm phiền. Đóng tab thừa. Quay thử một lần để biết AI trả lời mất bao lâu (thường vài giây đến chục giây); nếu lâu thì cắt khúc chờ khi dựng, không để người xem nhìn màn hình chờ quá 3 giây.
 - Kiểm trước một lần chạy trọn luồng để bảo đảm giao dịch đi hết, không kẹt ở vận chuyển (vận chuyển trong bản dự thi tự chạy sau vài giây).
