@@ -37,7 +37,7 @@ Yêu cầu của ban tổ chức: tối đa 3 phút, MP4, **quay sản phẩm đ
 ## Phương án dự phòng
 
 - **AI đọc ảnh chat lỗi hoặc chậm:** dán đoạn chat mẫu vào ô chat thay vì tải ảnh. Thời lượng không đổi.
-- **AI hết lượt hoặc lỗi:** dùng nút **Chat mẫu, ảnh đúng** trong mục "Chat mẫu và hồ sơ có sẵn" để tạo giao dịch mẫu. Nói rõ trong lời đọc đó là hồ sơ có sẵn.
+- **AI hết lượt hoặc lỗi:** dùng nút **Chat mẫu, ảnh đúng** (rồi **Mở hồ sơ mẫu**; ở bước kiểm hàng bấm **Dùng ảnh đã lưu**) trong mục "Chat mẫu và hồ sơ có sẵn" để tạo giao dịch mẫu. Nói rõ trong lời đọc đó là hồ sơ có sẵn.
 - **Mạng chậm:** quay từng cảnh riêng rồi dựng, không quay liền một mạch.
 - **Vượt 3 phút khi dựng:** bỏ cảnh 2:20 đến 2:40 trước, rồi rút cảnh cảnh báo 0:40 đến 0:55.
 
