@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { APP_HOST, APP_NAME } from '../../lib/config';
 import { hostStatus } from '../../lib/client/link-check';
+import { shortCode } from '../../lib/client/labels';
 
 /**
  * "Link này có đúng là DealMate?": giúp người dùng phân biệt trang thật với trang giữ tiền giả mạo.
@@ -20,7 +21,7 @@ export function LinkCheck({ dealId, host }: { dealId: string; host?: string }) {
       ) : null}
       <ul>
         <li>Tên miền chính thức: <b>{APP_HOST}</b></li>
-        <li>Mã giao dịch: <b>{dealId}</b>. Hai bên đối chiếu mã này trong chat.</li>
+        <li>Mã giao dịch: <b>{shortCode(dealId)}</b>. Hai bên đối chiếu mã này trong chat.</li>
         <li>{APP_NAME} không bao giờ yêu cầu chuyển khoản vào tài khoản cá nhân hay gửi mã OTP.</li>
       </ul>
     </section>

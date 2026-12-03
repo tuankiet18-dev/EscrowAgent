@@ -42,3 +42,17 @@ describe('tin mời kèm tóm tắt cam kết', () => {
     expect(inviteMessage(base, link)).toContain('DealMate');
   });
 });
+
+import { shortCode } from '../../lib/client/labels';
+
+describe('mã giao dịch hiển thị', () => {
+  it('rút UUID dài còn 8 ký tự đầu, giữ nguyên mã ngắn', () => {
+    expect(shortCode('ae595bd7-a006-4f67-8a6b-bad0827f8858')).toBe('ae595bd7');
+    expect(shortCode('d2-1opejs')).toBe('d2-1opejs');
+  });
+  it('tin mời ghi mã rút gọn, không ghi UUID đầy đủ', () => {
+    const text = inviteMessage({ ...base, dealId: 'ae595bd7-a006-4f67-8a6b-bad0827f8858' }, link);
+    expect(text).toContain('Mã giao dịch: ae595bd7.');
+    expect(text).not.toContain('a006-4f67');
+  });
+});

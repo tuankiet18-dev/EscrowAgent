@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, LockKeyhole, MessageSquareText } from 'lucide-react';
 import type { DealResponse } from '../../lib/api-types';
-import { ROLE_NAME, eventText, fmtTime, inviteMessage, money, stepOf, turnLine } from '../../lib/client/labels';
+import { ROLE_NAME, eventText, fmtTime, inviteMessage, money, shortCode, stepOf, turnLine } from '../../lib/client/labels';
 import { dealLink, getIdentity } from '../../lib/client/identity';
 import { ProductFooter, ProductNav } from './product-nav';
 import { CountUp, ProductMotion } from './product-motion';
@@ -119,7 +119,7 @@ export default function DealPage({ id }: { id: string }) {
   return (
     <Shell busy={d.busy} dealId={v.dealId}>
       <Link href="/giao-dich" className="dm-back"><ArrowLeft size={17}/> Giao dịch của tôi</Link>
-      <header className="dm-heading"><div><small className="dm-reference">{v.dealId}</small>
+      <header className="dm-heading"><div><small className="dm-reference">{shortCode(v.dealId)}</small>
         <h1>{v.product}</h1><p>{ROLE_NAME[you]} · {turnLine(v,you)}{v.price!==null && <> · {money(v.price)}</>}</p>
       </div><DealTerms v={v}/></header>
       <div className="dm-directory"><div aria-busy={d.busy} className="min-w-0 space-y-4">
