@@ -482,6 +482,7 @@ it('limits each key to two accepted retakes and leaves the deal unlocked while O
   expect((await second).status).toBe(200);
   expect((await take('parcel')).status).toBe(429);
   expect(fetchProvider).toHaveBeenCalledTimes(2);
+  expect((await d.get())).toMatchObject({ retakesLeft: { pin_toi_thieu_pct: 0 } });
   const manual = await d.call(answer, { role: 'buyer', key: 'pin_toi_thieu_pct', verdict: 'pass' });
   expect(await manual.json()).toMatchObject({ results: expect.arrayContaining([
     expect.objectContaining({ key: 'pin_toi_thieu_pct', verdict: 'pass', source: 'buyer_after_unknown' }),

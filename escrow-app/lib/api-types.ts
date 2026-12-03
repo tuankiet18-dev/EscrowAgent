@@ -62,6 +62,8 @@ export const DealViewSchema = z.object({
   warnings: z.array(z.string()),
   canXemKy: z.array(TermKeySchema),
   missingInfo: z.array(z.string()),
+  // Số lượt chụp lại còn lại theo từng mục đã chụp lại (mục chưa chụp lại: còn đủ MAX_RETAKES, không có trong bảng).
+  retakesLeft: z.record(z.string(), z.number()).optional(),
   refusedEscrow: z.boolean(),
   priceQuote: z.string().optional(),
   // Dấu hiệu lừa đảo AI tìm thấy trong chat, kèm câu trích. Chỉ để cảnh báo trước khi đặt tiền.

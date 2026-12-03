@@ -4,6 +4,7 @@ import type { Actor, DealCtx, DealState, ExtractResult, ItemIds, Term } from './
 import { returnIdentity } from './preset-actions/return-identity';
 import { riskSignals, termQuote } from './domain/risk';
 import { inspection, photoWarnings } from './preset-actions/evidence';
+import { MAX_RETAKES } from './config';
 
 type SqlNumber = number | string | null;
 export function numeric(value: SqlNumber): number | null {
@@ -63,6 +64,9 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
   if (numeric(row.deposit)) warnings.push('Khoản đã chuyển ngoài hệ thống không được bảo vệ.');
   const idMismatch = ctx.inspect.idMismatch || inspected.flags.idMismatch;
   if (idMismatch) warnings.push('Mã nhận diện không khớp với thông tin lúc gửi. Tiền vẫn được giữ; hãy kiểm tra lại hoặc báo hàng không đúng.');
+  const { rows: retaken } = await tx.query<{ kind: string; n: number }>(
+    "SELECT kind, count(*)::int AS n FROM evidence WHERE deal_id=$1 AND stage=2 AND kind LIKE 'retake:%' GROUP BY kind", [row.id]);
+  const retakesLeft = Object.fromEntries(retaken.map(r => [r.kind.slice('retake:'.length), Math.max(0, MAX_RETAKES - r.n)]));
   const idCheck = row.return_receive_deadline === null ? undefined : await returnIdentity(tx, row.id, row.shipped_ids);
   return DealResponseSchema.parse({
     idCheck,
@@ -79,7 +83,7 @@ export async function buildView(tx: LedgerTransaction, row: DealRow, now: number
     results: inspected.hasReads ? inspected.results : [],
     needsBuyer: inspected.hasReads ? inspected.needsBuyer : [],
     confirmed: ctx.confirmed, warnings, canXemKy: row.extract.can_xem_ky.filter(key => key !== 'gia_vnd'),
-    missingInfo: row.extract.thong_tin_con_thieu, refusedEscrow: row.extract.tu_choi_ky_quy,
+    missingInfo: row.extract.thong_tin_con_thieu, retakesLeft, refusedEscrow: row.extract.tu_choi_ky_quy,
     priceQuote: row.extract.trich_dan?.gia_vnd && numeric(row.price) === row.extract.gia_vnd ? row.extract.trich_dan.gia_vnd : undefined,
     riskSignals: riskSignals(row.extract),
     secretCode: row.secret_code, balances: funds, shippedIds: row.shipped_ids,
