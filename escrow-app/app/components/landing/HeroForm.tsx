@@ -63,14 +63,15 @@ export function HeroForm() {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       sessionStorage.removeItem(DRAFT_KEY);
-      const d = JSON.parse(raw) as { chat?: string; role?: 'buyer' | 'seller' };
+      const d = JSON.parse(raw) as { chat?: string; role?: 'buyer' | 'seller'; sample?: PresetId | null };
       if (d.chat) setChat(d.chat);
+      if (d.sample) setSample(d.sample);
       if (d.role === 'buyer' || d.role === 'seller') setRole(d.role);
     } catch { /* bỏ qua */ }
   }, []);
 
   function toLogin() {
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ chat, role })); } catch { /* bỏ qua */ }
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ chat, role, sample })); } catch { /* bỏ qua */ }
     router.push('/dang-nhap?next=' + encodeURIComponent('/#bat-dau'));
   }
 

@@ -56,3 +56,11 @@ it('pasting plain text still works as normal typing', async () => {
   fireEvent.paste(box, { clipboardData: { files: [], items: [], types: ['text/plain'], getData: () => 'abc' } });
   expect(read).not.toHaveBeenCalled();
 });
+
+it('keeps the chosen sample profile when coming back from login', async () => {
+  sessionStorage.setItem('dealmate-draft', JSON.stringify({ chat: 'Bán: iPhone 15 Pro 15 triệu', role: 'buyer', sample: 'p1' }));
+  render(<HeroForm />, { wrapper: AccountProvider });
+  const box = await screen.findByLabelText<HTMLTextAreaElement>('Đoạn chat mua bán');
+  await waitFor(() => expect(box.value).toBe('Bán: iPhone 15 Pro 15 triệu'));
+  expect(await screen.findByRole('button', { name: /Mở hồ sơ mẫu/ })).toBeTruthy();
+});
