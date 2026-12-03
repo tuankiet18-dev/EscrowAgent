@@ -29,9 +29,9 @@ Bốn màn chính gồm trang chủ tạo giao dịch (`/`), danh sách (`/giao-
 - **Nhân viên DealMate là người thật ngoài đời**, ở đây do một tài khoản đóng vai: xem hồ sơ khiếu nại (bản tóm tắt trung lập do AI viết, bảng kết quả kiểm hàng, lịch sử vận đơn) và quyết định hoàn tiền, chuyển tiền cho người bán hay chia tiền, bắt buộc ghi lý do.
 - **AI chỉ đọc và viết.** AI trích tiêu chí từ chat, đọc giá trị trong ảnh, tóm tắt hồ sơ khiếu nại. Việc so sánh với cam kết, chuyển trạng thái và chuyển tiền do code làm, ghi sổ cái chống ghi trùng. Lược đồ đầu ra của AI không có trường "đạt hay không". AI không chắc thì tiền được giữ, không tự nhả.
 - **Ảnh có thể bị làm giả.** AI kiểm tính nhất quán, không phát hiện ảnh giả. Mã đối chiếu viết tay mỗi giao dịch và mã máy (IMEI, serial) chỉ làm việc giả khó hơn. Độ tin cậy thấp thì giữ tiền. Hàng không có mã định danh được bảo vệ yếu hơn.
-- **Ảnh được gửi tới mô hình OpenAI nguyên nội dung ảnh.** Chữ trong ảnh (ví dụ IMEI, tên hiển thị trên màn hình) chưa được che. Số điện thoại, số tài khoản, CCCD và email trong **đoạn chat** thì được che trước khi gửi. Hệ thống không lưu ảnh gốc, chỉ lưu giá trị đọc được và mã băm.
+- **Ảnh (ảnh kiểm hàng và ảnh chụp đoạn chat) được gửi tới mô hình OpenAI nguyên nội dung ảnh.** Chữ trong ảnh (ví dụ IMEI, tên hiển thị trên màn hình) chưa được che trước khi gửi; chữ đọc ra từ ảnh chat thì được che số điện thoại, số tài khoản, CCCD, email trước khi đưa vào ô chat. Số điện thoại, số tài khoản, CCCD và email trong **đoạn chat** thì được che trước khi gửi. Hệ thống không lưu ảnh gốc, chỉ lưu giá trị đọc được và mã băm.
 - **Link mang quyền theo vai.** Ai giữ link của giao dịch thì dùng được vai đó, nên người tạo phải gửi link mời đúng người. Bản thật cần xác minh người nhận (OTP qua số điện thoại) và thông báo qua Zalo hoặc SMS; bản dự thi chưa có.
-- **Tài khoản:** đăng nhập bằng email và mật khẩu, chưa có xác minh email, chưa có quên mật khẩu, chưa khóa tài khoản khi nhập sai nhiều lần. Chưa có điểm uy tín.
+- **Tài khoản:** đăng nhập bằng email và mật khẩu, chưa có xác minh email, chưa có quên mật khẩu, chưa khóa tài khoản khi nhập sai nhiều lần. Không có điểm sao hay nhận xét; "uy tín" chỉ là số giao dịch đã kết thúc của bên kia, do code đếm (không dùng AI).
 - **Phí:** 0đ trong bản dự thi. Mô hình thu phí thuộc chiến lược thương mại hóa (xem slide).
 
 ## Chạy trên máy
@@ -88,7 +88,7 @@ Cấu trúc chính:
 - `lib/domain/`: máy trạng thái 17 trạng thái, sổ cái chỉ thêm, so sánh tiêu chí (code thuần, kiểm thử kỹ).
 - `lib/service.ts`: mọi thay đổi trạng thái đi qua một hàm `act()`: khóa dòng, xét hết hạn, chuyển trạng thái, ghi sổ cái, ghi sự kiện, trong một giao dịch cơ sở dữ liệu.
 - `lib/deal-access.ts`, `lib/auth.ts`: danh tính. Mỗi bên một link riêng (mã chỉ lưu dạng băm SHA-256), cộng tài khoản (mật khẩu băm scrypt, phiên trong cookie HttpOnly).
-- `lib/ai/`: ba việc của AI (trích tiêu chí, đọc ảnh, tóm tắt), che thông tin cá nhân, giới hạn lượt gọi.
+- `lib/ai/`: bốn việc của AI (đọc ảnh chat, trích tiêu chí, đọc ảnh kiểm hàng, tóm tắt), che thông tin cá nhân, giới hạn lượt gọi.
 - `lib/api-types.ts`: kiểu `DealView` và body từng route; đường nối duy nhất giữa giao diện và máy chủ.
 - `lib/client/`: cổng gọi API của giao diện và `MockBackend`.
 - `app/api/`: các route. `app/components/`: giao diện.
@@ -98,7 +98,7 @@ Cấu trúc chính:
 
 **Thư viện mã nguồn mở:** Next.js, React, Tailwind CSS, lucide-react (biểu tượng), zod, postgres (trình điều khiển Postgres), Vitest, Testing Library, jsdom, PGlite (Postgres trong bộ nhớ, dùng cho test), tsx, TypeScript. Font Be Vietnam Pro, Bricolage Grotesque và JetBrains Mono (giấy phép OFL) nạp qua `next/font`. Mật khẩu băm bằng `scrypt` của Node.js, không dùng thêm thư viện.
 
-**Mô hình AI chạy trong sản phẩm:** OpenAI qua API chat completions, đầu ra ép về JSON và kiểm bằng zod. Bản dự thi dùng `gpt-4.1-mini` (dự phòng `gpt-4o-mini`). Dùng cho ba việc: trích tiêu chí từ chat, đọc giá trị trong ảnh, tóm tắt hồ sơ khiếu nại.
+**Mô hình AI chạy trong sản phẩm:** OpenAI qua API chat completions, đầu ra ép về JSON và kiểm bằng zod. Bản dự thi dùng `gpt-4.1-mini` (dự phòng `gpt-4o-mini`). Dùng cho bốn việc: đọc ảnh chụp đoạn chat thành chữ, trích tiêu chí từ chat, đọc giá trị trong ảnh kiểm hàng, tóm tắt hồ sơ khiếu nại.
 
 **Công cụ AI hỗ trợ viết code:** Claude Code (Anthropic) và Codex (OpenAI). Mọi thay đổi do người trong nhóm xem trước khi merge.
 
